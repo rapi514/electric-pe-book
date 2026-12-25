@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="미팅메이트">
+  <rect width="512" height="512" rx="112" fill="#1d4ed8"/>
+  <rect x="196" y="96" width="120" height="200" rx="60" fill="#ffffff"/>
+  <path d="M140 248 a116 116 0 0 0 232 0" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+  <line x1="256" y1="364" x2="256" y2="416" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+  <line x1="188" y1="416" x2="324" y2="416" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+</svg>

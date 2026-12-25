@@ -1,0 +1,19 @@
+{
+  "name": "미팅메이트",
+  "short_name": "미팅메이트",
+  "description": "미팅메이트 — 화상회의 어시스턴트 & 회의록(MoM): 녹음, 실시간 자막, 질의응답 준비, 회의록 초안 생성 (단일 HTML, 외부 서버 없음)",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9eef5",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
