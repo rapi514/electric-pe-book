@@ -152,36 +152,45 @@ ol{padding-left:22px;margin:8px 0 16px}li{margin:6px 0}h3{font-size:19px;margin:
 #toast{position:absolute;left:50%;bottom:calc(230px + var(--bot));transform:translateX(-50%);background:var(--bone);color:var(--ink);border-radius:10px;padding:10px 16px;font-weight:600;z-index:50;max-width:88%;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s}#toast.on{opacity:1}
 #sync{position:absolute;left:10px;right:10px;top:calc(60px + var(--top));z-index:45;background:var(--bone);color:var(--ink);border-radius:12px;padding:12px;max-width:560px;margin:0 auto}#sync[hidden]{display:none}#sync .row{margin-top:10px}#sync .btn{color:var(--bone)}#sync .go{color:var(--ink)}
 
-/* 타이밍 액션: 저스트 가드 · 저스트 회피 */
-#timing{position:absolute;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+/* 타이밍 액션: 저스트 가드 · 저스트 회피 — 리듬게임식 수축하는 원 */
+#timing{position:absolute;inset:0;z-index:60;display:flex;justify-content:center;pointer-events:none}
 #timing[hidden]{display:none}
-#timing .tg{pointer-events:auto;width:100%;max-width:560px;margin:0 8px calc(10px + var(--bot));background:rgba(8,25,29,.95);border-radius:16px;padding:12px 12px 8px;box-shadow:0 0 0 2px rgba(255,93,71,.4),0 12px 34px rgba(0,0,0,.55)}
-.tg-info{display:flex;align-items:baseline;gap:8px;justify-content:center;font-size:15px;line-height:1.3;flex-wrap:wrap}
+#timing .tg{position:relative;width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(56px + var(--top)) 12px calc(10px + var(--bot));box-sizing:border-box;background:linear-gradient(180deg,rgba(8,25,29,0) 0%,rgba(8,25,29,.28) 32%,rgba(8,25,29,.72) 68%,rgba(8,25,29,.92) 100%);pointer-events:none}
+.tg-info{display:flex;align-items:baseline;gap:8px;justify-content:center;font-size:15px;line-height:1.3;flex-wrap:wrap;text-shadow:0 2px 8px #000;max-width:96%;background:rgba(8,25,29,.88);padding:7px 14px 6px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 0 0 1px rgba(242,232,213,.12);position:relative;z-index:1}
 .tg-info .tg-en{color:var(--mut)}.tg-info .tg-nm{font-family:var(--t);font-size:22px;color:var(--bone)}.tg-info .tg-dm{color:var(--coral);font-weight:700}.tg-info .tg-dm i{font-style:normal;color:var(--mut);font-weight:600;font-size:13px;margin-left:5px}
-.tg-bar{position:relative;height:36px;margin:10px 4px 12px;border-radius:10px;background:#12363d;overflow:hidden}
-.tg-zone{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%)}
-.tg-zone.gd{width:23.5%;background:rgba(143,208,196,.30)}
-.tg-zone.jg{width:9.6%;background:rgba(255,93,71,.66)}
-.tg-zone.jd{width:7%;background:rgba(224,183,100,.92)}
-.tg-line{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(242,232,213,.6)}
-.tg-cur{position:absolute;top:0;bottom:0;width:5px;margin-left:-2.5px;border-radius:3px;background:var(--bone);box-shadow:0 0 8px rgba(242,232,213,.85)}
-.tg.now .tg-line{background:var(--bone);box-shadow:0 0 12px var(--gold)}
-.tg.early .tg-cur{opacity:.45}
-.tg.gd .tg-cur{background:#9fe0c0;box-shadow:0 0 10px #9fe0c0}
-.tg.jg .tg-cur{background:var(--coral);box-shadow:0 0 12px var(--coral)}
-.tg.jd .tg-cur{background:var(--gold);box-shadow:0 0 14px var(--gold)}
-.tg-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tg-btn{height:76px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-weight:800;position:relative;touch-action:manipulation}
-.tg-btn b{font-family:var(--t);font-size:25px}
+.tg-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.tg-ringwrap{position:relative;display:flex;align-items:center;justify-content:center}
+.tg-ring{width:260px;height:260px;display:block;overflow:visible}
+.tg-ring .tg-outer{fill:none;stroke:var(--bone);stroke-width:8;filter:drop-shadow(0 0 6px rgba(242,232,213,.5))}
+.tg-ring .tg-target{fill:rgba(8,25,29,.78);stroke:var(--coral);stroke-width:7;filter:drop-shadow(0 0 8px rgba(255,93,71,.65))}
+.tg-ring.gd .tg-outer{stroke:#9fe0c0;filter:drop-shadow(0 0 9px rgba(159,224,192,.8))}
+.tg-ring.jg .tg-outer,.tg-ring.jd .tg-outer{stroke:var(--gold);filter:drop-shadow(0 0 12px rgba(224,183,100,.95))}
+.tg-ring.now .tg-target{stroke:var(--gold);filter:drop-shadow(0 0 18px rgba(224,183,100,1))}
+.tg-ring.jg .tg-target{stroke-width:10}
+@keyframes tgNow{0%{stroke-width:7}50%{stroke-width:14}100%{stroke-width:10}}
+.tg-ring.jg.now .tg-target{animation:tgNow .16s ease-out}
+.tg-dmg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;line-height:1}
+.tg-dmg small{display:block;font-size:11px;font-weight:700;color:var(--mut);letter-spacing:2px;margin-bottom:2px}
+.tg-dmg b{display:block;font-family:var(--t);font-size:36px;color:var(--bone);text-shadow:0 2px 8px #000}
+.tg-now{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%) scale(.8);font-family:var(--t);font-weight:800;font-size:20px;color:var(--gold);text-shadow:0 0 12px rgba(224,183,100,.9),0 2px 6px #000;opacity:0;transition:opacity .06s,transform .06s;pointer-events:none;white-space:nowrap}
+.tg-ringwrap.now .tg-now{opacity:1;transform:translateX(-50%) scale(1)}
+.tg-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.72);opacity:0;pointer-events:none;text-align:center;padding:14px 22px 13px;border-radius:20px;background:rgba(8,25,29,.92);box-shadow:0 0 0 3px currentColor,0 14px 40px rgba(0,0,0,.6);transition:opacity .16s ease-out,transform .16s cubic-bezier(.2,1.5,.4,1);z-index:2;width:max-content;max-width:94%}
+.tg-badge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.tg-badge b{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--t);font-weight:800;font-size:38px;line-height:1.1;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.tg-badge b svg{width:34px;height:34px;flex:none}
+.tg-badge span{display:block;margin-top:5px;font-size:15px;font-weight:700;color:var(--bone);opacity:.92;white-space:nowrap}
+.tg-badge.crit{color:#8ff0d6}.tg-badge.good{color:var(--gold)}.tg-badge.note{color:var(--bone)}.tg-badge.bad{color:#ff8b78}
+.tg-badge.crit b{color:#c2fff0}.tg-badge.good b{color:var(--gold)}.tg-badge.note b{color:var(--bone)}.tg-badge.bad b{color:#ff8b78}
+.tg-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;pointer-events:auto}
+.tg-btn{height:78px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-weight:800;position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tg-btn b{font-family:var(--t);font-size:26px}
 .tg-btn span{font-size:12px;font-weight:600;opacity:.88}
 .tg-btn kbd{position:absolute;right:9px;top:7px;font:700 12px/1 inherit;opacity:.55}
 .tg-btn.gd{background:var(--teal);color:var(--bone);box-shadow:inset 0 0 0 2px #7fc9c4}
 .tg-btn.jd{background:var(--gold);color:var(--ink)}
 .tg-btn:active{transform:scale(.97)}
-.tg-res{min-height:26px;text-align:center;font-family:var(--t);font-weight:800;font-size:20px;line-height:26px;padding-top:5px}
-.tg-res.crit{color:var(--gold)}.tg-res.good{color:#9fe0c0}.tg-res.note{color:var(--mut)}.tg-res.bad{color:#ff8b78}
-.tg-res small{font-family:inherit;font-size:13px;font-weight:600;color:var(--mut);margin-left:6px}
-.tg-hint{font-size:13px;color:var(--mut);text-align:center;line-height:1.3;padding-bottom:4px}
+.tg-hint{font-size:13px;color:var(--mut);text-align:center;line-height:1.35;padding:8px 0 2px}
+@media(max-height:700px){.tg-ring{width:210px;height:210px}.tg-badge b{font-size:32px}.tg-btn{height:68px}}
 #fx .jg{font-size:40px}
 body.jstop .stage{animation:jstop .22s ease-out}
 @keyframes jstop{0%{filter:brightness(2.5) contrast(1.15)}100%{filter:brightness(1)}}
@@ -1144,7 +1153,7 @@ function itemSheet(id, ask) {
 function deckSheet() { const R = S.run, f = R.phase === 'fight' ? R.fight : null, by = l => l.slice().sort((a, b) => C[a.id].k.localeCompare(C[b.id].k) || a.id.localeCompare(b.id)); const P = (t, l) => `<h3>${t} ${l.length}장</h3><div class="big">${by(l).map(c => bigCard(c)).join('')}</div>`; sheet('내 카드', f ? P('뽑을 카드', f.draw) + P('버린 카드', f.disc) + (f.ex.length ? P('사라진 카드', f.ex) : '') : P('덱', R.deck), 'deck'); }
 function pickSheet(mode) { const R = S.run; sheet(mode === 'upg' ? '어느 카드를 벼릴까요?' : '어느 카드를 버릴까요?', `<div class="big">${R.deck.map((c, i) => mode === 'upg' ? (c.u || C[c.id].k === 'x' ? '' : bigCard({ ...c, u: 1 }, { a: 'upgOk', i })) : bigCard(c, { a: 'cutOk', i })).join('')}</div>${mode === 'upg' ? '<p class="small" style="margin-top:10px">벼린 뒤의 모습이에요.</p>' : ''}`, mode); }
 function bookSheet() { const all = Object.keys(C).filter(k => C[k].r < 9), have = all.filter(k => S.seen[k]).length, u = Object.keys(UNIQ); sheet('카드 모음', `<p class="small">써 보거나 얻은 카드 ${have} / ${all.length}장. 심해 장비 ${u.filter(k => S.seen['u_' + k]).length} / ${u.length}개.</p>${[['h', '작살꾼'], ['l', '등불잡이'], ['b', '종지기'], ['t', '덫꾼'], ['n', '모두']].map(([p, n]) => `<h3>${n}</h3><div class="big">${all.filter(k => k[0] === p).map(k => bigCard({ id: k })).join('')}</div>`).join('')}<h3>심해 장비</h3><dl>${u.map(k => `<dt>${S.seen['u_' + k] ? UNIQ[k].n : '아직 못 찾음'}</dt><dd>${SLOTS[UNIQ[k].s]}. ${UNIQ[k].t}</dd>`).join('')}</dl>`, 'book'); }
-function howSheet() { sheet('하는 법', `<p>땅 밑에는 바다가 하나 더 있고, 그믐이면 그 물이 검게 차올라요. 물이 빠진 사이 세 층을 내려가 종을 멈추고 올라오세요.</p><ol><li>길에서 붉게 빛나는 곳을 골라 한 칸씩 내려가요. 층마다 끝에 주인이 있어요.</li><li>싸움은 턴마다 카드 5장, 숨 3으로 해요. 남은 카드는 턴이 끝나면 버려져요.</li><li>발밑 세 칸에 적이 때릴 자리와 피해가 미리 보여요. 한 걸음은 공짜, 더 걸으면 숨 1이에요. 비켜도 여파로 40%는 맞아요.</li><li>빈틈 칸에서 때리면 피해가 40% 늘고 충격이 1 더 들어가요.</li><li>공격마다 충격이 들어가 우두머리의 버팀이 줄어요. 0이 되면 휘청여서 한 차례를 쉬어요. 큰 기술을 준비할 때 꼭 노리세요.</li><li>빈틈을 때리거나 공격을 비키면 비기가 차요. 100%가 되면 쓸 수 있어요.</li><li>너무 오래 싸우면 물때가 와서 턴마다 피해를 받아요.</li><li>져도 장비는 남아요. 등대에서 소금으로 벼려 더 깊이 내려가세요. 이번에 번 소금은 절반을 잃어요.</li><li>적이 때릴 차례에는 아래에 막대가 좁혀져요. 가운데에 닿을 때 <b>가드</b>(A·Z·←)를 누르면 정확할수록 크게 줄고(저스트 가드 80%), <b>회피</b>(D·Space·→)는 구간이 좁은 대신 정확하면 피해 0에 반격해요. 안 누르면 그대로 맞아요.</li></ol><h3>말뜻</h3><dl>${['blk', 'str', 'weak', 'crack', 'skew', 'burn', 'oil', 'trap', 'dull'].map(k => `<dt>${TERM[k][0]}</dt><dd>${TERM[k][1]}</dd>`).join('')}<dt>울림</dt><dd>종지기만 써요. 공격과 기술을 번갈아 쓰면 1씩, 10까지 쌓여요.</dd><dt>급소</dt><dd>가끔 피해가 50% 더 들어가요. 처음 확률은 5%예요.</dd></dl><h3>PC에서는</h3><p>숫자 1~9로 카드, Enter로 쓰기, 좌우 화살표로 걷기, E로 턴 마치기, Q로 비기를 써요.</p>`, 'how'); }
+function howSheet() { sheet('하는 법', `<p>땅 밑에는 바다가 하나 더 있고, 그믐이면 그 물이 검게 차올라요. 물이 빠진 사이 세 층을 내려가 종을 멈추고 올라오세요.</p><ol><li>길에서 붉게 빛나는 곳을 골라 한 칸씩 내려가요. 층마다 끝에 주인이 있어요.</li><li>싸움은 턴마다 카드 5장, 숨 3으로 해요. 남은 카드는 턴이 끝나면 버려져요.</li><li>발밑 세 칸에 적이 때릴 자리와 피해가 미리 보여요. 한 걸음은 공짜, 더 걸으면 숨 1이에요. 비켜도 여파로 40%는 맞아요.</li><li>빈틈 칸에서 때리면 피해가 40% 늘고 충격이 1 더 들어가요.</li><li>공격마다 충격이 들어가 우두머리의 버팀이 줄어요. 0이 되면 휘청여서 한 차례를 쉬어요. 큰 기술을 준비할 때 꼭 노리세요.</li><li>빈틈을 때리거나 공격을 비키면 비기가 차요. 100%가 되면 쓸 수 있어요.</li><li>너무 오래 싸우면 물때가 와서 턴마다 피해를 받아요.</li><li>져도 장비는 남아요. 등대에서 소금으로 벼려 더 깊이 내려가세요. 이번에 번 소금은 절반을 잃어요.</li><li>적이 때릴 차례에는 화면 가운데 큰 원이 안쪽 원으로 좁혀져요. 두 원이 겹칠 때 <b>가드</b>(A·Z·←)를 누르면 정확할수록 크게 줄고(저스트 가드 80%), <b>회피</b>(D·Space·→)는 구간이 좁은 대신 정확하면 피해 0에 반격해요. 안 누르면 그대로 맞아요.</li></ol><h3>말뜻</h3><dl>${['blk', 'str', 'weak', 'crack', 'skew', 'burn', 'oil', 'trap', 'dull'].map(k => `<dt>${TERM[k][0]}</dt><dd>${TERM[k][1]}</dd>`).join('')}<dt>울림</dt><dd>종지기만 써요. 공격과 기술을 번갈아 쓰면 1씩, 10까지 쌓여요.</dd><dt>급소</dt><dd>가끔 피해가 50% 더 들어가요. 처음 확률은 5%예요.</dd></dl><h3>PC에서는</h3><p>숫자 1~9로 카드, Enter로 쓰기, 좌우 화살표로 걷기, E로 턴 마치기, Q로 비기를 써요.</p>`, 'how'); }
 function menuSheet(ask) { sheet(S.run ? '메뉴' : '더 보기', `<div class="stack">${S.run ? '<button class="btn" data-a="how">하는 법</button>' : ''}${S.run && S.run.phase !== 'fight' ? '<button class="btn" data-a="gear">장비</button>' : ''}<button class="btn" data-a="sound">소리와 음악</button><button class="btn" data-a="fast">움직임 ${S.opt.fast ? '보통으로' : '빠르게'}</button><button class="btn" data-a="tgT" role="switch" aria-checked="${tgOn()}">타이밍 액션 · ${tgOn() ? '켜짐' : '꺼짐'}</button><button class="btn" data-a="move">기록 옮기기</button>${dls && game ? '<button class="btn go" data-a="getfile">게임 파일 내려받기</button><p class="small">인터넷 없이 폰과 PC에서 열리는 파일이에요. 지금 기록도 함께 담겨요.</p>' : ''}${S.run && S.run.phase !== 'over' ? `<button class="btn line" data-a="${ask ? 'quit2' : 'quit'}">${ask ? '정말 그만둘까요? 이번에 번 소금 절반을 잃어요' : '이번 원정 그만두기'}</button>` : ''}</div><p class="small">${keeps || ref ? '하던 곳은 저절로 남아요. 언제든 닫고 다시 열어 이어서 하세요.' : '여기서는 기록이 저절로 남지 않아요. 닫기 전에 내보내 주세요.'}</p>`, 'menu'); }
 function soundSheet() { const sw = (a, n, d, on) => `<button class="opt sw" data-a="${a}" role="switch" aria-checked="${on}"><span><b>${n}</b><span>${d}</span></span><i>${on ? '켜짐' : '꺼짐'}</i></button>`; sheet('소리와 음악', `<div class="stack">${sw('fxT', '효과음', '때리고 막고 걷는 소리', fxOn())}${sw('musT', '배경음악', '등대, 던전, 전투, 보스 곡', musOn())}${fxOn() ? '<button class="btn" data-a="try">소리 들어 보기</button>' : ''}</div><p class="small">그래도 안 들리면 폰 옆 단추를 눌러 미디어 음량을 올려 보세요. 벨소리 음량과는 따로예요. 이어폰이나 블루투스로 나가고 있을 수도 있어요.</p>`, 'sound'); }
 function foeSheet(i) { const e = S.run.fight.en[i], d = E[e.k]; const m = e.it && !e.broken ? Core.move(e) : null; const L = [...e.aff.map(a => [AFF[a].n, AFF[a].d]), ...['blk', 'str', 'skew', 'burn', 'oil', 'weak', 'crack'].filter(k => k === 'blk' ? e.blk : k === 'str' ? e.str : e.st[k]).map(k => [TERM[k][0] + ' ' + (k === 'blk' ? e.blk : k === 'str' ? e.str : e.st[k]), TERM[k][1]])]; if (e.pmax) L.unshift(['버팀 ' + e.poise, '공격을 맞을 때마다 충격만큼 줄고, 0이 되면 휘청여요.']); sheet(d.n, `<div class="scene" style="margin:0 0 12px">${Art.foe(e.k)}</div>${m ? `<p><b>다음 행동: ${m.n}</b>${m.d ? `, 피해 ${Core.eDmg(S, e)}${m.h ? '씩 ' + m.h + '번' : ''}${m.z === 'all' ? '. 어디에 서도 맞아요' : `. 비켜 서면 ${Core.graze(S, e)}`}` : ''}</p>` : ''}${L.length ? `<h3>상태</h3><dl>${L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}`, 'foe'); }
@@ -1161,7 +1170,7 @@ const DO = {
   home() { Core.finish(S); save(); render(); },
   foe(i) { if (busy) return; i = +i; if (S.run.fight.en[i].hp <= 0) return; if (sel >= 0 && C[S.run.fight.hand[sel].id].g) return use(sel, i); if (ultPick) { ultPick = false; return act(() => Core.ult(S, i)); } foeSheet(i); },
   step(i) { if (busy) return; i = +i; const f = S.run.fight; if (i === f.pos) return; const w = Core.canStep(S, i); if (w) { toast(w); snd('no'); return; } act(() => Core.step(S, i)); },
-  use() { use(sel); }, end() { if (!busy) { ultPick = false; endTurn().catch(err => { console.warn(err); busy = false; const b = $('#timing'); if (b) { b.hidden = true; b.innerHTML = ''; } tg = null; }); } },
+  use() { use(sel); }, end() { if (!busy) { ultPick = false; endTurn().catch(err => { console.warn(err); busy = false; hideTiming(); try { render(); } catch (e) { } }); } },
   ult() { if (busy) return; const R = S.run; if (R.gauge < 100) return toast(`${CLASSES[R.cls].ult.n}: ${CLASSES[R.cls].ult.d}`); if (R.cls === 'H' && Core.alive(R.fight).length > 1) { ultPick = true; sel = -1; drawFight(); $$('.foe:not(.dead)').forEach(x => x.classList.add('pickme')); return toast('비기를 맞힐 적을 누르세요'); } act(() => Core.ult(S)); },
   tip() { S.opt.tip++; save(); tip(); }, tgT() { S.opt.tg = tgOn() ? 0 : 1; save(); menuSheet(); if (tgOn()) toast('타이밍 액션을 켰어요. 적이 때릴 때 가드·회피가 떠요'); }, sound: soundSheet, fxT() { S.opt.fx = fxOn() ? 0 : 1; save(); render(); soundSheet(); setTimeout(() => snd('bell'), 60); }, musT() { S.opt.mus = musOn() ? 0 : 1; save(); render(); soundSheet(); }, try() { snd('ult'); }, fast() { S.opt.fast = S.opt.fast ? 0 : 1; save(); menuSheet(); },
   gear: gearSheet, deck: deckSheet, book: bookSheet, how: howSheet, menu() { menuSheet(); }, close: closeSheet, none() { },
@@ -1185,9 +1194,9 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', () => { if (S.run?.phase === 'fight' && !busy) drawHand(); });
 
-// ───── 타이밍 액션: 적이 때리기 직전에 가드 · 회피
-const TG = { T: 1150, G: 270, JG: 110, D: 80 };   // ms: 맞는 순간까지, 가드 바깥창(±), 저스트 가드(±), 저스트 회피(±)
-let tg = null;
+// ───── 타이밍 액션: 적이 때리기 직전에 가드 · 회피 (리듬게임식 수축하는 원)
+const TG = { T: 1250, G: 270, JG: 110, D: 80 };   // ms: 큰 원이 안쪽 원에 닿는 순간까지, 가드 바깥창(±), 저스트 가드(±), 저스트 회피(±)
+let tg = null, tgTok = 0;
 function tgOn() { return S.opt.tg !== 0; }
 function pulse(c, ms = 240) { const b = document.body; b.classList.remove(c); void b.offsetWidth; b.classList.add(c); clearTimeout(pulse['t' + c]); pulse['t' + c] = setTimeout(() => b.classList.remove(c), ms); }
 function previewHits() {              // 이번 적 차례에 실제로 나에게 들어올 타격을 미리 계산한다(상태는 복사본에서만 바꾼다)
@@ -1195,46 +1204,104 @@ function previewHits() {              // 이번 적 차례에 실제로 나에�
   try { const T = Core.clone(S); T.run.hp = 1e6; Core.end(T, { rec }); } catch (e) { }
   Core.flush(); return rec;
 }
+function timingOpen() { const b = $('#timing'); return !!(b && !b.hidden); }
+function hideTiming() { tgTok++; tg = null; const b = $('#timing'); if (b) { b.hidden = true; b.innerHTML = ''; } }
+const TGB = {
+  jguard: { cls: 'crit', b: '저스트 가드!', s: '피해 80% 경감 · 막기 +5', hold: 700, icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3.2v5.9c0 4.9-3.3 9-8 10.9-4.7-1.9-8-6-8-10.9V5.2z" fill="currentColor"/></svg>' },
+  guard: { cls: 'note', b: '일반 가드', s: '피해 30% 경감', hold: 560 },
+  jdodge: { cls: 'good', b: '저스트 회피!', s: '완전 회피 · 반격 · 숨 +1', hold: 700, icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.7 7 7.3 2.6-7.3 2.4-2.7 7.5-2.7-7.5L2 11.1l7.3-2.6z" fill="currentColor"/></svg>' },
+  miss: { cls: 'bad', b: '빗나감', s: '피해를 그대로 받아요', hold: 460 },
+  none: { cls: 'bad', b: '피격', s: '그대로 맞았어요', hold: 340 }
+};
 function timingHit(h, k, n) {
   return new Promise(resolve => {
-    const box = $('#timing'), { T, G, JG, D } = TG; box.hidden = false;
-    const first = !S.opt.tgSeen; if (first) S.opt.tgSeen = 1;
-    box.innerHTML = `<div class="tg"><div class="tg-info"><span class="tg-en">${esc(h.en)}</span><b class="tg-nm">${esc(h.name)}</b><span class="tg-dm">피해 ${h.n}${h.h > 1 ? `<i>${h.k + 1} / ${h.h}연타</i>` : n > 1 ? `<i>${k + 1} / ${n}</i>` : ''}</span></div><div class="tg-bar"><div class="tg-zone gd"></div><div class="tg-zone jg"></div><div class="tg-zone jd"></div><div class="tg-line"></div><div class="tg-cur l"></div><div class="tg-cur r"></div></div><div class="tg-btns"><button class="tg-btn gd" data-tg="guard" aria-label="가드"><b>가드</b><span>넓은 판정 · 30% 경감</span><kbd>A</kbd></button><button class="tg-btn jd" data-tg="dodge" aria-label="회피"><b>회피</b><span>정확하면 무피해</span><kbd>D</kbd></button></div><div class="tg-res" aria-live="polite"></div>${first ? '<div class="tg-hint">막대가 가운데에 닿을 때 누르세요. 안 누르면 그대로 맞아요.</div>' : ''}</div>`;
-    const root = box.firstElementChild, cl = root.querySelector('.tg-cur.l'), cr = root.querySelector('.tg-cur.r'), res = root.querySelector('.tg-res');
-    lunge($('.pic', foeEl(h.i)), 26);
-    const t0 = performance.now(); let done = false, raf = 0, last = '';
+    const box = $('#timing'), { T, G, JG, D } = TG; const tok = ++tgTok;
+    let done = false, raf = 0, settleT = 0, watchdog = 0, t0 = performance.now();
     const judge = (kind, e) => { const ad = Math.abs(e - T); return kind === 'guard' ? (ad <= JG ? 'jguard' : ad <= G ? 'guard' : 'miss') : (ad <= D ? 'jdodge' : 'miss'); };
-    const txt = { jguard: ['저스트 가드!', '피해 80% 경감 · 다음 턴 막기 +5', 'crit'], guard: ['가드', '피해 30% 경감', 'note'], jdodge: ['저스트 회피!', '피해 0 · 반격 · 다음 턴 숨 +1', 'good'], miss: ['빗나갔다', '피해를 그대로 받아요', 'bad'] };
-    const finish = r => { if (done) return; done = true; cancelAnimationFrame(raf); if (tg === api) tg = null; const t = txt[r.jg];
-      if (t) { res.className = 'tg-res ' + t[2]; res.innerHTML = `${t[0]}<small>${t[1]}</small>`; } else res.className = 'tg-res';
-      setTimeout(() => { box.hidden = true; box.innerHTML = ''; resolve(r); }, t ? (r.jg === 'jguard' || r.jg === 'jdodge' ? 460 : 320) : 60); };
-    const api = { press: kind => { if (done) return; finish({ jg: judge(kind, performance.now() - t0) }); } };
-    tg = api;
-    box.querySelectorAll('.tg-btn').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); api.press(b.dataset.tg); }));
-    const tick = () => { if (done) return; const e = performance.now() - t0, d = 50 * (1 - e / T), ad = Math.abs(e - T);
-      cl.style.left = (50 - d) + '%'; cr.style.left = (50 + d) + '%';
-      const z = e > T + G ? '' : ad <= D ? 'jd' : ad <= JG ? 'jg' : ad <= G ? 'gd' : 'early';
-      if (z !== last) { root.classList.remove('jd', 'jg', 'gd', 'early', 'now'); if (z) root.classList.add(z); if (e >= T && e <= T + G) root.classList.add('now'); last = z; }
-      if (e > T + G) return finish({ jg: 'none' });
-      raf = requestAnimationFrame(tick); };
-    tick();
+    const settleUI = () => { if (tok !== tgTok) return; box.hidden = true; box.innerHTML = ''; };
+    const finish = r => {
+      if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(watchdog); if (tg === api) tg = null;
+      let hold = 260;
+      try {
+        const bd = TGB[r.jg] || TGB.none, badge = box.querySelector('.tg-badge'), wrap = box.querySelector('.tg-ringwrap');
+        if (wrap) wrap.classList.remove('now');
+        if (badge) { badge.className = 'tg-badge show ' + bd.cls; badge.innerHTML = `<b>${bd.icon || ''}${bd.b}</b><span>${bd.s}</span>`; }
+        hold = bd.hold;
+      } catch (err) { console.warn(err); }
+      settleT = setTimeout(() => { try { settleUI(); } finally { resolve(r); } }, hold);
+    };
+    const api = { press: kind => { if (done) return; try { finish({ jg: judge(kind, performance.now() - t0) }); } catch (err) { console.warn(err); finish({ jg: 'none' }); } } };
+    try {
+      box.hidden = false;
+      const first = !S.opt.tgSeen; if (first) S.opt.tgSeen = 1;
+      box.innerHTML = `<div class="tg"><div class="tg-info"><span class="tg-en">${esc(h.en)}</span><b class="tg-nm">${esc(h.name)}</b><span class="tg-dm">피해 ${h.n}${h.h > 1 ? `<i>${h.k + 1} / ${h.h}연타</i>` : n > 1 ? `<i>${k + 1} / ${n}</i>` : ''}</span></div><div class="tg-stage"><div class="tg-ringwrap"><svg class="tg-ring" viewBox="0 0 260 260" aria-hidden="true"><circle class="tg-target" cx="130" cy="130" r="46"></circle><circle class="tg-outer" cx="130" cy="130" r="105"></circle></svg><div class="tg-dmg"><small>피해</small><b>${h.n}</b></div><div class="tg-now">지금!</div><div class="tg-badge" role="status" aria-live="assertive"></div></div></div><div class="tg-btns"><button class="tg-btn gd" data-tg="guard" aria-label="가드"><b>가드</b><span>넓은 판정 · 30% 경감</span><kbd>A</kbd></button><button class="tg-btn jd" data-tg="dodge" aria-label="회피"><b>회피</b><span>정확하면 무피해</span><kbd>D</kbd></button></div>${first ? '<div class="tg-hint">큰 원이 안쪽 원에 닿을 때 누르세요. 안 누르면 그대로 맞아요.</div>' : ''}</div>`;
+      const wrap = box.querySelector('.tg-ringwrap'), ring = box.querySelector('.tg-ring'), outer = box.querySelector('.tg-outer');
+      lunge($('.pic', foeEl(h.i)), 26);
+      tg = api;
+      box.querySelectorAll('.tg-btn').forEach(b => {
+        b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); api.press(b.dataset.tg); });
+        b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); api.press(b.dataset.tg); });
+      });
+      t0 = performance.now(); let last = '';
+      const R0 = 105, R1 = 46, R2 = 32;
+      const tick = () => {
+        if (done) return;
+        try {
+          const e = performance.now() - t0, ad = Math.abs(e - T);
+          const r = e <= T ? R0 - (R0 - R1) * (e / T) : R1 - (R1 - R2) * Math.min(1, (e - T) / G);
+          outer.setAttribute('r', r.toFixed(1));
+          const z = e > T + G ? '' : ad <= D ? 'jd now' : ad <= JG ? 'jg now' : ad <= G ? (e <= T ? 'gd' : 'gd now') : 'early';
+          if (z !== last) { ring.classList.remove('jd', 'jg', 'gd', 'early', 'now'); wrap.classList.remove('now'); for (const c of z.split(' ')) if (c) { ring.classList.add(c); if (c === 'now') wrap.classList.add('now'); } last = z; }
+          if (e > T + G) return finish({ jg: 'none' });
+        } catch (err) { console.warn(err); return finish({ jg: 'none' }); }
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (err) { console.warn(err); finish({ jg: 'none' }); }
+    watchdog = setTimeout(() => { if (!done) finish({ jg: 'none' }); }, T + G + 140);   // rAF가 멈춰도 반드시 끝나는 안전장치
   });
 }
 function tgKey(e) { if (!tg || e.repeat) return; const k = e.key; let kind = ''; if (k === 'a' || k === 'A' || k === 'z' || k === 'Z' || k === 'ArrowLeft' || k === 'ㅁ') kind = 'guard'; else if (k === 'd' || k === 'D' || k === ' ' || k === 'ArrowRight' || k === 'ㅇ') kind = 'dodge'; if (kind) { e.preventDefault(); e.stopPropagation(); tg.press(kind); } }
 window.addEventListener('keydown', tgKey, true);
+// 타이밍 창이 떠 있는 동안에는 가드·회피 버튼 말고 다른 버튼(턴 마치기·카드·이동·메뉴 등)은 눌러도 아무 일도 일어나지 않게 막는다
+function tgShield(e) { if (!timingOpen()) return; const t = e.target; if (t && t.closest && t.closest('.tg-btn')) return; e.preventDefault(); e.stopPropagation(); }
+document.addEventListener('pointerdown', tgShield, true);
+document.addEventListener('click', tgShield, true);
+document.addEventListener('keydown', tgShield, true);
 function liveHp(hits, out) {         // 타이밍 결과대로 맞으면 체력이 어디서 0이 되는지 계산
   let hp = S.run.hp, blk = S.run.fight.blk || 0, dry = S.run.fight.dry ? 1 : 0; const calm = S.run.fight.calm;
   for (let i = 0; i < hits.length; i++) { let n = hits[i].n; if (dry) { dry = 0; n = 0; } const jg = out[i] && out[i].jg; if (jg === 'jguard') n = n <= 1 ? 0 : Math.max(1, Math.round(n * .2)); else if (jg === 'guard') n = Math.round(n * .7); else if (jg === 'jdodge') n = 0; if (calm) n = Math.min(n, 1); const b = Math.min(blk, n); blk -= b; n -= b; hp -= n; if (hp <= 0) return i + 1; }
   return hits.length;
 }
 async function endTurn() {
-  if (busy) return; const hits = tgOn() ? previewHits() : []; let out = null;
+  if (busy) return; let hits = [];
+  try { hits = tgOn() ? previewHits() : []; } catch (err) { console.warn(err); hits = []; }
+  const f0 = S.run && S.run.phase === 'fight' ? S.run.fight : null, turn0 = f0 ? f0.turn : -1;
+  let out = null;
   if (hits.length) {
-    busy = true; sel = -1; const h = $('#hand'); if (h) h.innerHTML = ''; out = [];
-    for (let k = 0; k < hits.length; k++) { out.push(await timingHit(hits[k], k, hits.length)); if (out[k].jg === 'jdodge') { const en = S.run.fight.en[hits[k].i], cn = Math.max(10, Math.round(hits[k].n * .5)); if (en && en.hp - cn <= 0) break; } if (liveHp(hits, out) <= k + 1) break; }
-    busy = false;
+    busy = true; sel = -1; try { const h = $('#hand'); if (h) h.innerHTML = ''; } catch (err) { }
+    out = [];
+    try {
+      for (let k = 0; k < hits.length; k++) {
+        let r;
+        try { r = await timingHit(hits[k], k, hits.length); } catch (err) { console.warn(err); r = { jg: 'none' }; }
+        if (!r || typeof r !== 'object') r = { jg: 'none' };
+        out.push(r);
+        if (r.jg === 'jdodge') { const en = S.run && S.run.fight && S.run.fight.en ? S.run.fight.en[hits[k].i] : null; const cn = Math.max(10, Math.round(hits[k].n * .5)); if (en && en.hp - cn <= 0) break; }
+        let cut = hits.length; try { cut = liveHp(hits, out); } catch (err) { }
+        if (cut <= k + 1) break;
+      }
+    } catch (err) { console.warn(err); }
+    finally { hideTiming(); busy = false; }
   }
-  return act(() => Core.end(S, out ? { out } : undefined));
+  try { return await act(() => Core.end(S, out ? { out } : undefined)); }
+  catch (err) {
+    console.warn(err); hideTiming(); busy = false;
+    const f2 = S.run && S.run.phase === 'fight' ? S.run.fight : null;
+    if (f2 && !f2.over && f2.turn === turn0) { try { return await act(() => Core.end(S)); } catch (err2) { console.warn(err2); busy = false; } }
+    try { render(); } catch (err3) { }
+    return false;
+  }
 }
 
 // ───── 시작
