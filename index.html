@@ -1,10 +1,8 @@
 <!DOCTYPE html>
-<!-- 건축전기설비기술사 기출 교재 v2 · 2026-12-25 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="v2 · 2026-12-25">
 <title>건축전기설비기술사 기출 교재</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mut:light-dark(#596070,#9ca3b2);--line:light-dark(#e2e5ea,#272c36);--card:light-dark(#f5f6f8,#161a21);--pr:light-dark(#0b4f8a,#86b9ec);--prf:light-dark(#0b4f8a,#0d2a47);--prs:light-dark(#e7eef7,#14273b);--ca:light-dark(#c1121f,#ff7a82);--cas:light-dark(#fbe9ea,#3a1a1d)}
@@ -34,7 +32,6 @@ main{max-width:860px;margin:0 auto;padding:0 16px 80px}
 .bar{height:8px;background:var(--prs);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--pr)}
 .themes small{color:var(--mut);font-size:13px}
-.ver{text-align:center;color:var(--mut);font-size:12.5px;margin:18px 0 6px}
 details.how{margin:20px 0;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 details.how summary{cursor:pointer;font-weight:700;min-height:28px}
 details.how p{margin:6px 0;font-size:15px}
@@ -1342,7 +1339,7 @@ function home(){
 ${last && BYID[last] ? `<a class="resume" href="#q${last}">이어 보기 [${esc(last)}]</a>` : ''} <a class="resume" href="#cards">암기 카드</a></section>
 <div class="tool" id="tool"></div>
 <ul class="themes">${rows}</ul>
-<details class="how"><summary>교재 보는 법</summary>${[...META.legend, '• 모름·애매·앎을 누르면 표시되고, 다시 누르면 지워집니다. 모름·애매·별표 문항은 「복습」에 모입니다.', '• 암기카드: 카드를 눌러 뒤집고, 좌우로 밀어 넘깁니다. 핵심 97장은 2번 이상 나온 주제를 추려 쓴 것이고, 나머지는 풀이에서 목차와 핵심어를 자동으로 뽑은 것입니다. 「외움」은 「앎」과 같은 표시입니다.', '• 테마 아래 막대 = 그 테마에서 「앎」으로 표시한 비율', '• 버전 v2 · 2026-12-25 (회차별·무작위·암기카드·복습 추가)'].map(x => `<p>${fmt(x)}</p>`).join('')}</details><p class="ver">교재 버전 v2 · 2026-12-25</p>`;
+<details class="how"><summary>교재 보는 법</summary>${[...META.legend, '• 모름·애매·앎을 누르면 표시되고, 다시 누르면 지워집니다. 모름·애매·별표 문항은 「복습」에 모입니다.', '• 암기카드: 카드를 눌러 뒤집고, 좌우로 밀어 넘깁니다. 핵심 97장은 2번 이상 나온 주제를 추려 쓴 것이고, 나머지는 풀이에서 목차와 핵심어를 자동으로 뽑은 것입니다. 「외움」은 「앎」과 같은 표시입니다.', '• 테마 아래 막대 = 그 테마에서 「앎」으로 표시한 비율'].map(x => `<p>${fmt(x)}</p>`).join('')}</details>`;
   tools();
   window.scrollTo(0, 0);
 }
