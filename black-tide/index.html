@@ -886,11 +886,30 @@ const Sound = (() => {
       burn: (o, t) => { noise(o, t, .2, 2200, .55); tone(o, t, 700, .16, { w: 'sawtooth', v: .22, to: 240, lp: 2000 }); },
       bell: (o, t) => { bell(o, t, 62, .34, 1.8); bell(o, t, 69, .14, 1.4); },
       up: (o, t) => [74, 77, 81].forEach((m, i) => bell(o, t + i * .07, m, .22, .5)),
-      jguard: (o, t) => { noise(o, t, .06, 3200, .5, 'highpass'); bell(o, t, 81, .32, .8); bell(o, t + .04, 88, .22, .7); },
-      jdodge: (o, t) => { noise(o, t, .18, 1500, .35, 'bandpass', .7); tone(o, t, 900, .18, { w: 'triangle', v: .22, to: 1500 }); bell(o, t + .08, 86, .16, .5); },
+      jguard: (o, t) => {            // 저스트 가드: 묵직한 방패 쇳소리(공명 메탈릭) + 청아한 화음 잔향
+        noise(o, t, .045, 4200, .55, 'highpass', .7); noise(o, t, .09, 1400, .34, 'bandpass', 1.1);
+        [[1, .85, .32, 'triangle'], [2.27, .6, .2, 'sine'], [3.61, .44, .13, 'sine'], [5.18, .34, .09, 'triangle'], [6.9, .24, .06, 'sine'], [9.3, .2, .04, 'sine']].forEach(([r, d, v, w]) => tone(o, t, 173 * r, d, { w, v, a: .002 }));
+        tone(o, t, 150, .17, { w: 'sine', v: .5, to: 62 });
+        bell(o, t + .01, 81, .28, 1.5); bell(o, t + .07, 88, .2, 1.3); bell(o, t + .13, 93, .16, 1.2); bell(o, t + .2, 97, .1, 1);
+      },
+      guard: (o, t) => {             // 일반 가드: 둔탁한 막기 쿵
+        tone(o, t, 160, .2, { w: 'sine', v: .5, to: 58, a: .002 }); tone(o, t, 320, .07, { w: 'triangle', v: .2, to: 140 }); noise(o, t, .1, 380, .5, 'lowpass', .8);
+      },
+      jdodge: (o, t) => {            // 저스트 회피: 빠른 물/바람 가르기(필터 노이즈 스윕) + 밝은 금색 반짝 화음
+        const n = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain();
+        n.buffer = nb; n.loop = true; l.type = 'bandpass'; l.Q.setValueAtTime(1.4, t);
+        l.frequency.setValueAtTime(520, t); l.frequency.exponentialRampToValueAtTime(4600, t + .13); l.frequency.exponentialRampToValueAtTime(1700, t + .24);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.5, t + .035); g.gain.exponentialRampToValueAtTime(.0001, t + .26);
+        n.connect(l); l.connect(g); g.connect(o); n.start(t, .13); n.stop(t + .3);
+        tone(o, t, 640, .16, { w: 'triangle', v: .22, to: 1900, dt: .12 });
+        [91, 95, 98, 103].forEach((m, i) => bell(o, t + .045 + i * .035, m, .17 - i * .02, .7));
+      },
+      miss: (o, t) => {              // 빗나감 · 피격: 어두운 저음 임팩트
+        tone(o, t, 110, .34, { w: 'sine', v: .6, to: 36 }); tone(o, t, 170, .16, { w: 'sawtooth', v: .22, to: 58, lp: 380 }); noise(o, t, .24, 240, .55, 'lowpass', .9);
+      },
       no: (o, t) => tone(o, t, 300, .16, { w: 'square', v: .28, to: 210, lp: 1600 })
     };
-    return { step, fx: (k, t, o) => FX[k] && FX[k](o, t), names: Object.keys(FX) };
+    return { step, fx: (k, t, o) => FX[k] && FX[k](o, t), names: Object.keys(FX), nb, tone, noise, bell, env };
   }
   function chain(ac) {                   // 효과음과 음악을 따로 줄이고, 겹쳐도 찢어지지 않게 누른다
     const out = ac.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; out.attack.value = .003; out.release.value = .18; out.connect(ac.destination);
@@ -912,10 +931,67 @@ const Sound = (() => {
   }
   function pump() { if (!live() || !cur) return; const now = ac.currentTime; if (cur.t < now) cur.t = now + .06; while (cur.t < now + .45) { K.step(cur.name, cur.i++, cur.t, cur.g); cur.t += SONG[cur.name].st; } }
   function fx(k) { if (!onFx || !live()) return; try { K.fx(k, ac.currentTime + .005, bus.fx); } catch { } }
+  // ───── 타이밍 액션 긴장 사운드. 원이 줄어드는 동안 리듬 틱과 상승 스윕이 고조되고, 판정 순간 깔끔하게 끊긴다
+  let ten = null, tenCount = 0;
+  function tcut(fade = .05) {                 // 지금 울리는 긴장 사운드를 짧게 누르고 노드를 모두 정리한다
+    const T = ten; if (!T) return; ten = null;
+    try {
+      clearTimeout(T.kill);
+      const now = ac.currentTime, gs = T.gs, src = T.src;
+      for (const g of gs) { try { const cur = Math.max(.0001, g.gain.value || .0001); if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(now); else g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(cur, now); g.gain.exponentialRampToValueAtTime(.0001, now + fade); } catch { } }
+      for (const n of src) { try { n.stop(now + fade + .02); } catch { } }
+      setTimeout(() => { for (const n of src) { try { n.disconnect(); } catch { } } for (const g of gs) { try { g.disconnect(); } catch { } } }, (fade + .35) * 1000);
+    } catch { }
+  }
+  function tension(ms) {                       // ms 뒤 '지금!'에 맞춰 카운트다운 틱 4번 + 고조되는 심해 드론
+    try {
+      if (!ac || (!onFx && !onMus)) return;
+      if (ac.state !== 'running') { try { const p = ac.resume(); p && p.catch && p.catch(() => { }); } catch { } }
+      tcut(.02);
+      const now = ac.currentTime, T = Math.max(.25, ms / 1000);
+      const lat = Math.min(.12, Math.max(0, ac.outputLatency || ac.baseLatency || 0));
+      const t0 = now + .015 - lat;             // 귀에 닿는 시각을 화면의 원에 맞춘다
+      const at = x => Math.max(now + .005, x);
+      const inst = { gs: [], src: [] }; ten = inst; tenCount++;
+      inst.kill = setTimeout(() => { if (ten === inst) tcut(.05); }, (T + 1) * 1000);   // 판정을 놓쳐도 스스로 정리되는 안전장치
+      if (onMus) {                             // 상승 긴장 스윕(배경음악 쪽): 서브 + 톱니 드론 + 물결 노이즈가 필터를 지나며 고조
+        const dg = ac.createGain(); dg.gain.setValueAtTime(.03, now); dg.connect(bus.mus); inst.gs.push(dg);
+        const pk = .45; dg.gain.exponentialRampToValueAtTime(pk, at(t0 + T)); dg.gain.setTargetAtTime(pk * .3, at(t0 + T), .09);
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+        lp.frequency.setValueAtTime(110, now); lp.frequency.exponentialRampToValueAtTime(1500, at(t0 + T)); lp.connect(dg);
+        const voice = (type, f0, f1, v, det) => {
+          const o = ac.createOscillator(); o.type = type; o.detune.value = det || 0;
+          o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f1, at(t0 + T));
+          const g = ac.createGain(); g.gain.value = v; o.connect(g); g.connect(lp); o.start(now); o.stop(at(t0 + T) + .9); inst.src.push(o);
+        };
+        voice('sine', 36, 46, .5); voice('sawtooth', 55, 73.4, .16, -8); voice('sawtooth', 110, 146.8, .12, 7); voice('triangle', 164.8, 220, .07, -4);
+        const nz = ac.createBufferSource(); nz.buffer = K.nb; nz.loop = true;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .8;
+        bp.frequency.setValueAtTime(200, now); bp.frequency.exponentialRampToValueAtTime(2800, at(t0 + T));
+        const ng = ac.createGain(); ng.gain.setValueAtTime(.02, now); ng.gain.exponentialRampToValueAtTime(.14, at(t0 + T));
+        nz.connect(bp); bp.connect(ng); ng.connect(dg); nz.start(now, .05); nz.stop(at(t0 + T) + .9); inst.src.push(nz);
+      }
+      if (onFx) {                              // 리듬 카운트다운 틱(효과음 쪽): 어두운 목탁이 점점 맑고 높아지며 네 번째가 '지금!'
+        const tg = ac.createGain(); tg.gain.value = 1; tg.connect(bus.fx); inst.gs.push(tg);
+        const N = 4, F = [98, 116.5, 146.8, 196], V = [.17, .21, .26, .34], LP = [300, 560, 1050, 2400];
+        for (let i = 0; i < N; i++) {
+          const tt = at(t0 + T * (i + 1) / N), f = F[i], v = V[i];
+          K.tone(tg, tt, f * 1.7, .24 - i * .03, { w: i < 2 ? 'sine' : 'triangle', v, to: f, dt: .05, a: .004, lp: LP[i] });
+          K.tone(tg, tt, f * 2, .07, { w: 'triangle', v: v * .45, a: .002 });
+          K.noise(tg, tt, .028, 800 + i * 650, .06 + i * .045, 'bandpass', 2.4);
+          if (i === 3) K.tone(tg, tt, 784, .2, { w: 'sine', v: .1, a: .002 });
+        }
+      }
+    } catch { tcut(.02); }
+  }
+  function judge(kind) {                       // 판정 순간: 긴장 사운드를 즉시 끊고 결과 고유의 타격음을 낸다
+    try { tcut(.045); } catch { }
+    fx(kind === 'jguard' ? 'jguard' : kind === 'guard' ? 'guard' : kind === 'jdodge' ? 'jdodge' : 'miss');
+  }
   function mood(name) { want = name; sync(); }
-  function set(f, m) { onFx = f; onMus = m; sync(); if (tapped) wake(); }
-  function hide(h) { if (!ac) return; try { if (h) { const p = ac.suspend(); p && p.catch && p.catch(() => { }); } else if (tapped) wake(); } catch { } }
-  return { wake, fx, mood, set, hide, kit, chain, SONG, state: () => ({ ctx: ac ? ac.state : 'none', playing: cur ? cur.name : null, onFx, onMus }) };
+  function set(f, m) { const ch = f !== onFx || m !== onMus; onFx = f; onMus = m; sync(); if (ch && ten) tcut(.05); if (tapped) wake(); }
+  function hide(h) { if (!ac) return; try { if (h) { tcut(.02); const p = ac.suspend(); p && p.catch && p.catch(() => { }); } else if (tapped) wake(); } catch { } }
+  return { wake, fx, mood, set, hide, tension, tensionStop: () => { try { tcut(.05); } catch { } }, judge, kit, chain, SONG, state: () => ({ ctx: ac ? ac.state : 'none', playing: cur ? cur.name : null, onFx, onMus, ten: !!ten, tenCount }) };
 })();
 if (typeof module !== 'undefined') module.exports = Sound;
 
@@ -1107,8 +1183,8 @@ async function showEv(list) {
       case 'foe': await wait(120); break;
       case 'tide': float('검은 물', me(), 'bad', -.2); await wait(200); break;
       case 'act': if (F) { float(v.n, F, 'note', .1); if (v.tiles) lunge(pic); await wait(v.tiles ? 260 : 330); } break;
-      case 'ouch': { const m = Core.maxHp(S), meEl = me(), jg = v.jg; if (jg === 'jguard') { float('저스트 가드!', meEl, 'crit jg', 0); snd('jguard'); pulse('jstop'); await wait(190); } else if (jg === 'jdodge') { float('저스트 회피!', meEl, 'good jg', 0); snd('jdodge'); pulse('jflash'); await wait(170); } else if (jg === 'guard') { float('가드', meEl, 'note', 0); snd('blk'); await wait(60); } else if (jg === 'miss') { float('빗나갔다', meEl, 'bad note', 0); await wait(60); }
-        if (v.n) { float('-' + v.n, meEl, 'bad', .2); shake($('.stage'), 6); snd('ouch'); } else if (!jg || jg === 'guard') { float('막음', meEl, 'good note', .2); snd('blk'); } bar($('.hp i'), v.hp / m); const t = $('#hpn'); if (t) t.textContent = `${v.hp} / ${m}`; await wait(v.n ? 200 : 130); break; }
+      case 'ouch': { const m = Core.maxHp(S), meEl = me(), jg = v.jg; if (jg === 'jguard') { float('저스트 가드!', meEl, 'crit jg', 0); pulse('jstop'); await wait(190); } else if (jg === 'jdodge') { float('저스트 회피!', meEl, 'good jg', 0); pulse('jflash'); await wait(170); } else if (jg === 'guard') { float('가드', meEl, 'note', 0); await wait(60); } else if (jg === 'miss') { float('빗나갔다', meEl, 'bad note', 0); await wait(60); }
+        if (v.n) { float('-' + v.n, meEl, 'bad', .2); shake($('.stage'), 6); snd('ouch'); } else if (!jg || jg === 'guard') { float('막음', meEl, 'good note', .2); if (!jg) snd('blk'); } bar($('.hp i'), v.hp / m); const t = $('#hpn'); if (t) t.textContent = `${v.hp} / ${m}`; await wait(v.n ? 200 : 130); break; }
       case 'dodge': float('비켰다', me(), 'good', -.05); await wait(140); break;
       case 'dry': float('젖지 않았다', me(), 'good', .1); await wait(200); break;
       case 'burn': await wait(60); break;
@@ -1205,7 +1281,7 @@ function previewHits() {              // 이번 적 차례에 실제로 나에�
   Core.flush(); return rec;
 }
 function timingOpen() { const b = $('#timing'); return !!(b && !b.hidden); }
-function hideTiming() { tgTok++; tg = null; const b = $('#timing'); if (b) { b.hidden = true; b.innerHTML = ''; } }
+function hideTiming() { tgTok++; tg = null; const b = $('#timing'); if (b) { b.hidden = true; b.innerHTML = ''; } try { Sound.tensionStop(); } catch { } }
 const TGB = {
   jguard: { cls: 'crit', b: '저스트 가드!', s: '피해 80% 경감 · 막기 +5', hold: 700, icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3.2v5.9c0 4.9-3.3 9-8 10.9-4.7-1.9-8-6-8-10.9V5.2z" fill="currentColor"/></svg>' },
   guard: { cls: 'note', b: '일반 가드', s: '피해 30% 경감', hold: 560 },
@@ -1228,6 +1304,7 @@ function timingHit(h, k, n) {
         if (badge) { badge.className = 'tg-badge show ' + bd.cls; badge.innerHTML = `<b>${bd.icon || ''}${bd.b}</b><span>${bd.s}</span>`; }
         hold = bd.hold;
       } catch (err) { console.warn(err); }
+      try { Sound.judge(r && r.jg); } catch { }
       settleT = setTimeout(() => { try { settleUI(); } finally { resolve(r); } }, hold);
     };
     const api = { press: kind => { if (done) return; try { finish({ jg: judge(kind, performance.now() - t0) }); } catch (err) { console.warn(err); finish({ jg: 'none' }); } } };
@@ -1243,6 +1320,7 @@ function timingHit(h, k, n) {
         b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); api.press(b.dataset.tg); });
       });
       t0 = performance.now(); let last = '';
+      try { Sound.tension(T); } catch { }
       const R0 = 105, R1 = 46, R2 = 32;
       const tick = () => {
         if (done) return;

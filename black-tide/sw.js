@@ -1,5 +1,5 @@
 // 검은 물때 — 오프라인 캐싱 서비스워커. 새 버전을 올리면 VERSION만 바꾸면 된다.
-const VERSION = 'v2-2026-12-26';
+const VERSION = 'v3-2026-12-26';
 const CACHE = 'black-tide-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'];
 
