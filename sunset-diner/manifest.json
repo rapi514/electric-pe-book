@@ -1,0 +1,19 @@
+{
+  "name": "해거름 식당",
+  "short_name": "해거름 식당",
+  "description": "낮에는 바다로, 저녁에는 식당으로. 섬 식당을 물려받아 주문받은 생선을 직접 배를 몰고 나가 낚시하고, 물고기마다 다른 음악의 박자를 맞춰 끌어올려 저녁 장사를 하는 1인 게임.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d6e7c",
+  "theme_color": "#0d6e7c",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
