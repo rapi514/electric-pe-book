@@ -1383,7 +1383,7 @@ function adopt(o) { S = o; ls.set(JSON.stringify(S)); boot(); }
 function askSync() { const b = $('#sync'); b.hidden = false; b.innerHTML = '<b>다른 기기에서 더 나중에 한 기록이 있어요.</b> 어느 쪽으로 이어 할까요?<div class="row"><button class="btn ge" data-a="syncIn">그 기록으로</button><button class="btn" data-a="syncOut">지금 이 기록으로</button></div>'; }
 
 // ───── 상태(저장하지 않는 것)
-let view = 'title', spd = 1, acc = 0, T = 0, last = 0, stampV = 0, flash = 0, sheetK = null, tab = 'sch', brush = 'P', both = true, M = null, A = null, talk = null, cheerT = 0, rainAll = false, paint = null, fcst = null, sel = null, uiT = 0, noteT = 0, EX = null, LU = null, J = null, OF = null, quietT = 0, jobT = -1, jump = 0, pops = [], got = {}, BT = null, TR = null, SH = null, QZ = null, sweep = null, coinT = 0, W = 390, H = 400, dpr = 1, peakK = -1, lowD = 0, highD = 0, chirpT = 0;
+let view = 'title', spd = 1, acc = 0, T = 0, last = 0, stampV = 0, flash = 0, sheetK = null, tab = 'sch', brush = 'P', both = true, M = null, A = null, talk = null, cheerT = 0, rainAll = false, paint = null, fcst = null, sel = null, uiT = 0, noteT = 0, EX = null, LU = null, J = null, OF = null, quietT = 0, jobT = -1, jump = 0, pops = [], got = {}, BT = null, TR = null, SH = null, QZ = null, sweep = null, coinT = 0, W = 390, H = 400, dpr = 1, peakD = 0, lowD = 0, highD = 0, chirpT = 0;
 const vis = [0, 0, 0], cv = $('#view'), g = cv.getContext('2d'), snd = (k, a) => Sound.fx(k, a), fxOn = () => S.opt.fx !== 0, musOn = () => S.opt.mus !== 0;
 // ───── 소리 켜기/끄기. 상단 버튼 하나로 모든 소리를 다루고, 이 기기에 기억한다(기본 켜짐)
 const SKEY = 'bammul.snd.v1'; let sndOn = (() => { try { return localStorage.getItem(SKEY) !== '0'; } catch { return true; } })();
@@ -1677,7 +1677,7 @@ function go(v) { view = v; document.body.classList.toggle('is-title', v === 'tit
 function titleUi() { $('#title').innerHTML = `<div><h1>밤물 낮불</h1><p>${S.day ? `달못 양수발전소 ${D.LEVEL[S.lv].n}, ${D.LEVEL[S.lv].t}` : '왕초보 엔지니어의 달못 양수발전소 일지'}</p></div><div class="st"><button class="btn go" data-a="start">${S.day ? '이어서 운전하기' : '발전소로 출근하기'}</button><button class="btn" data-a="more">더 보기</button></div>`; }
 function openDay() { Core.newDay(S); tab = 'sch'; fcst = null; save(); go('plan'); snd('day'); const l = D.TALE[S.day] || (Core.rnd(S) < .45 ? [D.IDLE[Math.floor(Core.rnd(S) * D.IDLE.length)]] : null); say(l, () => { if (S.day === 1) note('색칠된 칸이 오늘 운전표예요. 그대로 시작해도 좋아요.', 0, 9); }); }
 function startDay() { if (FQ || SH) return; if (fixOn() && S.jobs.length) return startFix(); goRun({}); }
-function goRun(q) { const f = Core.startRun(S, q); if (f.length) toast('미리 잡았어요: ' + f.map(x => Core.CASE[x.id].a).join(', ')); snd('signal'); spd = 1; acc = 0; peakK = -1; lowD = 0; highD = 0; chirpT = 0; save(); go('run'); reactSay('runStart', { force: true, ms: 2600 }); }
+function goRun(q) { const f = Core.startRun(S, q); if (f.length) toast('미리 잡았어요: ' + f.map(x => Core.CASE[x.id].a).join(', ')); snd('signal'); spd = 1; acc = 0; peakD = 0; lowD = 0; highD = 0; chirpT = 0; save(); go('run'); reactSay('runStart', { force: true, ms: 2600 }); }
 function setSpd(s) { spd = s; $$('.ctl [data-a=spd]').forEach(b => { b.classList.toggle('on', +b.dataset.i === s); b.setAttribute('aria-pressed', +b.dataset.i === s); }); }
 function event(e) {
   if (['fault', 'em', 'news', 'full', 'empty', 'trash', 'rain', 'ohdone', 'nosfc'].includes(e.k)) jump = 0; if (J && (e.k === 'end' || e.k === 'rain' && e.on)) endJob();
@@ -1825,8 +1825,8 @@ function frame(now) {
   requestAnimationFrame(frame); const n = now / 1000; let dt = last ? Math.min(.1, n - last) : 0; last = n; T += dt; if (document.hidden) return;
   // 피크 타임 적중·상부지 수위 알림, 양수/발전 중 추임새. 운전 중에만, 짧게 띄운다
   if (view === 'run' && S.phase === 'run' && !sheetK && !M && !A && !LU && !talk && spd && !remote) {
-    const hr = Math.min(23, Math.floor(S.min / 60)), hs = S.u.some(u => u.st === 'G'), ps = S.u.some(u => u.st === 'P'), fr = S.V / Core.cap(S), pk = S.day * 24 + hr;
-    if (hs && peakK !== pk && S.today.act[hr] >= Math.max(...S.today.act)) { peakK = pk; reactSay('peak', { force: true, ms: 3000 }); }
+    const hr = Math.min(23, Math.floor(S.min / 60)), hs = S.u.some(u => u.st === 'G'), ps = S.u.some(u => u.st === 'P'), fr = S.V / Core.cap(S);
+    if (hs && peakD !== S.day) { const top3 = [...S.today.act].sort((a, b) => b - a).slice(0, 3); if (top3.includes(S.today.act[hr])) { peakD = S.day; reactSay('peak', { force: true, ms: 3000 }); } }
     if (hs && fr < .15 && lowD !== S.day) { lowD = S.day; reactSay('empty', { force: true, ms: 3000 }); }
     if (ps && fr > .94 && highD !== S.day) { highD = S.day; reactSay('full', { force: true, ms: 3000 }); }
     chirpT -= dt; if (chirpT <= 0) { chirpT = 8 + Math.random() * 5; if (ps) reactSay('pump'); else if (hs) reactSay('gen'); }
