@@ -394,7 +394,7 @@ body[data-mode="inperson"] .btn-hero.active{background:#111827; box-shadow:0 8px
   .mom-dual-sep{font-size:11px; margin:10px 0}
 }
 
-/* ───────── 확인 모달 (confirm() 대체 — 미니앱에서도 동작) ───────── */
+/* ───────── 자체 확인 모달 — 브라우저 기본 대화상자 없이 미니앱에서도 동작 ───────── */
 dialog.confirm-modal{width:min(440px, calc(100vw - 24px)); padding:18px; border:1.5px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); box-shadow:0 24px 80px rgba(0,0,0,.45)}
 dialog.confirm-modal::backdrop{background:rgba(2,8,20,.55)}
 .confirm-modal p{margin:0 0 14px; font-size:15px; font-weight:600; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere}
@@ -773,7 +773,7 @@ dialog.confirm-modal::backdrop{background:rgba(2,8,20,.55)}
 
 <div id="toasts" aria-live="assertive"></div>
 
-<!-- 확인 모달 (window.confirm 대체 — 미니앱에서도 동작) -->
+<!-- 자체 확인 모달 — 미니앱에서도 동작 -->
 <dialog id="confirmModal" class="confirm-modal" aria-labelledby="confirmMsg">
   <p id="confirmMsg"></p>
   <div class="confirm-actions">
@@ -1764,9 +1764,9 @@ let lastVideoLang = 'en-US';
 let defaultView = 'dual';
 
 /* ───────── 토스트 · 클립보드 · 다운로드 ───────── */
-/* 확인 모달 — window.confirm() 대체(미니앱에서도 동작) */
+/* 자체 확인 모달 — 브라우저 기본 대화상자 대체(미니앱에서도 동작) */
 let confirmResolve = null;
-function uiConfirm(msg) {
+function askOk(msg) {
   const d = $('#confirmModal');
   if (!d) return Promise.resolve(false);
   const msgEl = $('#confirmMsg'); if (msgEl) msgEl.textContent = String(msg || '');
@@ -2221,7 +2221,7 @@ function applyDraftToDoc() {
 async function generateDocDraft() {
   if (!cur) return;
   if (cur.doc.edited && (cur.doc.bodyKo || cur.doc.bodyEn)) {
-    const ok = await uiConfirm('수동으로 편집한 회의록 내용을 새 초안으로 바꿀까요? (되돌리기는 불가)');
+    const ok = await askOk('수동으로 편집한 회의록 내용을 새 초안으로 바꿀까요? (되돌리기는 불가)');
     if (!ok) return;
   }
   applyDraftToDoc();
@@ -2290,7 +2290,7 @@ async function callClaude() {
     $('#claudeKey').focus(); return;
   }
   if (cur.doc.edited && (cur.doc.bodyKo || cur.doc.bodyEn)) {
-    const ok = await uiConfirm('현재 회의록 편집 내용을 Claude 결과로 바꿀까요?');
+    const ok = await askOk('현재 회의록 편집 내용을 Claude 결과로 바꿀까요?');
     if (!ok) return;
   }
   const btn = $('#btnMomClaude'); btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳ 생성 중…';
@@ -2395,7 +2395,7 @@ function renderSessions() {
 }
 async function openSession(id) {
   if (cur && cur.id === id) { switchTab('1'); toast('현재 작업 중인 회의입니다.'); return; }
-  if (recState.active && !(await uiConfirm('녹음 중입니다. 녹음을 종료하고 다른 회의를 열까요?'))) return;
+  if (recState.active && !(await askOk('녹음 중입니다. 녹음을 종료하고 다른 회의를 열까요?'))) return;
   if (recState.active) stopRecording();
   saveCurrent();
   const s = sessions.find(x => x.id === id); if (!s) return;
@@ -2407,7 +2407,7 @@ async function openSession(id) {
 }
 async function deleteSession(id) {
   const s = sessions.find(x => x.id === id);
-  if (!(await uiConfirm(`'${(s && s.meta.title) || '(제목 없음)'}' 회의를 보관함에서 삭제할까요? 되돌릴 수 없습니다.`))) return;
+  if (!(await askOk(`'${(s && s.meta.title) || '(제목 없음)'}' 회의를 보관함에서 삭제할까요? 되돌릴 수 없습니다.`))) return;
   sessions = sessions.filter(x => x.id !== id);
   saveSessions();
   if (cur && cur.id === id) { cur = blankSession(); resetAudioUI(); renderAll(); }
@@ -2423,7 +2423,7 @@ async function restoreFromText(txt) {
   let data; try { data = JSON.parse(txt); } catch (e) { toast('JSON 파일을 읽을 수 없습니다.'); return; }
   const incoming = Array.isArray(data) ? data : (data && Array.isArray(data.sessions) ? data.sessions : null);
   if (!incoming) { toast('백업 형식이 아닙니다 (sessions 배열 없음).'); return; }
-  if (!(await uiConfirm(`회의 ${incoming.length}개를 가져옵니다. 같은 id는 더 최신으로 덮어씁니다. 계속할까요?`))) return;
+  if (!(await askOk(`회의 ${incoming.length}개를 가져옵니다. 같은 id는 더 최신으로 덮어씁니다. 계속할까요?`))) return;
   let added = 0, updated = 0;
   incoming.forEach(raw => {
     if (!raw || typeof raw !== 'object') return;
@@ -2435,14 +2435,14 @@ async function restoreFromText(txt) {
   });
   if (data && Array.isArray(data.glossary) && data.glossary.length) {
     const okG = data.glossary.filter(g => Array.isArray(g) && g[0] && g[1]).map(g => [String(g[0]), String(g[1])]);
-    if (okG.length && await uiConfirm(`백업의 용어집 ${okG.length}개로 현재 용어집을 바꿀까요?`)) { glossary = okG; saveGlossary(); renderGlossary(); }
+    if (okG.length && await askOk(`백업의 용어집 ${okG.length}개로 현재 용어집을 바꿀까요?`)) { glossary = okG; saveGlossary(); renderGlossary(); }
   }
   sessions.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   saveSessions(); renderSessions(); toast(`복원 완료: 추가 ${added}개 · 갱신 ${updated}개`, 2600);
 }
 async function newSession() {
-  if (recState.active) { if (!(await uiConfirm('녹음 중입니다. 녹음을 종료하고 새 회의를 시작할까요?'))) return; stopRecording(); }
-  if (hasContent(cur) && !(await uiConfirm('현재 회의를 보관함에 저장하고 새 회의를 시작할까요?'))) return;
+  if (recState.active) { if (!(await askOk('녹음 중입니다. 녹음을 종료하고 새 회의를 시작할까요?'))) return; stopRecording(); }
+  if (hasContent(cur) && !(await askOk('현재 회의를 보관함에 저장하고 새 회의를 시작할까요?'))) return;
   saveCurrent();
   cur = blankSession();
   resetAudioUI();
@@ -2982,7 +2982,7 @@ function bindEvents() {
   });
   $('#btnClearTx').addEventListener('click', async () => {
     if (!cur.transcript.length) return;
-    if (!(await uiConfirm('자막·메모 기록을 모두 지울까요? 되돌릴 수 없습니다.'))) return;
+    if (!(await askOk('자막·메모 기록을 모두 지울까요? 되돌릴 수 없습니다.'))) return;
     cur.transcript = []; renderTranscript(); scheduleSave(); toast('기록을 지웠습니다.');
   });
 
@@ -3070,7 +3070,7 @@ function bindEvents() {
 
   $('#prepBody').addEventListener('input', e => { cur.prepBody = e.target.value; renderPrepSoon(); scheduleSave(); });
   $('#btnPrepTemplate').addEventListener('click', async () => {
-    if (cur.prepBody.trim() && !(await uiConfirm('현재 준비문을 예시 템플릿으로 바꿀까요?'))) return;
+    if (cur.prepBody.trim() && !(await askOk('현재 준비문을 예시 템플릿으로 바꿀까요?'))) return;
     cur.prepBody = PREP_TEMPLATE; $('#prepBody').value = PREP_TEMPLATE; renderPrepNow(); scheduleSave(); toast('예시 템플릿을 넣었습니다.');
   });
   $('#btnPrepImport').addEventListener('click', () => $('#filePrep').click());
@@ -3079,7 +3079,7 @@ function bindEvents() {
     const rd = new FileReader();
     rd.onload = async () => {
       const text = String(rd.result || '').replace(/^\uFEFF/, '');
-      if (cur.prepBody.trim() && !(await uiConfirm('현재 준비문을 불러온 파일 내용으로 바꿀까요?'))) return;
+      if (cur.prepBody.trim() && !(await askOk('현재 준비문을 불러온 파일 내용으로 바꿀까요?'))) return;
       cur.prepBody = text; $('#prepBody').value = text; renderPrepNow(); scheduleSave(); toast('준비문을 불러왔습니다 (' + f.name + ')');
     };
     rd.onerror = () => toast('파일을 읽지 못했습니다.');
@@ -3106,7 +3106,7 @@ function bindEvents() {
     toast(ex ? '용어를 수정했습니다.' : '용어를 추가했습니다.');
   });
   $('#btnGlReset').addEventListener('click', async () => {
-    if (!(await uiConfirm('용어집을 기본 18개로 되돌릴까요? 추가한 용어는 사라집니다.'))) return;
+    if (!(await askOk('용어집을 기본 18개로 되돌릴까요? 추가한 용어는 사라집니다.'))) return;
     glossary = DEFAULT_GLOSSARY.map(g => [g[0], g[1]]); saveGlossary(); renderGlossary(); toast('기본 18개로 복원했습니다.');
   });
 
