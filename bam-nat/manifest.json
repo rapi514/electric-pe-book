@@ -1,0 +1,19 @@
+{
+  "name": "밤물 낮불",
+  "short_name": "밤물 낮불",
+  "description": "밤에는 물을 올리고 낮에는 불을 지핀다. 양수발전소를 운영하는 한국어 경영 시뮬레이션 게임.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17332c",
+  "theme_color": "#17332c",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
