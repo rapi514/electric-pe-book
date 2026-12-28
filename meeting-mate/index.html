@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="미팅메이트 v2 — 화상회의 어시스턴트 & 회의록(MoM): 원클릭 녹음, 실시간 자막(한·영·일), 좌/우 2분할(녹취 원문 | 양식별 회의록), PMM 양식 3종, 질의응답 준비 (단일 HTML, 외부 서버 없음)">
+<meta name="description" content="미팅메이트 v3 — 화상·일반(대면) 회의 어시스턴트 & 국문+영문 회의록(MoM): 원클릭 녹음, 실시간 자막(한·영·일), 좌/우 2분할, 국문 양식 위 + 별도 영문 양식 아래 이중 회의록, PMM 양식 3종, 질의응답 준비 (단일 HTML, 외부 서버 없음)">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="미팅메이트">
-<title>미팅메이트 — 화상회의 어시스턴트 &amp; 회의록(MoM)</title>
+<title>미팅메이트 — 회의 녹음 &amp; 국문·영문 회의록(MoM)</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
@@ -355,6 +355,50 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
   .mom-tbl td.lab, .mom-tbl td.no-cell{font-size:10.5px; padding:4px 3px}
   .cell-body{min-height:180px}
 }
+
+/* ───────── v3: 회의 유형 모드(화상/일반 대면) ───────── */
+.mode-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:10px; border-bottom:1.5px dashed var(--border)}
+.mode-label{font-size:12.5px; font-weight:800; color:var(--muted)}
+.mode-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 16px; border-radius:999px; border:1.5px solid var(--border-strong); background:var(--surface-2); color:var(--text); font-weight:800; font-size:14.5px; white-space:nowrap}
+.mode-btn:hover{background:var(--surface-3)}
+.mode-btn[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:var(--primary-ink); box-shadow:0 2px 8px rgba(29,78,216,.28)}
+.mode-hint{font-size:12.5px; color:var(--muted); font-weight:600; flex:1 1 220px; min-width:0}
+body[data-mode="inperson"] .hero{border-color:var(--teal)}
+body[data-mode="inperson"] .btn-hero{background:#0f766e; box-shadow:0 8px 24px rgba(15,118,110,.35)}
+body[data-mode="inperson"] .btn-hero.active{background:#111827; box-shadow:0 8px 24px rgba(17,24,39,.35)}
+
+/* ───────── v3: 회의록 보기(국문 + 영문 / 국문만 / 영문만) ───────── */
+.mom-viewbar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 8px}
+.mom-viewbar .count{font-weight:800}
+.mv-btn{min-height:38px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--border-strong); background:var(--surface-2); color:var(--text); font-weight:800; font-size:13px; white-space:nowrap}
+.mv-btn:hover{background:var(--surface-3)}
+.mv-btn[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:var(--primary-ink)}
+.export-scope{font-size:12px; font-weight:800; color:var(--primary-soft-ink); background:var(--primary-soft); border-radius:999px; padding:2px 9px; white-space:nowrap}
+.mom-sync-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px}
+.mom-card{border:1.5px solid #94a3b8; border-radius:10px; padding:10px 10px 8px; background:#fff}
+.mom-card-ko{border-color:#94a3b8}
+.mom-card-en{border:2px solid #1d4ed8; background:#f5f9ff; box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+.mom-card-tag{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif; font-weight:800; font-size:11.5px; letter-spacing:.02em; margin-bottom:6px}
+.mom-card-ko .mom-card-tag{color:#334155}
+.mom-card-en .mom-card-tag{color:#1d4ed8}
+.mom-card-tag .tag-pill{display:inline-block; padding:1px 7px; border-radius:6px; color:#fff; font-size:10.5px; letter-spacing:.05em}
+.mom-card-ko .tag-pill{background:#475569}
+.mom-card-en .tag-pill{background:#1d4ed8}
+.mom-dual-sep{display:flex; align-items:center; justify-content:center; gap:8px; margin:14px 2px; color:#1d4ed8; font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif; font-weight:800; font-size:12px; text-align:center}
+.mom-dual-sep::before,.mom-dual-sep::after{content:""; flex:1; border-top:2px dashed #93c5fd}
+.mom-card-en .mom-title{color:#1d4ed8}
+@media (max-width:640px){
+  .mode-btn{flex:1 1 auto; padding:8px 12px; font-size:13.5px}
+  .mv-btn{min-height:44px}
+  .mom-card{padding:7px 6px 6px}
+  .mom-dual-sep{font-size:11px; margin:10px 0}
+}
+
+/* ───────── 확인 모달 (confirm() 대체 — 미니앱에서도 동작) ───────── */
+dialog.confirm-modal{width:min(440px, calc(100vw - 24px)); padding:18px; border:1.5px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); box-shadow:0 24px 80px rgba(0,0,0,.45)}
+dialog.confirm-modal::backdrop{background:rgba(2,8,20,.55)}
+.confirm-modal p{margin:0 0 14px; font-size:15px; font-weight:600; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere}
+.confirm-actions{display:flex; gap:8px; justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -363,8 +407,8 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
   <div class="brand">
     <span class="logo" aria-hidden="true">🎙️</span>
     <div style="min-width:0">
-      <h1>미팅메이트 <span style="font-weight:600; opacity:.8; font-size:.92em">v2</span></h1>
-      <p class="sub" data-i18n="brand.sub">녹음 · 실시간 자막 · 회의록 양식 3종 · 일본어 · 보관함 — 단일 HTML, 외부 서버 없음</p>
+      <h1>미팅메이트 <span style="font-weight:600; opacity:.8; font-size:.92em">v3</span></h1>
+      <p class="sub" data-i18n="brand.sub">녹음 · 실시간 자막 · 국문+영문 회의록 · 일반(대면) 회의 · 보관함 — 단일 HTML, 외부 서버 없음</p>
     </div>
   </div>
   <div class="badges" aria-live="polite">
@@ -400,6 +444,12 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
 
     <!-- 원클릭 시작 바 -->
     <div class="hero" id="heroCard">
+      <div class="mode-bar" role="group" aria-label="회의 유형">
+        <span class="mode-label" data-i18n="mode.label">회의 유형</span>
+        <button type="button" class="mode-btn" data-mode="video" aria-pressed="true" data-i18n="mode.video">💻 화상회의</button>
+        <button type="button" class="mode-btn" data-mode="inperson" aria-pressed="false" data-i18n="mode.inperson">🏢 일반 회의 (대면)</button>
+        <span class="mode-hint" id="modeHint" aria-live="polite"></span>
+      </div>
       <div class="hero-main">
         <button type="button" id="btnHeroRec" class="btn-hero" data-i18n="hero.rec">🎙 녹음 시작</button>
         <div class="hero-side">
@@ -424,7 +474,7 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
         <span class="meter-db" id="meterDb">-∞ dB</span>
       </div>
       <div class="rec-hint" id="recHint" aria-live="polite"></div>
-      <p class="hero-hint" data-i18n="hero.hint">아젠다 입력 없이 바로 누르세요 — 자막·메모가 오른쪽 회의록 양식으로 자동 정리됩니다. (설정은 아래 접힌 칸)</p>
+      <p class="hero-hint" id="heroHint" data-i18n="hero.hint">아젠다 입력 없이 바로 누르세요 — 자막·메모가 오른쪽 회의록 양식으로 자동 정리됩니다. (설정은 아래 접힌 칸)</p>
     </div>
 
     <!-- 모바일 전환 토글 -->
@@ -528,6 +578,16 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
             <label class="sr-only" for="formSelect2" data-i18n="hero.formTitle">회의록 양식</label>
             <select id="formSelect2" aria-label="회의록 양식"></select>
           </div>
+        </div>
+        <div class="mom-viewbar" role="group" aria-label="회의록 보기">
+          <span class="count" data-i18n="view.label">회의록 보기</span>
+          <button type="button" class="mv-btn" data-mview="dual" aria-pressed="true" data-i18n="view.dual">국문 + 영문</button>
+          <button type="button" class="mv-btn" data-mview="ko" aria-pressed="false" data-i18n="view.ko">국문만</button>
+          <button type="button" class="mv-btn" data-mview="en" aria-pressed="false" data-i18n="view.en">영문만</button>
+          <span class="export-scope" id="exportScope">내보내기: 국문 + 영문 합본</span>
+        </div>
+        <div class="mom-sync-row">
+          <button type="button" id="btnEnSync" class="btn btn-sm" data-i18n="mom.syncEn" title="영문 양식의 메타(일시·장소·주관·작성자·참석자·안건)를 국문 값으로 되돌립니다">↺ 영문 메타를 국문과 동기화</button>
         </div>
         <div class="mom-toolbar">
           <button type="button" id="btnMomGenerate" class="btn btn-primary btn-sm" data-i18n="mom.draft">⚡ 초안 생성</button>
@@ -672,17 +732,19 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
 <!-- 사용법 모달 -->
 <dialog id="guideModal" class="guide" aria-labelledby="guideTitle">
   <div class="guide-head">
-    <h2 id="guideTitle">🎙️ 미팅메이트 v2 — 30초 사용법</h2>
+    <h2 id="guideTitle">🎙️ 미팅메이트 v3 — 30초 사용법</h2>
     <button type="button" id="guideClose" class="rp-close" aria-label="사용법 닫기">✕</button>
   </div>
   <div class="guide-body">
     <ol class="guide-steps">
       <li><b>① 녹음 · 회의록</b> — 첫 화면 맨 위 <b>큰 [🎙 녹음 시작]</b>만 누르면 바로 녹음·자막이 시작됩니다(아젠다 입력 없이도 OK). 상대방 목소리까지 녹음하려면 접힌 <b>⚙️ 회의 정보 · 마이크 · 화면/탭 오디오</b>에서 <b>[화면/탭 선택…]</b> → <b>탭</b> + <b>‘탭 오디오 공유’</b>를 고르세요. 종료하면 <b>.webm / .wav</b>로 내려받습니다.</li>
+      <li><b>회의 유형 (v3)</b> — 첫 화면 위에서 <b>💻 화상회의</b> 또는 <b>🏢 일반 회의 (대면)</b>을 고릅니다. <b>일반 회의 (대면)</b>은 자막 언어가 <b>한국어(ko-KR)</b>로 자동 설정되고 추천 답변 카드는 접혀 녹음·자막·회의록에 집중합니다. 선택은 이 브라우저에 기억됩니다.</li>
+      <li><b>국문 + 영문 회의록 (v3)</b> — 오른쪽 회의록 영역은 기본이 <b>「국문 + 영문」</b> 보기로, <b>위: 국문 회의록 양식</b> · <b>아래: 별도 양식 English Minutes of Meeting</b>이 파란 테두리 카드로 함께 표시됩니다. 일시·장소·주관·작성자·안건·참석자 같은 공통 항목은 <b>국문에서 입력하면 영문 양식에도 자동 반영</b>되고, 영문 칸을 직접 고치면 그 값이 우선합니다(필요하면 <b>[↺ 영문 메타를 국문과 동기화]</b>). 보기 버튼 <b>[국문 + 영문 | 국문만 | 영문만]</b>을 바꾸면 아래 <b>복사 / .md / .txt / .html / 인쇄</b> 범위도 함께 바뀝니다.</li>
       <li><b>좌/우 2분할</b> — 왼쪽은 <b>실시간 녹취·자막·메모 원문</b>, 오른쪽은 <b>선택한 양식의 회의록(MoM)</b>. PC(≥900px)는 나란히, 폰(&lt;900px)은 위 <b>[녹취 원문 | 회의록 (MoM)]</b> 토글로 전환합니다.</li>
       <li><b>양식 3종</b> — 오른쪽 위 드롭다운에서 <b>양식 1 국문 PMM(2차 PMM)</b> · <b>양식 2 영문 PMM(PMM 4)</b> · <b>양식 3 청송양수 PMM(HWP 회의록)</b>을 고릅니다. 녹취/메모를 추가하면 선택한 양식의 표·항목에 <b>자동 반영</b>되고, 표 칸을 눌러 <b>직접 편집</b>도 됩니다. 편집 후에는 <b>[⚡ 초안 생성]</b>으로 다시 만들 수 있습니다.</li>
       <li><b>자막 언어</b> — <b>English (en-US) / 한국어 (ko-KR) / 日本語 (ja-JP)</b>. 자막이 안 되면 메모 칸에 직접 입력하고 Enter. 오른쪽 위 <b>표시 언어</b>로 앱 화면도 한국어/English/日本語로 바뀝니다.</li>
       <li><b>② 회의 준비</b> — 아젠다 → <b>[🤖 아젠다로 준비 요청문 복사]</b> → 준비문 붙여넣기. 질문이 감지되면 <b>추천 답변 카드</b>가 <b>EN / 日本語 / 한국어</b> 3개 언어로 뜹니다(클릭 또는 숫자키 1~4).</li>
-      <li><b>내보내기</b> — <b>복사 / .md / .txt / 인쇄용 .html / 인쇄</b>, <b>📋 프롬프트 복사</b> 또는 <b>🤖 Claude API</b>. AI 결과(JSON)는 <b>AI 결과 붙여넣기 → [반영]</b>으로 양식에 들어갑니다.</li>
+      <li><b>내보내기</b> — <b>복사 / .md / .txt / 인쇄용 .html / 인쇄</b>는 현재 보기(<b>국문 + 영문 합본</b> · 국문만 · 영문만)를 따릅니다. <b>📋 프롬프트 복사</b> 또는 <b>🤖 Claude API</b> — API 키가 있으면 <b>국문 + 영문(번역)을 한 번에</b> 생성하고, 없으면 규칙 기반으로 <b>국문 초안 + 영문 양식 틀</b>(영문 제목·헤딩·타임스탬프 + 번역할 자리 안내)을 만듭니다. AI 결과(JSON)는 <b>AI 결과 붙여넣기 → [반영]</b>으로 양식에 들어갑니다.</li>
       <li><b>③ 회의 보관함</b> — 회의 정보·자막·준비문·회의록이 자동 저장(localStorage). 다시 열기·삭제, <b>전체 JSON 백업/복원</b>.</li>
     </ol>
     <div class="guide-cols">
@@ -711,6 +773,15 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
 
 <div id="toasts" aria-live="assertive"></div>
 
+<!-- 확인 모달 (window.confirm 대체 — 미니앱에서도 동작) -->
+<dialog id="confirmModal" class="confirm-modal" aria-labelledby="confirmMsg">
+  <p id="confirmMsg"></p>
+  <div class="confirm-actions">
+    <button type="button" id="confirmCancel" class="btn">취소</button>
+    <button type="button" id="confirmOk" class="btn btn-primary">확인</button>
+  </div>
+</dialog>
+
 <script>
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
@@ -718,9 +789,9 @@ dialog.guide::backdrop{background:rgba(2,8,20,.62)}
    1부: 상수 · 순수 로직(양식 템플릿 3종 · 초안 생성 · 프롬프트 · 변환 유틸)
    ═══════════════════════════════════════════════════════════════════ */
 const APP_NAME = '미팅메이트';
-const APP_TAG = '미팅메이트 — 화상회의 어시스턴트 & 회의록(MoM)';
-const APP_VER = '2.0';
-const LS = { sessions: 'maw.sessions.v1', current: 'maw.current.v1', glossary: 'maw.glossary.v1', claude: 'maw.claude.v1', theme: 'maw.theme.v1', ui: 'maw.ui.v2' };
+const APP_TAG = '미팅메이트 — 회의 녹음 & 국문·영문 회의록(MoM)';
+const APP_VER = '3.0';
+const LS = { sessions: 'maw.sessions.v1', current: 'maw.current.v1', glossary: 'maw.glossary.v1', claude: 'maw.claude.v1', theme: 'maw.theme.v1', ui: 'maw.ui.v2', mode: 'maw.mode.v1', mview: 'maw.mview.v1' };
 
 /* ───────── 회의록 양식 3종 (실제 PMM 회의록 구조 재현 — 사람 이름·계약번호 없음) ───────── */
 const FORMATS = [
@@ -739,7 +810,7 @@ const ACT_TITLE = { ko: 'Action Items (조치 사항)', en: 'Action Items', cs: 
 /* ───────── 앱 표시 언어 (한국어/English/日本語) ───────── */
 const TXT = {
   ko: {
-    'brand.sub': '녹음 · 실시간 자막 · 회의록 양식 3종 · 일본어 · 보관함 — 단일 HTML, 외부 서버 없음',
+    'brand.sub': '녹음 · 실시간 자막 · 국문+영문 회의록 · 일반(대면) 회의 · 보관함 — 단일 HTML, 외부 서버 없음',
     'btn.guide': '❓ 사용법', 'btn.new': '＋ 새 회의',
     'tab.work': '녹음 · 회의록', 'tab.prep': '회의 준비 (Q&A)', 'tab.store': '회의 보관함',
     'hero.rec': '🎙 녹음 시작', 'hero.stop': '■ 녹음 종료', 'hero.pause': '⏸ 일시정지', 'hero.resume': '▶ 재개',
@@ -759,10 +830,20 @@ const TXT = {
     'mom.autoLive': '녹취 추가 시 선택 양식으로 자동 반영 (수동 편집 전까지)',
     'claude.summary': '🤖 Claude API 설정 (선택) · AI 결과 붙여넣기',
     'rp.foot': '클릭 또는 숫자키 1~4로 선택(복사 + 기록) · Esc 닫기 · EN / 日本語 / 한국어',
-    'actAdd': 'Action Item 추가'
+    'actAdd': 'Action Item 추가',
+    'mode.label': '회의 유형', 'mode.video': '💻 화상회의', 'mode.inperson': '🏢 일반 회의 (대면)',
+    'mode.videoHint': '실시간 통역 자막(영어·일본어)과 추천 답변을 강조합니다.',
+    'mode.inpersonHint': '한국어 자막(ko-KR) 기본 · 추천 답변은 접어 두고 녹음·자막·회의록에 집중합니다.',
+    'hero.hintInperson': '일반(대면) 회의 모드 — 버튼 한 번으로 한국어 자막과 녹음이 시작되고, 오른쪽 회의록은 국문 양식 아래 별도 영문 양식으로 함께 정리됩니다.',
+    'view.label': '회의록 보기', 'view.dual': '국문 + 영문', 'view.ko': '국문만', 'view.en': '영문만',
+    'export.dual': '내보내기: 국문 + 영문 합본', 'export.ko': '내보내기: 국문만', 'export.en': '내보내기: 영문만',
+    'mom.syncEn': '↺ 영문 메타를 국문과 동기화',
+    'mom.koTag': '국문 회의록 양식 (Korean)', 'mom.enTag': 'English Minutes of Meeting · 별도 영문 양식',
+    'mom.dualSep': '아래: English Minutes of Meeting — 국문과 별도 양식',
+    'confirm.ok': '확인', 'confirm.cancel': '취소'
   },
   en: {
-    'brand.sub': 'Recording · live captions · 3 MoM templates · Japanese · archive — single HTML, no external server',
+    'brand.sub': 'Recording · live captions · Korean + English minutes · in-person meetings · archive — single HTML, no external server',
     'btn.guide': '❓ Help', 'btn.new': '＋ New meeting',
     'tab.work': 'Record · Minutes', 'tab.prep': 'Prep (Q&A)', 'tab.store': 'Archive',
     'hero.rec': '🎙 Start recording', 'hero.stop': '■ Stop recording', 'hero.pause': '⏸ Pause', 'hero.resume': '▶ Resume',
@@ -782,10 +863,20 @@ const TXT = {
     'mom.autoLive': 'Auto-fill the selected template as the transcript grows (until manual edit)',
     'claude.summary': '🤖 Claude API settings (optional) · paste AI result',
     'rp.foot': 'Click or press 1–4 (copy + log) · Esc to close · EN / 日本語 / 한국어',
-    'actAdd': 'Add action item'
+    'actAdd': 'Add action item',
+    'mode.label': 'Meeting type', 'mode.video': '💻 Video meeting', 'mode.inperson': '🏢 In-person meeting',
+    'mode.videoHint': 'Emphasizes live interpretation captions (English/Japanese) and suggested replies.',
+    'mode.inpersonHint': 'Korean captions (ko-KR) by default · suggested replies are collapsed to focus on recording, captions and minutes.',
+    'hero.hintInperson': 'In-person meeting mode — one press starts Korean captions and recording; the minutes on the right show the Korean form with the English form below it.',
+    'view.label': 'Minutes view', 'view.dual': 'Korean + English', 'view.ko': 'Korean only', 'view.en': 'English only',
+    'export.dual': 'Export: Korean + English', 'export.ko': 'Export: Korean only', 'export.en': 'Export: English only',
+    'mom.syncEn': '↺ Sync English meta with Korean',
+    'mom.koTag': 'Korean minutes form', 'mom.enTag': 'English Minutes of Meeting · separate form',
+    'mom.dualSep': 'Below: English Minutes of Meeting — separate form',
+    'confirm.ok': 'OK', 'confirm.cancel': 'Cancel'
   },
   ja: {
-    'brand.sub': '録音・リアルタイム字幕・議事録様式3種・日本語・アーカイブ — 単一HTML、外部サーバーなし',
+    'brand.sub': '録音・リアルタイム字幕・韓国語＋英語議事録・対面会議・アーカイブ — 単一HTML、外部サーバーなし',
     'btn.guide': '❓ 使い方', 'btn.new': '＋ 新しい会議',
     'tab.work': '録音・議事録', 'tab.prep': '会議準備 (Q&A)', 'tab.store': '会議アーカイブ',
     'hero.rec': '🎙 録音開始', 'hero.stop': '■ 録音終了', 'hero.pause': '⏸ 一時停止', 'hero.resume': '▶ 再開',
@@ -805,7 +896,17 @@ const TXT = {
     'mom.autoLive': '文字起こし追加時に選択様式へ自動反映（手動編集するまで）',
     'claude.summary': '🤖 Claude API 設定（任意）・AI 結果の貼り付け',
     'rp.foot': 'クリックまたは数字キー 1〜4 で選択（コピー＋記録）· Esc で閉じる · EN / 日本語 / 한국어',
-    'actAdd': 'Action Item を追加'
+    'actAdd': 'Action Item を追加',
+    'mode.label': '会議タイプ', 'mode.video': '💻 ビデオ会議', 'mode.inperson': '🏢 通常の会議（対面）',
+    'mode.videoHint': 'リアルタイム通訳字幕（英語・日本語）と回答候補を強調します。',
+    'mode.inpersonHint': '韓国語字幕（ko-KR）が既定 · 回答候補は閉じて録音・字幕・議事録に集中します。',
+    'hero.hintInperson': '対面会議モード — ボタン1回で韓国語字幕と録音が始まり、右の議事録は韓国語様式の下に英語様式が並びます。',
+    'view.label': '議事録表示', 'view.dual': '韓国語＋英語', 'view.ko': '韓国語のみ', 'view.en': '英語のみ',
+    'export.dual': '書き出し：韓国語＋英語', 'export.ko': '書き出し：韓国語のみ', 'export.en': '書き出し：英語のみ',
+    'mom.syncEn': '↺ 英語メタを韓国語と同期',
+    'mom.koTag': '韓国語議事録様式（Korean）', 'mom.enTag': 'English Minutes of Meeting · 別様式',
+    'mom.dualSep': '下：English Minutes of Meeting — 韓国語とは別様式',
+    'confirm.ok': 'OK', 'confirm.cancel': 'キャンセル'
   }
 };
 let uiLang = 'ko';
@@ -1154,11 +1255,11 @@ function attText(meta) {
 function bodyDiv(field, text, ph, editable) {
   return `<div class="cell-body" data-f="${field}"${editable ? ' contenteditable="true" spellcheck="false"' : ''} data-ph="${escapeHtml(ph || '')}">${escapeHtml(text || '')}</div>`;
 }
-function actionTableHtml(doc, editable) {
-  const fmt = doc.format || 'ko';
+function actionTableHtml(doc, editable, lang) {
+  const fmt = lang || (doc.format === 'en' ? 'en' : doc.format === 'cs' ? 'cs' : 'ko');
   const head = ACT_HEAD[fmt] || ACT_HEAD.ko;
   const ce = editable ? 'contenteditable="true" spellcheck="false"' : '';
-  const actPh = uiLang === 'en' ? ['[Action]', '[Owner]', '[Due]'] : (uiLang === 'ja' ? ['[対応事項]', '[担当]', '[期限]'] : ['[할 일]', '[담당]', '[기한]']);
+  const actPh = fmt === 'en' ? ['[Action]', '[Owner]', '[Due]'] : (uiLang === 'ja' ? ['[対応事項]', '[担当]', '[期限]'] : ['[할 일]', '[담당]', '[기한]']);
   const rows = (doc.actions && doc.actions.length) ? doc.actions : [{ action: '', owner: '', due: '' }];
   const body = rows.map((r, i) => `<tr>
       <td class="act-no">${i + 1}</td>
@@ -1181,60 +1282,71 @@ function bodyRowsHtml(kindLabel, field, text, ph, actionBlock, editable) {
     <tr><td class="no-cell"></td><td colspan="6" class="val body-cell">${bodyDiv(field, text, ph, editable)}${actionBlock || ''}</td></tr>`;
 }
 
-/* 양식 1(국문 PMM) · 양식 2(영문 PMM): 7열 표 — 일시/장소/주관/작성자/참석자/안건 + NO·내용 + 2쪽 Details */
-function renderDocxForm(fmt, meta, doc, editable) {
+/* v3 헬퍼: 영문 양식 메타(공통 항목 자동 반영 + 영문 전용 수정값) */
+function enMetaVal(meta, doc, key) {
+  meta = meta || {};
+  const ov = doc && doc.enMeta ? doc.enMeta[key] : '';
+  if (typeof ov === 'string' && ov.trim() !== '') return ov;
+  if (key === 'dateText') { const p = fmtDateParts(meta.datetime); return p ? p.en : ''; }
+  return typeof meta[key] === 'string' ? meta[key] : '';
+}
+function enAttRows(meta, doc) {
+  if (doc && Array.isArray(doc.enAtt)) {
+    const a = doc.enAtt.slice(0, 3).map(r => ({ org: (r && r.org) || '', name: (r && r.name) || '' }));
+    while (a.length < 3) a.push({ org: '', name: '' });
+    return a;
+  }
+  return attRows(meta);
+}
+
+/* ───────── v3 회의록 양식 카드: 국문 양식(위) + 별도 영문 양식(아래) ───────── */
+function renderKoDocxCard(meta, doc, editable) {
   const ce = editable ? 'contenteditable="true" spellcheck="false"' : '';
   const a = attRows(meta);
   const e = s => escapeHtml(s || '');
-  const ph = (s, f) => (editable ? ` data-ph="${escapeHtml(f || s)}"` : '');
-  const isEn = fmt === 'en';
-  const L = isEn
-    ? { date: '[Date]', writer: '[Company] / [Title Name] / [English Name]', loc: '[Location]', org: '[Organizers]', o0: '[Owner]', n0: '[PM and staff]', o1: '[Engineer]', o2: '[Manufacturer]', n1: '[and others]', ag: '[Agenda]', bodyKo: '[내용 — ⚡ 초안 생성 또는 여기를 눌러 직접 입력]', bodyEn: '[Details of the meeting — ⚡ 초안 생성 또는 직접 입력]' }
-    : { date: '[일시]', writer: '[회사명] / [직책] [성명] / [English Name]', loc: '[장소]', org: '[주관 기관]', o0: '[발주처]', n0: '[현장 및 본사 PM 외 담당자]', o1: '[설계사]', o2: '[제작사]', n1: '[담당자 외]', ag: '[안건]', bodyKo: '[내용 — ⚡ 초안 생성 또는 여기를 눌러 직접 입력]', bodyEn: '[Details of the meeting — English minutes]' };
+  const ph = s => (editable ? ` data-ph="${escapeHtml(s || '')}"` : '');
+  const L = { date: '[일시]', writer: '[회사명] / [직책] [성명] / [English Name]', loc: '[장소]', org: '[주관 기관]', o0: '[발주처]', n0: '[현장 및 본사 PM 외 담당자]', o1: '[설계사]', o2: '[제작사]', n1: '[담당자 외]', ag: '[안건]', bodyKo: '[내용 — ⚡ 초안 생성 또는 여기를 눌러 직접 입력]' };
   const cg = '<colgroup><col style="width:7.8%"><col style="width:7.5%"><col style="width:12.1%"><col style="width:30.9%"><col style="width:17.9%"><col style="width:8%"><col style="width:15.8%"></colgroup>';
-  const dateVal = dateTextFor(meta, fmt);
-  const headerRows = `
-    <tr><td colspan="7" class="mom-title">회의록 (MoM)</td></tr>
-    <tr>
-      <td colspan="2" class="lab">일시 (Date)</td>
-      <td colspan="3" class="val" data-meta="dateText"${ph(L.date)} ${ce}>${e(dateVal)}</td>
-      <td rowspan="3" class="lab">작성자<br>(Writer)</td>
-      <td rowspan="3" class="val" data-meta="writer"${ph(L.writer)} ${ce}>${e(meta.writer)}</td>
-    </tr>
-    <tr><td colspan="2" class="lab">장소 (Location)</td><td colspan="3" class="val" data-meta="location"${ph(L.loc)} ${ce}>${e(meta.location)}</td></tr>
-    <tr><td colspan="2" class="lab">주관<br>(Organized by)</td><td colspan="3" class="val" data-meta="organizer"${ph(L.org)} ${ce}>${e(meta.organizer)}</td></tr>
-    <tr>
-      <td colspan="2" rowspan="2" class="lab">참석자<br>(Attendees)</td>
-      <td rowspan="2" class="val" data-att="0:org"${ph(L.o0)} ${ce}>${e(a[0].org)}</td>
-      <td rowspan="2" class="val" data-att="0:name"${ph(L.n0)} ${ce}>${e(a[0].name)}</td>
-      <td class="val" data-att="1:org"${ph(L.o1)} ${ce}>${e(a[1].org)}</td>
-      <td colspan="2" class="val" data-att="1:name"${ph(L.n1)} ${ce}>${e(a[1].name)}</td>
-    </tr>
-    <tr>
-      <td class="val" data-att="2:org"${ph(L.o2)} ${ce}>${e(a[2].org)}</td>
-      <td colspan="2" class="val" data-att="2:name"${ph(L.n1)} ${ce}>${e(a[2].name)}</td>
-    </tr>
-    <tr><td colspan="2" class="lab">안건 (Agenda)</td><td colspan="5" class="val" data-meta="agenda"${ph(L.ag)} ${ce}>${e(meta.agenda)}</td></tr>`;
-  const koPart = (withHead) => `<div class="mom-part"><table class="mom-tbl">${cg}
-      ${withHead ? headerRows : '<tr><td colspan="7" class="mom-title">회의록 (MoM)</td></tr>'}
-      ${bodyRowsHtml('내 용', 'bodyKo', doc.bodyKo, L.bodyKo, withHead ? actionTableHtml(doc, editable) : '', editable)}
-    </table></div>`;
-  const enPart = (withHead) => `<div class="mom-part"><table class="mom-tbl">${cg}
-      ${withHead ? headerRows : '<tr><td colspan="7" class="mom-title">회의록 (MoM)</td></tr>'}
-      ${bodyRowsHtml('Details of the meeting', 'bodyEn', doc.bodyEn, L.bodyEn, withHead ? actionTableHtml(doc, editable) : '', editable)}
-    </table></div>`;
-  return `<div class="mom-doc mom-docx">${isEn ? enPart(true) + koPart(false) : koPart(true) + enPart(false)}</div>`;
+  const dateVal = dateTextFor(meta, 'ko');
+  const actLang = doc.format === 'cs' ? 'cs' : 'ko';
+  return `<div class="mom-card mom-card-ko" data-card="ko">
+    <div class="mom-card-tag"><span class="tag-pill">KO</span> ${escapeHtml(t('mom.koTag'))}</div>
+    <table class="mom-tbl">${cg}
+      <tr><td colspan="7" class="mom-title">회의록 (MoM)</td></tr>
+      <tr>
+        <td colspan="2" class="lab">일시 (Date)</td>
+        <td colspan="3" class="val" data-meta="dateText"${ph(L.date)} ${ce}>${e(dateVal)}</td>
+        <td rowspan="3" class="lab">작성자<br>(Writer)</td>
+        <td rowspan="3" class="val" data-meta="writer"${ph(L.writer)} ${ce}>${e(meta.writer)}</td>
+      </tr>
+      <tr><td colspan="2" class="lab">장소 (Location)</td><td colspan="3" class="val" data-meta="location"${ph(L.loc)} ${ce}>${e(meta.location)}</td></tr>
+      <tr><td colspan="2" class="lab">주관<br>(Organized by)</td><td colspan="3" class="val" data-meta="organizer"${ph(L.org)} ${ce}>${e(meta.organizer)}</td></tr>
+      <tr>
+        <td colspan="2" rowspan="2" class="lab">참석자<br>(Attendees)</td>
+        <td rowspan="2" class="val" data-att="0:org"${ph(L.o0)} ${ce}>${e(a[0].org)}</td>
+        <td rowspan="2" class="val" data-att="0:name"${ph(L.n0)} ${ce}>${e(a[0].name)}</td>
+        <td class="val" data-att="1:org"${ph(L.o1)} ${ce}>${e(a[1].org)}</td>
+        <td colspan="2" class="val" data-att="1:name"${ph(L.n1)} ${ce}>${e(a[1].name)}</td>
+      </tr>
+      <tr>
+        <td class="val" data-att="2:org"${ph(L.o2)} ${ce}>${e(a[2].org)}</td>
+        <td colspan="2" class="val" data-att="2:name"${ph(L.n1)} ${ce}>${e(a[2].name)}</td>
+      </tr>
+      <tr><td colspan="2" class="lab">안건 (Agenda)</td><td colspan="5" class="val" data-meta="agenda"${ph(L.ag)} ${ce}>${e(meta.agenda)}</td></tr>
+      ${bodyRowsHtml('내 용', 'bodyKo', doc.bodyKo, L.bodyKo, actionTableHtml(doc, editable, actLang), editable)}
+    </table>
+  </div>`;
 }
 
-/* 양식 3(청송양수 PMM · HWP 회의록): 표1 = 회 의 록(일시/장소/주관/작성자(3행 병합)/참석자(3기관)/안건/NO·내용), 표2 = 회 의 록(MoM) NO·Details */
-function renderCsForm(meta, doc, editable) {
+function renderCsKoCard(meta, doc, editable) {
   const ce = editable ? 'contenteditable="true" spellcheck="false"' : '';
   const a = attRows(meta);
   const e = s => escapeHtml(s || '');
   const ph = s => (editable ? ` data-ph="${escapeHtml(s)}"` : '');
   const dateVal = dateTextFor(meta, 'cs');
-  return `<div class="mom-doc mom-cs">
-    <div class="mom-part"><table class="mom-tbl">
+  return `<div class="mom-card mom-card-ko mom-card-cs" data-card="ko">
+    <div class="mom-card-tag"><span class="tag-pill">KO</span> ${escapeHtml(t('mom.koTag'))} · 청송양수 HWP</div>
+    <table class="mom-tbl">
       <colgroup><col style="width:9%"><col style="width:7%"><col style="width:9%"><col style="width:28%"><col style="width:18%"><col style="width:10%"><col style="width:19%"></colgroup>
       <tr><td colspan="7" class="cs-title">회 의 록</td></tr>
       <tr>
@@ -1256,21 +1368,60 @@ function renderCsForm(meta, doc, editable) {
       </tr>
       <tr><td colspan="2" class="lab">안 건</td><td colspan="5" class="val" data-meta="agenda"${ph('[안건]')} ${ce}>${e(meta.agenda)}</td></tr>
       <tr><td class="lab no-cell">NO.</td><td colspan="6" class="lab">내 용</td></tr>
-      <tr><td class="no-cell"></td><td colspan="6" class="val body-cell">${bodyDiv('bodyKo', doc.bodyKo, '[내용 — ⚡ 초안 생성 또는 여기를 눌러 직접 입력]', editable)}${actionTableHtml(doc, editable)}</td></tr>
-    </table></div>
-    <div class="mom-part"><table class="mom-tbl">
-      <colgroup><col style="width:16%"><col style="width:84%"></colgroup>
-      <tr><td colspan="2" class="cs-title cs-title2">회 의 록(MoM)</td></tr>
-      <tr><td class="lab no-cell">NO.</td><td class="lab">Details of the meeting</td></tr>
-      <tr><td class="no-cell"></td><td class="val body-cell">${bodyDiv('bodyEn', doc.bodyEn, '[Details of the meeting — English minutes]', editable)}</td></tr>
-    </table></div>
+      <tr><td class="no-cell"></td><td colspan="6" class="val body-cell">${bodyDiv('bodyKo', doc.bodyKo, '[내용 — ⚡ 초안 생성 또는 여기를 눌러 직접 입력]', editable)}${actionTableHtml(doc, editable, 'cs')}</td></tr>
+    </table>
   </div>`;
 }
-function renderDocHtml(meta, doc, editable) {
+
+/* 별도 영문 양식 카드 — English Minutes of Meeting (English labels · English meta · Action Items) */
+function renderEnCard(meta, doc, editable) {
+  const ce = editable ? 'contenteditable="true" spellcheck="false"' : '';
+  const a = enAttRows(meta, doc);
+  const e = s => escapeHtml(s || '');
+  const ph = s => (editable ? ` data-ph="${escapeHtml(s)}"` : '');
+  const L = { date: '[Date]', writer: '[Company] / [Title Name] / [English Name]', loc: '[Location]', org: '[Organizer]', o0: '[Owner]', n0: '[PM and staff]', o1: '[Engineer]', n1: '[and others]', ag: '[Agenda]', bodyEn: '[Details of the meeting — ⚡ 초안 생성 또는 직접 입력]' };
+  const cg = '<colgroup><col style="width:7.8%"><col style="width:7.5%"><col style="width:11.6%"><col style="width:30.9%"><col style="width:17.4%"><col style="width:10%"><col style="width:14.8%"></colgroup>';
+  const dateVal = enMetaVal(meta, doc, 'dateText');
+  return `<div class="mom-card mom-card-en" data-card="en">
+    <div class="mom-card-tag"><span class="tag-pill">EN</span> ${escapeHtml(t('mom.enTag'))}</div>
+    <table class="mom-tbl">${cg}
+      <tr><td colspan="7" class="mom-title en-title">Minutes of Meeting (MoM)</td></tr>
+      <tr>
+        <td colspan="2" class="lab">Date</td>
+        <td colspan="3" class="val" data-enmeta="dateText"${ph(L.date)} ${ce}>${e(dateVal)}</td>
+        <td rowspan="3" class="lab">Writer</td>
+        <td rowspan="3" class="val" data-enmeta="writer"${ph(L.writer)} ${ce}>${e(enMetaVal(meta, doc, 'writer'))}</td>
+      </tr>
+      <tr><td colspan="2" class="lab">Location</td><td colspan="3" class="val" data-enmeta="location"${ph(L.loc)} ${ce}>${e(enMetaVal(meta, doc, 'location'))}</td></tr>
+      <tr><td colspan="2" class="lab">Organized by</td><td colspan="3" class="val" data-enmeta="organizer"${ph(L.org)} ${ce}>${e(enMetaVal(meta, doc, 'organizer'))}</td></tr>
+      <tr>
+        <td colspan="2" rowspan="2" class="lab">Attendees</td>
+        <td rowspan="2" class="val" data-enatt="0:org"${ph(L.o0)} ${ce}>${e(a[0].org)}</td>
+        <td rowspan="2" class="val" data-enatt="0:name"${ph(L.n0)} ${ce}>${e(a[0].name)}</td>
+        <td class="val" data-enatt="1:org"${ph(L.o1)} ${ce}>${e(a[1].org)}</td>
+        <td colspan="2" class="val" data-enatt="1:name"${ph(L.n1)} ${ce}>${e(a[1].name)}</td>
+      </tr>
+      <tr>
+        <td class="val" data-enatt="2:org"${ph(L.o2)} ${ce}>${e(a[2].org)}</td>
+        <td colspan="2" class="val" data-enatt="2:name"${ph(L.n1)} ${ce}>${e(a[2].name)}</td>
+      </tr>
+      <tr><td colspan="2" class="lab">Agenda</td><td colspan="5" class="val" data-enmeta="agenda"${ph(L.ag)} ${ce}>${e(enMetaVal(meta, doc, 'agenda'))}</td></tr>
+      ${bodyRowsHtml('Details of the meeting', 'bodyEn', doc.bodyEn, L.bodyEn, actionTableHtml(doc, editable, 'en'), editable)}
+    </table>
+  </div>`;
+}
+
+function renderDocHtml(meta, doc, editable, view) {
   meta = meta || {}; doc = doc || {};
   const fmt = doc.format || 'ko';
-  if (fmt === 'cs') return renderCsForm(meta, doc, editable);
-  return renderDocxForm(fmt === 'en' ? 'en' : 'ko', meta, doc, editable);
+  const v = (view === 'ko' || view === 'en' || view === 'dual') ? view : ((doc.view === 'ko' || doc.view === 'en') ? doc.view : 'dual');
+  const ko = () => (fmt === 'cs' ? renderCsKoCard(meta, doc, editable) : renderKoDocxCard(meta, doc, editable));
+  const en = () => renderEnCard(meta, doc, editable);
+  let inner;
+  if (v === 'ko') inner = ko();
+  else if (v === 'en') inner = en();
+  else inner = ko() + `<div class="mom-dual-sep" aria-hidden="true">${escapeHtml(t('mom.dualSep'))}</div>` + en();
+  return `<div class="mom-doc mom-docx" data-view="${v}" data-format="${escapeHtml(fmt)}">${inner}</div>`;
 }
 
 /* ───────── 오프라인 초안 생성 (선택 양식에 맞춘 본문) ───────── */
@@ -1329,6 +1480,21 @@ function buildBodyText(lang, format, units, agenda, glossary) {
   }
   return L.join('\n');
 }
+function keyGlossaryTerms(text, glossary) {
+  const t = String(text || '').toLowerCase();
+  const out = [];
+  for (const g of (glossary || [])) {
+    if (!g || !g[0] || !g[1]) continue;
+    if (t.includes(String(g[1]).toLowerCase()) || t.includes(String(g[0]).toLowerCase())) {
+      out.push(`${g[0]} (${g[1]})`);
+      if (out.length >= 10) break;
+    }
+  }
+  return out;
+}
+function koBulletLines(units) {
+  return units.slice(0, 25).map(u => ` - (${hms(u.t)}) [번역 필요] ${clamp(u.s, 260)}`).join('\n');
+}
 function buildDocDraft(meta, transcript, format, glossary) {
   const units = buildUnits(transcript).filter(u => u.kind !== 'picked' && looseTokenCount(u.s) >= 1);
   const koUnits = units.filter(u => unitLangOf(u.s) === 'ko');
@@ -1336,9 +1502,20 @@ function buildDocDraft(meta, transcript, format, glossary) {
   const agenda = parseAgenda(meta && meta.agenda);
   const att = attText(meta);
   const acts = detectActions(units, att);
+  const bodyKo = buildBodyText('ko', format, koUnits, agenda, glossary);
+  const enBody = buildBodyText('en', format, enUnits, agenda, glossary);
+  let bodyEn = enBody;
+  if (koUnits.length) {
+    /* 국문만 있는 회의(일반 회의 대면 등): 영문 양식이 빈 껍데기가 되지 않게 영문 헤딩·타임스탬프 틀 + 번역할 자리 안내를 채움 */
+    const skel = buildBodyText('en', format, koUnits, agenda, glossary);
+    const terms = keyGlossaryTerms(units.map(u => u.s).join(' '), glossary);
+    const notice = '[Translation pending — no English captions/API key. English headings and timestamps are filled from the Korean record; translate the Korean lines below, or press 🤖 Claude API / 📋 프롬프트 복사 for a full Korean→English draft.]' + (terms.length ? '\nKey glossary terms: ' + terms.join('; ') : '');
+    if (!enBody) bodyEn = skel ? (notice + '\n\n' + skel) : '';
+    else bodyEn = enBody + '\n\n[Korean record — translation pending]\n' + koBulletLines(koUnits);
+  }
   return {
-    bodyKo: buildBodyText('ko', format, koUnits, agenda, glossary),
-    bodyEn: buildBodyText('en', format, enUnits, agenda, glossary),
+    bodyKo: bodyKo,
+    bodyEn: bodyEn,
     actions: acts.map(x => ({
       action: x.text,
       owner: (x.owner === '확인 필요' || x.owner === 'TBD' || x.owner === '要確認') ? '' : x.owner,
@@ -1347,37 +1524,56 @@ function buildDocDraft(meta, transcript, format, glossary) {
   };
 }
 
-/* ───────── Markdown / 인쇄용 HTML 내보내기 ───────── */
-function docToMarkdown(meta, doc) {
+/* ───────── Markdown / 인쇄용 HTML 내보내기 (v3: 국문만 · 영문만 · 국문+영문 합본) ───────── */
+function docToMarkdown(meta, doc, scope) {
   meta = meta || {}; doc = doc || {};
   const fmt = doc.format || 'ko';
+  const view = (scope === 'ko' || scope === 'en' || scope === 'dual') ? scope : ((doc.view === 'ko' || doc.view === 'en') ? doc.view : 'dual');
   const L = [];
-  const date = dateTextFor(meta, fmt);
-  const atts = attRows(meta).filter(r => r.org || r.name).map(r => `${r.org}${r.name ? ' — ' + r.name : ''}`);
-  L.push(fmt === 'cs' ? '# 회 의 록' : '# 회의록 (MoM)', '');
-  L.push(`- **일시 (Date)**: ${date}`);
-  L.push(`- **장소 (Location)**: ${meta.location || ''}`);
-  L.push(`- **주관 (Organized by)**: ${meta.organizer || ''}`);
-  L.push(`- **작성자 (Writer)**: ${meta.writer || ''}`);
-  if (atts.length) { L.push('- **참석자 (Attendees)**:'); atts.forEach(x => L.push(`  - ${x}`)); }
-  L.push(`- **안건 (Agenda)**: ${String(meta.agenda || '').replace(/\r?\n/g, ' / ')}`);
-  L.push('');
-  const actLines = () => {
-    const head = ACT_HEAD[fmt] || ACT_HEAD.ko;
+  const koLang = fmt === 'cs' ? 'cs' : 'ko';
+  const actLines = (lang, prefix) => {
+    const head = ACT_HEAD[lang] || ACT_HEAD.ko;
     const rows = (doc.actions || []).filter(x => x && (x.action || x.owner || x.due));
-    L.push(`### ${ACT_TITLE[fmt] || 'Action Items'}`, '', `| ${head.join(' | ')} |`, '|---:|---|---|---|');
+    L.push(`${prefix} ${ACT_TITLE[lang] || 'Action Items'}`, '', `| ${head.join(' | ')} |`, '|---:|---|---|---|');
     if (rows.length) rows.forEach((x, i) => L.push(`| ${i + 1} | ${mdCell(x.action)} | ${mdCell(x.owner)} | ${mdCell(x.due)} |`));
     else L.push('| 1 |  |  |  |');
     L.push('');
   };
-  const part = (title, body, withAct) => {
-    L.push(title, '');
-    if (body && String(body).trim()) L.push(String(body).trim(), '');
+  const koSection = () => {
+    const date = dateTextFor(meta, fmt);
+    const atts = attRows(meta).filter(r => r.org || r.name).map(r => `${r.org}${r.name ? ' — ' + r.name : ''}`);
+    L.push(fmt === 'cs' ? '# 회 의 록' : '# 회의록 (MoM)', '');
+    L.push(`- **일시 (Date)**: ${date}`);
+    L.push(`- **장소 (Location)**: ${meta.location || ''}`);
+    L.push(`- **주관 (Organized by)**: ${meta.organizer || ''}`);
+    L.push(`- **작성자 (Writer)**: ${meta.writer || ''}`);
+    if (atts.length) { L.push('- **참석자 (Attendees)**:'); atts.forEach(x => L.push(`  - ${x}`)); }
+    L.push(`- **안건 (Agenda)**: ${String(meta.agenda || '').replace(/\r?\n/g, ' / ')}`);
+    L.push('');
+    L.push(fmt === 'cs' ? '## 내 용' : '## 내용', '');
+    if (doc.bodyKo && String(doc.bodyKo).trim()) L.push(String(doc.bodyKo).trim(), '');
     else L.push('', '');
-    if (withAct) actLines();
+    actLines(koLang, '###');
   };
-  if (fmt === 'en') { part('## Details of the meeting', doc.bodyEn, true); part('## 내용', doc.bodyKo, false); }
-  else { part(fmt === 'cs' ? '## 내 용' : '## 내용', doc.bodyKo, true); part('## Details of the meeting', doc.bodyEn, false); }
+  const enSection = () => {
+    const date = enMetaVal(meta, doc, 'dateText');
+    const atts = enAttRows(meta, doc).filter(r => r.org || r.name).map(r => `${r.org}${r.name ? ' — ' + r.name : ''}`);
+    L.push('# Minutes of Meeting (MoM) — English', '');
+    L.push(`- **Date**: ${date}`);
+    L.push(`- **Location**: ${enMetaVal(meta, doc, 'location')}`);
+    L.push(`- **Organized by**: ${enMetaVal(meta, doc, 'organizer')}`);
+    L.push(`- **Writer**: ${enMetaVal(meta, doc, 'writer')}`);
+    if (atts.length) { L.push('- **Attendees**:'); atts.forEach(x => L.push(`  - ${x}`)); }
+    L.push(`- **Agenda**: ${String(enMetaVal(meta, doc, 'agenda')).replace(/\r?\n/g, ' / ')}`);
+    L.push('');
+    L.push('## Details of the meeting', '');
+    if (doc.bodyEn && String(doc.bodyEn).trim()) L.push(String(doc.bodyEn).trim(), '');
+    else L.push('', '');
+    actLines('en', '###');
+  };
+  if (view === 'ko') koSection();
+  else if (view === 'en') enSection();
+  else { koSection(); L.push('---', ''); enSection(); }
   return L.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 const PRINT_DOC_CSS = [
@@ -1403,7 +1599,14 @@ const PRINT_DOC_CSS = [
   '.act-tbl th{text-align:center; background:#eee}',
   '.act-tbl .act-no{width:30px; text-align:center}',
   '.act-op,.act-add,.act-del{display:none !important}',
-  'tr{break-inside:avoid}'
+  'tr{break-inside:avoid}',
+  '.mom-card{border:0.75pt solid #000; padding:4pt; background:#fff}',
+  '.mom-card + .mom-card{margin-top:8pt}',
+  '.mom-card-tag{font-family:"Malgun Gothic","맑은 고딕",sans-serif; font-size:8pt; font-weight:700; margin-bottom:3pt; padding-bottom:2pt; border-bottom:0.75pt solid #000}',
+  '.mom-card-tag .tag-pill{display:inline-block; border:0.75pt solid #000; padding:0 3pt; margin-right:3pt}',
+  '.mom-dual-sep{display:none}',
+  '.mom-doc[data-view="dual"] .mom-card-en{break-before:page; page-break-before:always; margin-top:0}',
+  '.mom-card-en{background:#fff !important}'
 ].join('\n');
 function docToHtml(meta, doc, title) {
   const lang = doc && doc.format === 'en' ? 'en' : 'ko';
@@ -1433,9 +1636,10 @@ function buildMomPrompt(inp) {
     'You are a senior meeting secretary for an engineering meeting (pumped-storage / hydro power, owner\'s engineer side).',
     `Write the Minutes of Meeting (MoM) in the "${f.label.en}" form of a PMM review meeting.`,
     'Return ONLY ONE JSON object, no markdown fence, no commentary, with exactly this schema:',
-    '{"bodyKo":"...","bodyEn":"...","actions":[{"action":"...","owner":"...","due":"..."}]}',
+    '{"bodyKo":"...","bodyEn":"...","metaEn":{"dateText":"","location":"","organizer":"","writer":"","agenda":""},"actions":[{"action":"...","owner":"...","due":"..."}]}',
     '- bodyKo: Korean minutes body (plain text with line breaks).',
-    '- bodyEn: English minutes body (plain text with line breaks).',
+    '- bodyEn: English Minutes of Meeting body (plain text with line breaks). The Korean minutes and the English minutes are printed together — Korean first, English form below. If the meeting was held in Korean (or mixed), bodyEn MUST be the complete English translation of bodyKo in English minutes style (same numbered structure, facts unchanged). If the meeting was in English, write bodyEn from the record and bodyKo as its faithful Korean translation.',
+    '- metaEn: English versions of the meeting info (dateText like "Dec 29, 2026", location, organizer, writer, agenda — translate Korean names/terms into English). Use "" for an item that should reuse the Korean value as-is (proper nouns, codes). Always include the metaEn object.',
     `- Structure of bodyKo: ${skelKo}${extra}${extraCs}`,
     `- Structure of bodyEn: ${skelEn}`,
     '- actions: concrete action items. Fill owner/due only when stated or clearly inferable, otherwise "". Never invent numbers, dates, names or commitments; use [TBD] for missing facts.',
@@ -1464,8 +1668,13 @@ function parseAiResult(text) {
   if (a >= 0 && b > a) {
     try {
       const o = JSON.parse(s.slice(a, b + 1));
-      if (o && (typeof o.bodyKo === 'string' || typeof o.bodyEn === 'string' || Array.isArray(o.actions))) {
-        return { ok: true, bodyKo: typeof o.bodyKo === 'string' ? o.bodyKo : '', bodyEn: typeof o.bodyEn === 'string' ? o.bodyEn : '', actions: Array.isArray(o.actions) ? o.actions.filter(x => x && typeof x === 'object').map(x => ({ action: String(x.action || ''), owner: String(x.owner || ''), due: String(x.due || '') })) : null };
+      if (o && (typeof o.bodyKo === 'string' || typeof o.bodyEn === 'string' || Array.isArray(o.actions) || (o.metaEn && typeof o.metaEn === 'object'))) {
+        let metaEn = null;
+        if (o.metaEn && typeof o.metaEn === 'object') {
+          metaEn = {};
+          ['dateText', 'location', 'organizer', 'writer', 'agenda'].forEach(k => { if (typeof o.metaEn[k] === 'string' && o.metaEn[k].trim()) metaEn[k] = o.metaEn[k].trim(); });
+        }
+        return { ok: true, bodyKo: typeof o.bodyKo === 'string' ? o.bodyKo : '', bodyEn: typeof o.bodyEn === 'string' ? o.bodyEn : '', metaEn: metaEn, actions: Array.isArray(o.actions) ? o.actions.filter(x => x && typeof x === 'object').map(x => ({ action: String(x.action || ''), owner: String(x.owner || ''), due: String(x.due || '') })) : null };
       }
     } catch (e) {}
   }
@@ -1533,7 +1742,7 @@ window.MAW = {
   isAsking, basicReplies, CANNED, HOLD, AGAIN, withPoliteFallback, words, stemEng, matchExpected, suggestReplies, suggestRepliesForce,
   parseGlossaryText, parsePrep, prepStats, parseAgenda, assignTopic, toTokens, buildUnits,
   detectOwner, detectDue, detectActions, splitSentences, looseTokenCount,
-  dateTextFor, attRows, attText, renderDocHtml, buildDocDraft, buildBodyText, docToMarkdown, docToHtml, PRINT_DOC_CSS,
+  dateTextFor, attRows, attText, renderDocHtml, renderKoDocxCard, renderCsKoCard, renderEnCard, enMetaVal, enAttRows, buildDocDraft, buildBodyText, keyGlossaryTerms, docToMarkdown, docToHtml, PRINT_DOC_CSS, docScopeTag, docHasScopeContent,
   buildMomPrompt, parseAiResult, buildPrepPrompt, PREP_RULES, audioBufferToWav, ACT_HEAD, ACT_TITLE
 };
 /* ═══════════════════════════════════════════════════════════════════
@@ -1550,8 +1759,32 @@ let prepParsed = { mine: [], expected: [] };
 let currentSuggest = null;
 let ui = { tab: '1', splitView: 'left' };
 let saveTimer = 0;
+let meetingMode = 'video';
+let lastVideoLang = 'en-US';
+let defaultView = 'dual';
 
 /* ───────── 토스트 · 클립보드 · 다운로드 ───────── */
+/* 확인 모달 — window.confirm() 대체(미니앱에서도 동작) */
+let confirmResolve = null;
+function uiConfirm(msg) {
+  const d = $('#confirmModal');
+  if (!d) return Promise.resolve(false);
+  const msgEl = $('#confirmMsg'); if (msgEl) msgEl.textContent = String(msg || '');
+  const okBtn = $('#confirmOk'), cancelBtn = $('#confirmCancel');
+  if (okBtn) okBtn.textContent = t('confirm.ok');
+  if (cancelBtn) cancelBtn.textContent = t('confirm.cancel');
+  return new Promise(resolve => {
+    const done = v => {
+      if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(v); }
+      try { if (d.open && d.close) d.close(); else d.removeAttribute('open'); } catch (e) { d.removeAttribute('open'); }
+    };
+    confirmResolve = resolve;
+    if (okBtn) okBtn.onclick = () => done(true);
+    if (cancelBtn) cancelBtn.onclick = () => done(false);
+    d.oncancel = e => { if (e && e.preventDefault) e.preventDefault(); done(false); };
+    try { if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); } catch (e) { d.setAttribute('open', ''); }
+  });
+}
 function toast(msg, ms) {
   const box = $('#toasts'); if (!box) return;
   while (box.children.length >= 3) box.firstElementChild.remove();
@@ -1609,7 +1842,7 @@ function attsToText(list) {
 function blankMeta() {
   return { title: '', datetime: toLocalInput(new Date()), dateText: '', location: '', organizer: '', writer: '', attendees: '', attList: parseAttLines(''), agenda: '' };
 }
-function blankDoc() { return { v2: true, format: 'ko', bodyKo: '', bodyEn: '', actions: [], edited: false }; }
+function blankDoc() { return { v2: true, v3: true, format: 'ko', view: (defaultView === 'ko' || defaultView === 'en') ? defaultView : 'dual', bodyKo: '', bodyEn: '', actions: [], enMeta: { dateText: '', location: '', organizer: '', writer: '', agenda: '' }, enAtt: null, edited: false }; }
 function blankSession() { return { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), meta: blankMeta(), transcript: [], prepBody: '', mom: '', doc: blankDoc(), durationSec: 0 }; }
 function normalizeSession(s) {
   s = s && typeof s === 'object' ? s : {};
@@ -1627,6 +1860,11 @@ function normalizeSession(s) {
   if (!Array.isArray(s.doc.actions)) s.doc.actions = [];
   if (typeof s.doc.bodyKo !== 'string') s.doc.bodyKo = '';
   if (typeof s.doc.bodyEn !== 'string') s.doc.bodyEn = '';
+  if (!['dual', 'ko', 'en'].includes(s.doc.view)) s.doc.view = (defaultView === 'ko' || defaultView === 'en') ? defaultView : 'dual';
+  if (!s.doc.enMeta || typeof s.doc.enMeta !== 'object') s.doc.enMeta = {};
+  ['dateText', 'location', 'organizer', 'writer', 'agenda'].forEach(k => { if (typeof s.doc.enMeta[k] !== 'string') s.doc.enMeta[k] = ''; });
+  if (Array.isArray(s.doc.enAtt)) s.doc.enAtt = s.doc.enAtt.slice(0, 3).map(r => ({ org: String((r && r.org) || ''), name: String((r && r.name) || '') }));
+  else s.doc.enAtt = null;
   if (legacy && !s.doc.bodyKo && !s.doc.bodyEn && !s.doc.actions.length && String(s.mom || '').trim()) { s.doc.bodyKo = s.mom; s.doc.edited = true; }
   s.durationSec = Number(s.durationSec) || 0;
   s.id = s.id || uid(); s.createdAt = s.createdAt || Date.now(); s.updatedAt = s.updatedAt || Date.now();
@@ -1759,6 +1997,8 @@ function applyUiLang(lang) {
   const foot = $('#rpFoot'); if (foot) foot.textContent = t('rp.foot');
   try { localStorage.setItem(LS.ui, uiLang); } catch (e) {}
   fillFormSelects();
+  refreshModeTexts();
+  updateViewUI();
   if (cur) renderDoc();
   updateRecUI(); updateSttUI();
 }
@@ -1935,6 +2175,7 @@ async function pickSuggestion(i) {
   toast((ok ? '복사됨 · ' : '기록됨 · ') + clamp(val, 60), 1800);
 }
 function handleCaptionSuggestion() {
+  if (meetingMode !== 'video') return; /* 일반(대면) 회의: 추천 답변 자동 팝업은 접어 둠 */
   const parsed = parsePrep(cur.prepBody || ''); prepParsed = parsed;
   const recent = cur.transcript.filter(e => (e.kind || 'speech') === 'speech' || e.kind === 'note').slice(-2).map(e => e.text);
   const sug = suggestReplies(parsed, recent);
@@ -1963,25 +2204,29 @@ function updateDocCounts() {
   const el = $('#momCount'); if (!el || !cur) return;
   const chars = String(cur.doc.bodyKo || '').length + String(cur.doc.bodyEn || '').length;
   const n = (cur.doc.actions || []).filter(a => a && (a.action || a.owner || a.due)).length;
-  el.textContent = `현재 양식: ${formatLabel(cur.doc.format)} · 본문 ${chars.toLocaleString()}자 · Action Items ${n}건` + (cur.doc.edited ? ' · 수동 편집됨 (자동 반영 멈춤)' : ' · 자동 반영 중');
+  el.textContent = `현재 양식: ${formatLabel(cur.doc.format)} · 보기: ${viewLabel(cur.doc.view)} · 본문 ${chars.toLocaleString()}자 · Action Items ${n}건` + (cur.doc.edited ? ' · 수동 편집됨 (자동 반영 멈춤)' : ' · 자동 반영 중');
   el.className = 'sync-note' + (cur.doc.edited ? ' warn' : '');
 }
 function renderDoc() {
   const el = $('#momPreview'); if (!el || !cur) return;
   el.innerHTML = renderDocHtml(cur.meta, cur.doc, true);
   updateDocCounts();
+  updateViewUI();
 }
 function applyDraftToDoc() {
   const d = buildDocDraft(cur.meta, cur.transcript, cur.doc.format, glossary);
   cur.doc.bodyKo = d.bodyKo; cur.doc.bodyEn = d.bodyEn; cur.doc.actions = d.actions;
   cur.doc.edited = false;
 }
-function generateDocDraft() {
+async function generateDocDraft() {
   if (!cur) return;
-  if (cur.doc.edited && (cur.doc.bodyKo || cur.doc.bodyEn) && !window.confirm('수동으로 편집한 회의록 내용을 새 초안으로 바꿀까요? (되돌리기는 불가)')) return;
+  if (cur.doc.edited && (cur.doc.bodyKo || cur.doc.bodyEn)) {
+    const ok = await uiConfirm('수동으로 편집한 회의록 내용을 새 초안으로 바꿀까요? (되돌리기는 불가)');
+    if (!ok) return;
+  }
   applyDraftToDoc();
   renderDoc(); scheduleSave();
-  setMomStatus('오프라인 규칙 기반 초안을 선택한 양식(' + formatLabel() + ')에 맞춰 생성했습니다. 표 칸을 눌러 직접 고치세요.', 'ok');
+  setMomStatus('오프라인 규칙 기반 초안을 ' + formatLabel() + ' · ' + viewLabel(cur.doc.view) + ' 보기로 생성했습니다. 표 칸을 눌러 직접 고치세요.', 'ok');
   toast('회의록 초안을 생성했습니다.');
   const pv = $('#momPreview'); if (pv) pv.scrollTop = 0;
 }
@@ -2013,6 +2258,10 @@ function applyAiText(text) {
   if (r.ok) {
     if (r.bodyKo) cur.doc.bodyKo = r.bodyKo;
     if (r.bodyEn) cur.doc.bodyEn = r.bodyEn;
+    if (r.metaEn) {
+      if (!cur.doc.enMeta) cur.doc.enMeta = { dateText: '', location: '', organizer: '', writer: '', agenda: '' };
+      ['dateText', 'location', 'organizer', 'writer', 'agenda'].forEach(k => { if (typeof r.metaEn[k] === 'string' && r.metaEn[k].trim()) cur.doc.enMeta[k] = r.metaEn[k].trim(); });
+    }
     if (r.actions) cur.doc.actions = r.actions;
     cur.doc.edited = true; renderDoc(); scheduleSave();
     return 'json';
@@ -2028,9 +2277,9 @@ async function copyMomPrompt() {
   toast(ok ? '회의록 프롬프트(' + formatLabel() + ')를 복사했습니다. AI 결과는 [AI 결과 붙여넣기]에 붙여넣으세요.' : '복사 실패 — 다시 시도하세요.', 3000);
 }
 async function copyMom() {
-  const v = docToMarkdown(cur.meta, cur.doc);
+  const v = docToMarkdown(cur.meta, cur.doc, cur.doc.view);
   const ok = await copyText(v);
-  toast(ok ? '회의록을 클립보드에 복사했습니다.' : '복사 실패 — 편집 칸에서 선택 후 Ctrl+C 하세요.');
+  toast(ok ? '회의록(' + viewLabel(cur.doc.view) + ')을 클립보드에 복사했습니다.' : '복사 실패 — 편집 칸에서 선택 후 Ctrl+C 하세요.');
 }
 async function callClaude() {
   const key = String(claudeCfg.key || '').trim();
@@ -2040,7 +2289,10 @@ async function callClaude() {
     setMomStatus('Anthropic API 키를 먼저 입력하고 [💾 키 저장]을 누르세요. 키 없이도 [⚡ 초안 생성]·[📋 프롬프트 복사]가 완전히 동작합니다.', 'err');
     $('#claudeKey').focus(); return;
   }
-  if (cur.doc.edited && (cur.doc.bodyKo || cur.doc.bodyEn) && !window.confirm('현재 회의록 편집 내용을 Claude 결과로 바꿀까요?')) return;
+  if (cur.doc.edited && (cur.doc.bodyKo || cur.doc.bodyEn)) {
+    const ok = await uiConfirm('현재 회의록 편집 내용을 Claude 결과로 바꿀까요?');
+    if (!ok) return;
+  }
   const btn = $('#btnMomClaude'); btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳ 생성 중…';
   setMomStatus('Claude API 호출 중… (회의록 내용이 Anthropic으로 전송됩니다)');
   try {
@@ -2066,27 +2318,36 @@ async function callClaude() {
     setMomStatus('Claude 호출 실패: ' + (err && err.message ? err.message : err) + ' — [프롬프트 복사]로 Claude/ChatGPT 대화창에 붙여넣는 방법을 쓰세요.', 'err');
   } finally { btn.disabled = false; btn.textContent = old; }
 }
+function docScopeTag(v) { v = viewScopeOf(v); return v === 'ko' ? '국문' : v === 'en' ? '영문' : '국문+영문'; }
+function docHasScopeContent(d, view) {
+  const v = viewScopeOf(view);
+  const ko = String((d && d.bodyKo) || '').trim(), en = String((d && d.bodyEn) || '').trim();
+  const acts = !!(d && (d.actions || []).some(x => x && (x.action || x.owner || x.due)));
+  if (v === 'ko') return !!(ko || acts);
+  if (v === 'en') return !!(en || acts);
+  return !!(ko || en || acts);
+}
 function docBaseName() {
   const f = (FORMAT_BY_ID[cur.doc.format] || FORMATS[0]).short;
   const short = f[uiLang] || f.ko;
-  return `${APP_NAME}_회의록_${safeFilePart(short)}_${safeFilePart(cur.meta.title || '제목없음')}_${fileStamp(new Date())}`;
+  return `${APP_NAME}_회의록_${docScopeTag(cur.doc.view)}_${safeFilePart(short)}_${safeFilePart(cur.meta.title || '제목없음')}_${fileStamp(new Date())}`;
 }
 function downloadMom(ext) {
   const d = cur.doc;
-  if (!String(d.bodyKo || '').trim() && !String(d.bodyEn || '').trim()) { toast('회의록 내용이 비어 있습니다. 먼저 초안을 생성하거나 직접 작성하세요.'); return; }
+  if (!docHasScopeContent(d, d.view)) { toast('회의록 내용이 비어 있습니다. 먼저 초안을 생성하거나 직접 작성하세요.'); return; }
   if (ext === 'html') {
     const html = docToHtml(cur.meta, d, (cur.meta.title ? cur.meta.title + ' — ' : '') + '회의록 (' + APP_NAME + ')');
     downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), docBaseName() + '.html');
   } else if (ext === 'md') {
-    downloadBlob(new Blob([docToMarkdown(cur.meta, d)], { type: 'text/markdown;charset=utf-8' }), docBaseName() + '.md');
+    downloadBlob(new Blob([docToMarkdown(cur.meta, d, d.view)], { type: 'text/markdown;charset=utf-8' }), docBaseName() + '.md');
   } else {
-    downloadBlob(new Blob([docToMarkdown(cur.meta, d)], { type: 'text/plain;charset=utf-8' }), docBaseName() + '.txt');
+    downloadBlob(new Blob([docToMarkdown(cur.meta, d, d.view)], { type: 'text/plain;charset=utf-8' }), docBaseName() + '.txt');
   }
-  toast('.' + ext + ' 파일을 내려받았습니다');
+  toast('.' + ext + ' 파일(' + viewLabel(d.view) + ')을 내려받았습니다');
 }
 function printMom() {
   const d = cur.doc;
-  if (!String(d.bodyKo || '').trim() && !String(d.bodyEn || '').trim()) { toast('회의록 내용이 비어 있습니다.'); return; }
+  if (!docHasScopeContent(d, d.view)) { toast('회의록 내용이 비어 있습니다.'); return; }
   const html = docToHtml(cur.meta, d, (cur.meta.title ? cur.meta.title + ' — ' : '') + '회의록');
   try {
     const old = $('#printFrame'); if (old) old.remove();
@@ -2132,9 +2393,9 @@ function renderSessions() {
     list.appendChild(row);
   });
 }
-function openSession(id) {
+async function openSession(id) {
   if (cur && cur.id === id) { switchTab('1'); toast('현재 작업 중인 회의입니다.'); return; }
-  if (recState.active && !window.confirm('녹음 중입니다. 녹음을 종료하고 다른 회의를 열까요?')) return;
+  if (recState.active && !(await uiConfirm('녹음 중입니다. 녹음을 종료하고 다른 회의를 열까요?'))) return;
   if (recState.active) stopRecording();
   saveCurrent();
   const s = sessions.find(x => x.id === id); if (!s) return;
@@ -2144,9 +2405,9 @@ function openSession(id) {
   switchTab('1');
   toast('회의를 불러왔습니다: ' + ((cur.meta.title || '').trim() || '(제목 없음)'));
 }
-function deleteSession(id) {
+async function deleteSession(id) {
   const s = sessions.find(x => x.id === id);
-  if (!window.confirm(`'${(s && s.meta.title) || '(제목 없음)'}' 회의를 보관함에서 삭제할까요? 되돌릴 수 없습니다.`)) return;
+  if (!(await uiConfirm(`'${(s && s.meta.title) || '(제목 없음)'}' 회의를 보관함에서 삭제할까요? 되돌릴 수 없습니다.`))) return;
   sessions = sessions.filter(x => x.id !== id);
   saveSessions();
   if (cur && cur.id === id) { cur = blankSession(); resetAudioUI(); renderAll(); }
@@ -2158,11 +2419,11 @@ function backupAll() {
   downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }), `${APP_NAME}_백업_${fileStamp(new Date())}.json`);
   toast(`백업 파일을 내려받았습니다 (회의 ${sessions.length}개 · API 키 제외)`, 2600);
 }
-function restoreFromText(txt) {
+async function restoreFromText(txt) {
   let data; try { data = JSON.parse(txt); } catch (e) { toast('JSON 파일을 읽을 수 없습니다.'); return; }
   const incoming = Array.isArray(data) ? data : (data && Array.isArray(data.sessions) ? data.sessions : null);
   if (!incoming) { toast('백업 형식이 아닙니다 (sessions 배열 없음).'); return; }
-  if (!window.confirm(`회의 ${incoming.length}개를 가져옵니다. 같은 id는 더 최신으로 덮어씁니다. 계속할까요?`)) return;
+  if (!(await uiConfirm(`회의 ${incoming.length}개를 가져옵니다. 같은 id는 더 최신으로 덮어씁니다. 계속할까요?`))) return;
   let added = 0, updated = 0;
   incoming.forEach(raw => {
     if (!raw || typeof raw !== 'object') return;
@@ -2174,14 +2435,14 @@ function restoreFromText(txt) {
   });
   if (data && Array.isArray(data.glossary) && data.glossary.length) {
     const okG = data.glossary.filter(g => Array.isArray(g) && g[0] && g[1]).map(g => [String(g[0]), String(g[1])]);
-    if (okG.length && window.confirm(`백업의 용어집 ${okG.length}개로 현재 용어집을 바꿀까요?`)) { glossary = okG; saveGlossary(); renderGlossary(); }
+    if (okG.length && await uiConfirm(`백업의 용어집 ${okG.length}개로 현재 용어집을 바꿀까요?`)) { glossary = okG; saveGlossary(); renderGlossary(); }
   }
   sessions.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   saveSessions(); renderSessions(); toast(`복원 완료: 추가 ${added}개 · 갱신 ${updated}개`, 2600);
 }
-function newSession() {
-  if (recState.active) { if (!window.confirm('녹음 중입니다. 녹음을 종료하고 새 회의를 시작할까요?')) return; stopRecording(); }
-  if (hasContent(cur) && !window.confirm('현재 회의를 보관함에 저장하고 새 회의를 시작할까요?')) return;
+async function newSession() {
+  if (recState.active) { if (!(await uiConfirm('녹음 중입니다. 녹음을 종료하고 새 회의를 시작할까요?'))) return; stopRecording(); }
+  if (hasContent(cur) && !(await uiConfirm('현재 회의를 보관함에 저장하고 새 회의를 시작할까요?'))) return;
   saveCurrent();
   cur = blankSession();
   resetAudioUI();
@@ -2600,6 +2861,74 @@ function setSplitView(v) {
   $$('#splitToggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === ui.splitView ? 'true' : 'false'));
 }
 
+/* ───────── v3: 회의 유형 모드(화상회의 / 일반 회의 대면) ───────── */
+const MODE_HINT_KEY = { video: 'mode.videoHint', inperson: 'mode.inpersonHint' };
+function refreshModeTexts() {
+  const hint = $('#modeHint'); if (hint) hint.textContent = t(MODE_HINT_KEY[meetingMode] || 'mode.videoHint');
+  const hh = $('#heroHint');
+  if (hh) { const k = meetingMode === 'inperson' ? 'hero.hintInperson' : 'hero.hint'; hh.dataset.i18n = k; hh.textContent = t(k); }
+}
+function applyMeetingMode(mode, opts) {
+  opts = opts || {};
+  meetingMode = (mode === 'inperson') ? 'inperson' : 'video';
+  document.body.dataset.mode = meetingMode;
+  $$('.mode-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === meetingMode ? 'true' : 'false'));
+  const langSel = $('#sttLang');
+  if (langSel && !opts.keepLang) {
+    if (meetingMode === 'inperson') {
+      if (langSel.value !== 'ko-KR') { lastVideoLang = (langSel.value && langSel.value !== 'ko-KR') ? langSel.value : 'en-US'; langSel.value = 'ko-KR'; }
+      if (stt.running) { stopStt(); startStt(); }
+    } else {
+      if (langSel.value === 'ko-KR') langSel.value = (lastVideoLang && lastVideoLang !== 'ko-KR') ? lastVideoLang : 'en-US';
+      if (stt.running) { stopStt(); startStt(); }
+    }
+  }
+  refreshModeTexts();
+  if (meetingMode === 'inperson') closeSuggestions();
+  if (!opts.silent) { try { localStorage.setItem(LS.mode, meetingMode); } catch (e) {} }
+  updateSttUI();
+}
+/* ───────── v3: 회의록 보기 — 국문 + 영문(기본) / 국문만 / 영문만 ───────── */
+function viewScopeOf(v) { return (v === 'ko' || v === 'en') ? v : 'dual'; }
+function viewLabel(v) { return t('view.' + viewScopeOf(v)); }
+function updateViewUI() {
+  const v = viewScopeOf(cur && cur.doc ? cur.doc.view : defaultView);
+  $$('.mv-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.mview === v ? 'true' : 'false'));
+  const es = $('#exportScope'); if (es) es.textContent = t('export.' + v);
+}
+function setMomView(v) {
+  v = viewScopeOf(v);
+  defaultView = v;
+  try { localStorage.setItem(LS.mview, v); } catch (e) {}
+  if (cur && cur.doc) { cur.doc.view = v; renderDoc(); scheduleSave(); }
+  updateViewUI();
+  setMomStatus('회의록 보기: ' + viewLabel(v) + ' — 내보내기(복사·.md·.txt·.html·인쇄)도 이 범위를 따릅니다.', 'ok');
+}
+/* ───────── v3: 영문 양식 메타 동기화 보조 ───────── */
+function syncEnFallbacksFromKo(k) {
+  if (!cur || !cur.doc) return;
+  if (k === 'location' || k === 'organizer' || k === 'writer' || k === 'agenda') {
+    const ov = cur.doc.enMeta && cur.doc.enMeta[k];
+    if (typeof ov === 'string' && ov.trim()) return;
+    $$('#momPreview [data-enmeta="' + k + '"]').forEach(cell => { cell.textContent = enMetaVal(cur.meta, cur.doc, k); });
+  }
+}
+function syncEnAttFromKo() {
+  if (!cur || !cur.doc) return;
+  if (Array.isArray(cur.doc.enAtt)) return;
+  const rows = enAttRows(cur.meta, cur.doc);
+  $$('#momPreview [data-enatt]').forEach(cell => {
+    const p = String(cell.dataset.enatt || '').split(':'); const i = +p[0], k = p[1];
+    if (rows[i] && (k === 'org' || k === 'name')) cell.textContent = rows[i][k] || '';
+  });
+}
+function resetEnMeta() {
+  if (!cur || !cur.doc) return;
+  cur.doc.enMeta = { dateText: '', location: '', organizer: '', writer: '', agenda: '' };
+  cur.doc.enAtt = null;
+  renderDoc(); scheduleSave();
+}
+
 function bindEvents() {
   $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   $('.tabs').addEventListener('keydown', e => {
@@ -2617,6 +2946,12 @@ function bindEvents() {
   $('#uiLang').addEventListener('change', e => applyUiLang(e.target.value));
   $$('#splitToggle button').forEach(b => b.addEventListener('click', () => setSplitView(b.dataset.view)));
 
+  /* v3: 회의 유형 모드 · 회의록 보기 · 영문 메타 동기화 */
+  $$('.mode-btn').forEach(b => b.addEventListener('click', () => applyMeetingMode(b.dataset.mode)));
+  $$('.mv-btn').forEach(b => b.addEventListener('click', () => setMomView(b.dataset.mview)));
+  const enSync = $('#btnEnSync');
+  if (enSync) enSync.addEventListener('click', () => { resetEnMeta(); toast('영문 메타를 국문 값으로 동기화했습니다.'); });
+
   bindMeta();
 
   $('#btnHeroRec').addEventListener('click', () => { if (recState.active) stopRecording(); else startRecording(); });
@@ -2631,7 +2966,7 @@ function bindEvents() {
 
   $('#btnSttStart').addEventListener('click', startStt);
   $('#btnSttStop').addEventListener('click', stopStt);
-  $('#sttLang').addEventListener('change', () => { if (stt.running) { stopStt(); startStt(); } updateSttUI(); });
+  $('#sttLang').addEventListener('change', () => { if (meetingMode === 'video' && $('#sttLang').value !== 'ko-KR') lastVideoLang = $('#sttLang').value; if (stt.running) { stopStt(); startStt(); } updateSttUI(); });
 
   $('#memoForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -2645,9 +2980,9 @@ function bindEvents() {
     const txt = cur.transcript.map(e => `[${hms(e.t)}] (${KIND_LABEL[e.kind || 'speech']}) ${e.text}${e.ko ? ' / ' + e.ko : ''}`).join('\n');
     const ok = await copyText(txt); toast(ok ? '자막·메모 기록을 복사했습니다.' : '복사 실패');
   });
-  $('#btnClearTx').addEventListener('click', () => {
+  $('#btnClearTx').addEventListener('click', async () => {
     if (!cur.transcript.length) return;
-    if (!window.confirm('자막·메모 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
+    if (!(await uiConfirm('자막·메모 기록을 모두 지울까요? 되돌릴 수 없습니다.'))) return;
     cur.transcript = []; renderTranscript(); scheduleSave(); toast('기록을 지웠습니다.');
   });
 
@@ -2664,6 +2999,7 @@ function bindEvents() {
       const k = ds.meta;
       cur.meta[k] = readEditableText(el);
       syncMetaInputsFromDoc(k);
+      syncEnFallbacksFromKo(k);
       scheduleSave();
     } else if (ds.att) {
       const p = ds.att.split(':'); const i = +p[0], k = p[1];
@@ -2672,6 +3008,20 @@ function bindEvents() {
       cur.meta.attList[i][k] = readEditableText(el).trim();
       cur.meta.attendees = attText(cur.meta);
       $('#metaAttendees').value = attsToText(cur.meta.attList);
+      syncEnAttFromKo();
+      scheduleSave();
+    } else if (ds.enmeta) {
+      const k = ds.enmeta;
+      if (['dateText', 'location', 'organizer', 'writer', 'agenda'].includes(k)) {
+        if (!cur.doc.enMeta) cur.doc.enMeta = { dateText: '', location: '', organizer: '', writer: '', agenda: '' };
+        cur.doc.enMeta[k] = readEditableText(el).trim();
+        scheduleSave();
+      }
+    } else if (ds.enatt) {
+      const p = ds.enatt.split(':'); const i = +p[0], k = p[1];
+      if (!Array.isArray(cur.doc.enAtt)) cur.doc.enAtt = enAttRows(cur.meta, cur.doc).map(r => ({ org: r.org, name: r.name }));
+      while (cur.doc.enAtt.length <= i) cur.doc.enAtt.push({ org: '', name: '' });
+      if (i >= 0 && i < 3 && (k === 'org' || k === 'name')) cur.doc.enAtt[i][k] = readEditableText(el).trim();
       scheduleSave();
     } else if (ds.f === 'bodyKo' || ds.f === 'bodyEn') {
       cur.doc[ds.f] = readEditableText(el);
@@ -2719,17 +3069,17 @@ function bindEvents() {
   });
 
   $('#prepBody').addEventListener('input', e => { cur.prepBody = e.target.value; renderPrepSoon(); scheduleSave(); });
-  $('#btnPrepTemplate').addEventListener('click', () => {
-    if (cur.prepBody.trim() && !window.confirm('현재 준비문을 예시 템플릿으로 바꿀까요?')) return;
+  $('#btnPrepTemplate').addEventListener('click', async () => {
+    if (cur.prepBody.trim() && !(await uiConfirm('현재 준비문을 예시 템플릿으로 바꿀까요?'))) return;
     cur.prepBody = PREP_TEMPLATE; $('#prepBody').value = PREP_TEMPLATE; renderPrepNow(); scheduleSave(); toast('예시 템플릿을 넣었습니다.');
   });
   $('#btnPrepImport').addEventListener('click', () => $('#filePrep').click());
   $('#filePrep').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const rd = new FileReader();
-    rd.onload = () => {
+    rd.onload = async () => {
       const text = String(rd.result || '').replace(/^\uFEFF/, '');
-      if (cur.prepBody.trim() && !window.confirm('현재 준비문을 불러온 파일 내용으로 바꿀까요?')) return;
+      if (cur.prepBody.trim() && !(await uiConfirm('현재 준비문을 불러온 파일 내용으로 바꿀까요?'))) return;
       cur.prepBody = text; $('#prepBody').value = text; renderPrepNow(); scheduleSave(); toast('준비문을 불러왔습니다 (' + f.name + ')');
     };
     rd.onerror = () => toast('파일을 읽지 못했습니다.');
@@ -2755,8 +3105,8 @@ function bindEvents() {
     $('#glAddEn').value = ''; $('#glAddKo').value = ''; $('#glAddEn').focus();
     toast(ex ? '용어를 수정했습니다.' : '용어를 추가했습니다.');
   });
-  $('#btnGlReset').addEventListener('click', () => {
-    if (!window.confirm('용어집을 기본 18개로 되돌릴까요? 추가한 용어는 사라집니다.')) return;
+  $('#btnGlReset').addEventListener('click', async () => {
+    if (!(await uiConfirm('용어집을 기본 18개로 되돌릴까요? 추가한 용어는 사라집니다.'))) return;
     glossary = DEFAULT_GLOSSARY.map(g => [g[0], g[1]]); saveGlossary(); renderGlossary(); toast('기본 18개로 복원했습니다.');
   });
 
@@ -2790,6 +3140,8 @@ function bindEvents() {
 }
 
 function init() {
+  try { const mm = localStorage.getItem(LS.mode); meetingMode = (mm === 'inperson') ? 'inperson' : 'video'; } catch (e) { meetingMode = 'video'; }
+  try { const mv = localStorage.getItem(LS.mview); defaultView = (mv === 'ko' || mv === 'en') ? mv : 'dual'; } catch (e) { defaultView = 'dual'; }
   initTheme();
   sessions = loadSessions();
   glossary = loadGlossary();
@@ -2807,6 +3159,8 @@ function init() {
   if (!['1', '2', '3'].includes(tb)) tb = '1';
   switchTab(tb);
   applyUiLang(uiLang);
+  applyMeetingMode(meetingMode, { silent: true });
+  updateViewUI();
   setSplitView('left');
   if (!window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
     showRecNotice('이 브라우저/환경은 마이크 녹음을 지원하지 않거나 사용할 수 없습니다. Chrome/Edge 최신 버전을 사용하고 https(또는 localhost)로 여세요.', 'warn');
@@ -2817,7 +3171,7 @@ function init() {
   updateSttUI(); updateRecUI();
   refreshMics(true);
   setSaveBadge('ok');
-  window.MAW._app = { get cur() { return cur; }, get sessions() { return sessions; }, get recState() { return recState; }, get stt() { return stt; }, get audioStore() { return audioStore; }, get uiLang() { return uiLang; } };
+  window.MAW._app = { get cur() { return cur; }, get sessions() { return sessions; }, get recState() { return recState; }, get stt() { return stt; }, get audioStore() { return audioStore; }, get uiLang() { return uiLang; }, get meetingMode() { return meetingMode; }, get defaultView() { return defaultView; } };
   document.documentElement.dataset.ready = '1';
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
