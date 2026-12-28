@@ -1,5 +1,5 @@
 // 밤물 낮불 — 오프라인 캐싱 서비스워커. 새 버전을 올리면 CACHE 이름만 바꾸면 된다.
-const CACHE = 'bam-nat-v1-2026-12-29';
+const CACHE = 'bam-nat-v2-2026-12-29';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', e => {
