@@ -1,14 +1,19 @@
-// 심연의 종 — 오프라인 캐싱 서비스워커.
-// 앱 셸(HTML·매니페스트·아이콘)은 설치 시 캐시하고, BGM·더빙 오디오는 처음 요청될 때 캐시한다.
-const CACHE = 'bell-of-abyss-v1-2027-01-01';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'];
+// 심연의 종 (통합 다국어판) — 오프라인 캐싱 서비스워커.
+// 앱 셸(한국어·영어·일본어 HTML, 매니페스트, 아이콘)은 설치 시 캐시하고,
+// BGM·더빙 오디오는 처음 요청될 때 캐시한다. 화면별로 캐시해 오프라인에서도 언어판을 그대로 연다.
+const CACHE = 'bell-of-abyss-multi-v1';
+const SHELL = [
+  './', './index.html', './en.html', './ja.html',
+  './manifest.json',
+  './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.indexOf('bell-of-abyss-') === 0 && k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.indexOf('bell-of-abyss-') === 0 || k.indexOf('abyss-bell-') === 0) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -17,11 +22,11 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    // 온라인이면 새 화면을 받아 캐시를 갱신하고, 오프라인이면 캐시로 연다
+    // 온라인이면 새 화면을 받아 해당 주소 그대로 캐시에 갱신하고, 오프라인이면 캐시로 연다
     e.respondWith(fetch(req).then(res => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+      if (res && res.ok) { const copy = res.clone(); const key = url.pathname; caches.open(CACHE).then(c => c.put(key, copy)); }
       return res;
-    }).catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html')).then(r => r || caches.match('./'))));
     return;
   }
   const isAudio = /\/audio\/(bgm|voice)\//.test(url.pathname) || /\.mp3$/i.test(url.pathname);
