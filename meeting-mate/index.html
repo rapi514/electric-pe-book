@@ -181,8 +181,14 @@ select{appearance:auto}
 @media (max-width: 899px){
   .split{grid-template-columns:minmax(0,1fr)}
   .split-toggle{display:flex}
+  .split-toggle button{padding:6px 4px; font-size:13.5px; white-space:nowrap}
   .split[data-view="left"] .pane-right{display:none}
   .split[data-view="right"] .pane-left{display:none}
+  /* 함께 보기: ① 녹음 파일 → ② 녹음한 글 → ③ 회의록 초안 순서로 한 화면 흐름에 이어 보여 준다 */
+  .split[data-view="both"]{gap:12px}
+  .split[data-view="both"] .tx-list{max-height:210px}
+  .split[data-view="both"] .interim:not(.active){display:none}
+  .split[data-view="both"] .pane-right .pane-head{margin-top:2px}
   .hero-quick{margin-left:0; width:100%}
   .hero-quick select{flex:1 1 140px; max-width:none}
   .btn-hero{flex:1 1 100%; min-height:68px; font-size:22px; padding:12px 18px}
@@ -209,6 +215,8 @@ select{appearance:auto}
 .tx .del{background:none; border:none; color:var(--muted); font-size:16px; line-height:1; padding:4px 6px; border-radius:8px}
 .tx .del:hover{background:var(--danger-soft); color:var(--danger-ink)}
 .tx-empty{color:var(--muted); font-size:13.5px; padding:14px 6px; text-align:center}
+.tx-empty.after-rec{color:var(--warn); background:var(--warn-soft); border:1.5px dashed var(--warn-border); border-radius:10px; text-align:left; font-weight:700; line-height:1.55; padding:11px 12px}
+@media (max-width:380px){ .split-toggle button{font-size:12.5px; padding:6px 2px} }
 
 details.details{border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; background:var(--surface-2); margin-top:12px}
 details.details summary{font-weight:800; cursor:pointer; min-height:30px; display:flex; align-items:center}
@@ -515,8 +523,9 @@ dialog.confirm-modal::backdrop{background:rgba(2,8,20,.55)}
 
     <!-- 모바일 전환 토글 -->
     <div class="split-toggle" id="splitToggle" role="tablist" aria-label="화면 전환">
-      <button type="button" data-view="left" aria-pressed="true" data-i18n="split.left">📝 녹취 원문</button>
-      <button type="button" data-view="right" aria-pressed="false" data-i18n="split.right">📄 회의록 (MoM)</button>
+      <button type="button" data-view="left" aria-pressed="true" data-i18n="split.left">📝 녹음한 글</button>
+      <button type="button" data-view="both" aria-pressed="false" data-i18n="split.both">👀 함께 보기</button>
+      <button type="button" data-view="right" aria-pressed="false" data-i18n="split.right">📄 회의록</button>
     </div>
 
     <div class="split" id="split" data-view="left">
@@ -843,8 +852,8 @@ const TXT = {
     'hero.rec': '🎙 녹음 시작', 'hero.stop': '■ 녹음 종료', 'hero.pause': '⏸ 일시정지', 'hero.resume': '▶ 재개',
     'hero.draft': '⚡ 초안 생성', 'hero.save': '💾 회의 저장', 'hero.langTitle': '음성 인식 언어', 'hero.formTitle': '회의록 양식',
     'hero.hint': '아젠다 입력 없이 바로 누르세요 — 자막·메모가 오른쪽 회의록 양식으로 자동 정리됩니다. (설정은 아래 접힌 칸)',
-    'split.left': '📝 녹취 원문', 'split.right': '📄 회의록 (MoM)',
-    'left.title': '📝 실시간 녹취 · 자막 · 메모', 'right.title': '📄 회의록 (MoM) 미리보기 · 편집',
+    'split.left': '📝 녹음한 글', 'split.both': '👀 함께 보기', 'split.right': '📄 회의록',
+    'left.title': '📝 녹음한 글 · 자막 · 메모', 'right.title': '📄 회의록 (MoM) 미리보기 · 편집',
     'btn.sttStart': '🎧 자막 시작', 'btn.sttStop': '■ 자막 중지', 'btn.autoStt': '녹음과 함께',
     'memo.ph': '메모/대본 한 줄 입력 후 Enter (타임스탬프 자동 기록)',
     'btn.add': '＋ 추가', 'btn.copyTx': '📋 기록 복사', 'btn.clearTx': '🗑 기록 지우기',
@@ -877,8 +886,8 @@ const TXT = {
     'hero.rec': '🎙 Start recording', 'hero.stop': '■ Stop recording', 'hero.pause': '⏸ Pause', 'hero.resume': '▶ Resume',
     'hero.draft': '⚡ Generate draft', 'hero.save': '💾 Save meeting', 'hero.langTitle': 'Speech recognition language', 'hero.formTitle': 'Minutes template',
     'hero.hint': 'Just press the big button — no agenda needed. Captions and memos are auto-formatted into the minutes template on the right.',
-    'split.left': '📝 Transcript', 'split.right': '📄 Minutes (MoM)',
-    'left.title': '📝 Live transcript · captions · memos', 'right.title': '📄 Minutes (MoM) preview · edit',
+    'split.left': '📝 Transcript', 'split.both': '👀 Both', 'split.right': '📄 Minutes',
+    'left.title': '📝 Recording transcript · captions · memos', 'right.title': '📄 Minutes (MoM) preview · edit',
     'btn.sttStart': '🎧 Start captions', 'btn.sttStop': '■ Stop captions', 'btn.autoStt': 'Start with recording',
     'memo.ph': 'Type a memo/script line and press Enter (timestamp added)',
     'btn.add': '＋ Add', 'btn.copyTx': '📋 Copy log', 'btn.clearTx': '🗑 Clear log',
@@ -911,8 +920,8 @@ const TXT = {
     'hero.rec': '🎙 録音開始', 'hero.stop': '■ 録音終了', 'hero.pause': '⏸ 一時停止', 'hero.resume': '▶ 再開',
     'hero.draft': '⚡ 草案作成', 'hero.save': '💾 会議を保存', 'hero.langTitle': '音声認識の言語', 'hero.formTitle': '議事録様式',
     'hero.hint': '議題を入力せずにすぐ押せます — 字幕・メモは右の議事録様式へ自動で整理されます。（設定は下の折りたたみ）',
-    'split.left': '📝 文字起こし', 'split.right': '📄 議事録 (MoM)',
-    'left.title': '📝 リアルタイム文字起こし・字幕・メモ', 'right.title': '📄 議事録 (MoM) プレビュー・編集',
+    'split.left': '📝 文字起こし', 'split.both': '👀 両方', 'split.right': '📄 議事録',
+    'left.title': '📝 録音の文字起こし・字幕・メモ', 'right.title': '📄 議事録 (MoM) プレビュー・編集',
     'btn.sttStart': '🎧 字幕開始', 'btn.sttStop': '■ 字幕停止', 'btn.autoStt': '録音と同時に開始',
     'memo.ph': 'メモ/台本を1行入力して Enter（タイムスタンプ自動）',
     'btn.add': '＋ 追加', 'btn.copyTx': '📋 記録をコピー', 'btn.clearTx': '🗑 記録を消す',
@@ -2225,7 +2234,22 @@ const KIND_LABEL = { speech: '자막', note: '메모', picked: '선택 답변' }
 function txCountText() {
   const tt = cur.transcript;
   const sp = tt.filter(e => (e.kind || 'speech') === 'speech').length, nt = tt.filter(e => e.kind === 'note').length, pk = tt.filter(e => e.kind === 'picked').length;
-  return `자막 ${sp} · 메모 ${nt}${pk ? ' · 선택답변 ' + pk : ''}`;
+  return `자막 ${sp} · 메모 ${nt}${pk ? ' · 선택답변 ' + pk : ''} · 전체 ${tt.length}줄`;
+}
+/* 녹음한 글(자막·메모) 빈 상태 안내 — 녹음이 끝났는데 자막이 0줄이면 이유와 다음 행동을 분명히 알려 준다 */
+function refreshTxEmptyState() {
+  const el = $('#txEmpty'); if (!el) return;
+  const tx = (cur && cur.transcript) || [];
+  if (tx.length) { el.hidden = true; el.classList.remove('after-rec'); return; }
+  el.hidden = false;
+  const recDone = !!(cur && (cur.audioMeta || (Number(cur.durationSec) || 0) > 0));
+  if (recDone) {
+    el.classList.add('after-rec');
+    el.textContent = '음성 인식으로 잡힌 글이 없어요 — 위 플레이어로 녹음을 들으며 직접 메모하거나 크롬 마이크·음성인식 권한을 확인해 주세요.';
+  } else {
+    el.classList.remove('after-rec');
+    el.textContent = '아직 기록이 없습니다. 자막을 시작하거나 메모를 추가해 보세요.';
+  }
 }
 function renderTranscript() {
   const list = $('#txList'); list.innerHTML = '';
@@ -2246,7 +2270,7 @@ function renderTranscript() {
     li.appendChild(tEl); li.appendChild(body); li.appendChild(del);
     list.appendChild(li);
   });
-  $('#txEmpty').hidden = tx.length > 0;
+  refreshTxEmptyState();
   $('#txCount').textContent = txCountText();
   list.scrollTop = list.scrollHeight;
 }
@@ -2720,6 +2744,11 @@ async function openSession(id) {
   toast('회의를 불러왔습니다: ' + sessionTitle(cur));
   await restoreAudioForSession(cur);
   setSaveBadge(hasContent(cur) ? 'ok' : 'empty', !!(cur.audioMeta && cur.audioMeta.savedAt));
+  /* 모바일: 불러온 회의도 녹음한 글과 회의록을 바로 함께 볼 수 있게 ('both') */
+  if (window.innerWidth < 900) {
+    const hasAny = !!(cur.transcript.length || String((cur.doc && (cur.doc.bodyKo || cur.doc.bodyEn)) || '').trim() || cur.audioMeta);
+    if (hasAny) { setSplitView('both'); scrollToRecordingResult('smooth'); }
+  }
 }
 async function deleteSession(id) {
   const s = sessions.find(x => x.id === id);
@@ -3149,21 +3178,21 @@ async function finalizeRecording() {
     const isCur = !!(cur && cur.id === sid);
     const draftMade = (draftInfo.mode === 'draft' || draftInfo.mode === 'skeleton');
     if (isCur) {
+      refreshTxEmptyState();
       renderDoc(); updateDocCounts(); updateDocTitle();
       saveCurrent();   /* 지연(scheduleSave) 없이 즉시 localStorage 저장 */
       if (draftMade) {
         setMomStatus((draftInfo.mode === 'skeleton' ? '녹음 종료 → 기본 회의록 틀을 자동 작성해 저장했습니다.' : '녹음 종료 → 회의록 초안을 자동 생성해 저장했습니다.') + ' 필요하면 표 칸에서 직접 수정하세요.', 'ok');
         showDraftNoticeFor(cur);
         const tog = document.querySelector('#splitToggle button[data-view="right"]'); if (tog) tog.classList.add('has-new');
-        /* 모바일: 오른쪽 회의록 패널이 갱신된 것을 바로 보이게 (오디오 플레이어는 split 위라 그대로 보임) */
-        if (window.innerWidth < 900 && ui.tab === '1') {
-          setSplitView('right');
-          /* 모바일: 플레이어(#audioOut)와 초안 안내가 한 화면에 바로 보이도록 스크롤 */
-          setTimeout(() => { try { const a = $('#audioOut'); if (a) { const hb = document.querySelector('.topbar'); const off = (hb ? hb.offsetHeight : 96) + 10; window.scrollTo({ top: Math.max(0, a.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth' }); } } catch (e) {} }, 90);
-        }
       } else if (draftInfo.mode === 'kept') {
         setMomStatus('녹음 종료 → 직접 편집한 회의록은 그대로 유지했습니다.', 'warn');
       }
+      /* 녹음이 끝나면 (초안 생성·수정 유지·자막 0줄 모두) '녹음한 글'과 '회의록'을 함께 보기로 전환한다.
+         모바일(<900px): data-view="both" → #audioOut → 녹음한 글 → 회의록이 한 화면 흐름에 이어진다.
+         데스크톱(>=900px): 좌/우 2분할 그대로 두고 스크롤만 #audioOut 시작점에 맞춘다. */
+      setSplitView('both');
+      if (ui.tab === '1') scrollToRecordingResult('smooth');
     } else if (target) {
       const rec = JSON.parse(JSON.stringify(target));
       const i = sessions.findIndex(x => x.id === sid);
@@ -3354,9 +3383,28 @@ function closeGuide() {
   try { if (d.close) d.close(); else d.removeAttribute('open'); } catch (e) { d.removeAttribute('open'); }
 }
 function setSplitView(v) {
-  ui.splitView = (v === 'right') ? 'right' : 'left';
+  ui.splitView = (v === 'right') ? 'right' : (v === 'both' ? 'both' : 'left');
   const sp = $('#split'); if (sp) sp.dataset.view = ui.splitView;
   $$('#splitToggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === ui.splitView ? 'true' : 'false'));
+}
+/* 상단 고정 .topbar에 가리지 않도록 offset을 빼고 #audioOut(없으면 전환 토글)을 화면 맨 위로 맞춘다 */
+function scrollToIdUnderTopbar(el, behavior) {
+  if (!el) return;
+  try {
+    const hb = document.querySelector('.topbar');
+    const off = (hb ? hb.offsetHeight : 0) + 10;
+    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
+    window.scrollTo({ top: y, behavior: behavior || 'auto' });
+  } catch (e) {}
+}
+/* 녹음 종료 직후: ① 녹음 파일 버튼이 있는 #audioOut → 아래에 ② 녹음한 글 → ③ 회의록이 이어지는 시작점으로 스크롤 */
+function scrollToRecordingResult(behavior) {
+  const run = () => {
+    const out = $('#audioOut');
+    const target = (out && !out.hidden) ? out : $('#splitToggle');
+    scrollToIdUnderTopbar(target, behavior || 'smooth');
+  };
+  setTimeout(run, 90);
 }
 
 /* ───────── v3: 회의 유형 모드(화상회의 / 일반 회의 대면) ───────── */
@@ -3497,9 +3545,10 @@ function bindEvents() {
   const bShowDraft = $('#btnShowDraft');
   if (bShowDraft) bShowDraft.addEventListener('click', () => {
     if (ui.tab !== '1') switchTab('1');
-    setSplitView('right');
+    setSplitView('both');
     const pv = $('#momPreview'); if (pv) pv.scrollTop = 0;
-    try { const pr = $('#paneRight'); if (pr && pr.scrollIntoView) pr.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    const pr = $('#paneRight');
+    if (pr) { if (window.innerWidth < 900) scrollToIdUnderTopbar(pr, 'smooth'); else try { pr.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
   });
   const bHideDraft = $('#btnHideDraft');
   if (bHideDraft) bHideDraft.addEventListener('click', hideDraftNotice);
