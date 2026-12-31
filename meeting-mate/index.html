@@ -202,6 +202,17 @@ select{appearance:auto}
 .interim{min-height:26px; padding:6px 10px; border-radius:9px; background:var(--surface-2); border:1px dashed var(--border); color:var(--muted); font-style:italic; font-size:14px; margin-bottom:8px}
 .interim.active{border-style:solid; border-color:var(--teal); color:var(--text); font-style:normal}
 .memo-form{display:flex; gap:8px; margin:8px 0}
+/* ───────── 폰 녹음기 텍스트 통째로 붙여넣기 ───────── */
+details.bulk-paste{margin:8px 0 10px; border:2px solid var(--primary); border-radius:12px; background:var(--primary-soft); padding:0; overflow:hidden}
+details.bulk-paste > summary{list-style:none; display:flex; align-items:center; gap:6px; padding:10px 12px; min-height:46px; font-weight:800; font-size:14.5px; color:var(--primary-soft-ink); cursor:pointer}
+details.bulk-paste > summary::-webkit-details-marker{display:none}
+details.bulk-paste > summary::after{content:'▾'; margin-left:auto; font-size:12px; font-weight:800; opacity:.75; transition:transform .15s}
+details.bulk-paste[open] > summary::after{transform:rotate(180deg)}
+.bulk-paste-body{padding:0 12px 12px; background:var(--surface); border-top:1.5px solid var(--primary)}
+.bulk-paste-body textarea{min-height:120px; margin-top:2px; font-size:14px}
+.bulk-paste-body .hint{margin:8px 0 6px}
+.bulk-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+@media (max-width:640px){ .bulk-actions .btn{flex:1 1 auto} .bulk-actions .btn-primary{flex:1 1 100%} }
 .tx-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; max-height:46vh; overflow:auto; padding-right:2px}
 .tx{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:start; padding:8px 10px; border-radius:10px; background:var(--surface-2); border:1.5px solid var(--border)}
 .tx .t{font-family:var(--mono); font-size:12px; font-weight:700; color:var(--muted); padding-top:3px; font-variant-numeric:tabular-nums}
@@ -548,6 +559,26 @@ dialog.confirm-modal::backdrop{background:rgba(2,8,20,.55)}
           <input type="text" id="memoInput" data-i18n-ph="memo.ph" placeholder="메모/대본 한 줄 입력 후 Enter (타임스탬프 자동 기록)">
           <button type="submit" id="btnAddMemo" class="btn btn-primary" data-i18n="btn.add">＋ 추가</button>
         </form>
+        <!-- 폰 녹음기 텍스트 통째로 붙여넣기 (접힌 카드 · 모바일 우선) -->
+        <details class="details bulk-paste" id="bulkPasteDetails">
+          <summary data-i18n="bulk.summary">📋 폰 녹음기 텍스트 통째로 넣기</summary>
+          <div class="bulk-paste-body">
+            <p class="hint" data-i18n="bulk.hint">안드로이드 녹음기에서 변환한 글이나 .txt 파일을 한 번에 붙여넣어 회의록을 만드세요.</p>
+            <label class="sr-only" for="bulkPasteInput" data-i18n="bulk.inputLabel">녹음 텍스트 붙여넣기</label>
+            <textarea id="bulkPasteInput" class="mono" rows="6" spellcheck="false" data-i18n-ph="bulk.placeholder" placeholder="예) 00:12 화자 1: … / [01:05] … / 또는 타임스탬프 없이 줄 단위로 붙여넣기"></textarea>
+            <div class="row wrap" style="margin-top:6px">
+              <button type="button" id="btnBulkFile" class="btn btn-sm" data-i18n="bulk.file">📂 .txt/.md 불러오기</button>
+              <input type="file" id="bulkPasteFile" accept=".txt,.md,text/plain,text/markdown" hidden>
+              <span class="count" id="bulkPasteCount" aria-live="polite"></span>
+            </div>
+            <label class="check small" for="chkBulkReplace"><input type="checkbox" id="chkBulkReplace"> <span data-i18n="bulk.replace">기존 기록 교체 (체크 안 하면 뒤에 이어 붙임)</span></label>
+            <div class="bulk-actions">
+              <button type="button" id="btnBulkDraft" class="btn btn-primary" data-i18n="bulk.draft">⚡ 자막으로 넣고 회의록 만들기</button>
+              <button type="button" id="btnBulkAdd" class="btn" data-i18n="bulk.add">＋ 자막에만 추가</button>
+              <button type="button" id="btnBulkClear" class="btn btn-ghost" data-i18n="bulk.clear">입력 지우기</button>
+            </div>
+          </div>
+        </details>
         <ol id="txList" class="tx-list" aria-label="자막 및 메모 기록"></ol>
         <div id="txEmpty" class="tx-empty">아직 기록이 없습니다. 자막을 시작하거나 메모를 추가해 보세요.</div>
         <div class="row wrap" style="margin-top:10px">
@@ -778,6 +809,7 @@ dialog.confirm-modal::backdrop{background:rgba(2,8,20,.55)}
       <li><b>국문 + 영문 회의록 (v3)</b> — 오른쪽 회의록 영역은 기본이 <b>「국문 + 영문」</b> 보기로, <b>위: 국문 회의록 양식</b> · <b>아래: 별도 양식 English Minutes of Meeting</b>이 파란 테두리 카드로 함께 표시됩니다. 일시·장소·주관·작성자·안건·참석자 같은 공통 항목은 <b>국문에서 입력하면 영문 양식에도 자동 반영</b>되고, 영문 칸을 직접 고치면 그 값이 우선합니다(필요하면 <b>[↺ 영문 메타를 국문과 동기화]</b>). 보기 버튼 <b>[국문 + 영문 | 국문만 | 영문만]</b>을 바꾸면 아래 <b>복사 / .md / .txt / .html / 인쇄</b> 범위도 함께 바뀝니다.</li>
       <li><b>좌/우 2분할</b> — 왼쪽은 <b>실시간 녹취·자막·메모 원문</b>, 오른쪽은 <b>선택한 양식의 회의록(MoM)</b>. PC(≥900px)는 나란히, 폰(&lt;900px)은 위 <b>[녹취 원문 | 회의록 (MoM)]</b> 토글로 전환합니다.</li>
       <li><b>양식 3종</b> — 오른쪽 위 드롭다운에서 <b>양식 1 국문 PMM(2차 PMM)</b> · <b>양식 2 영문 PMM(PMM 4)</b> · <b>양식 3 청송양수 PMM(HWP 회의록)</b>을 고릅니다. 녹취/메모를 추가하면 선택한 양식의 표·항목에 <b>자동 반영</b>되고, 표 칸을 눌러 <b>직접 편집</b>도 됩니다. 편집 후에는 <b>[⚡ 초안 생성]</b>으로 다시 만들 수 있습니다.</li>
+      <li><b>📋 폰 녹음기 텍스트 붙여넣기</b> — 폰 기본 녹음기(삼성 음성녹음기·갤럭시 AI 등)로 회의를 녹음해 <b>텍스트로 변환한 글</b>을 복사해 왼쪽 <b>[📋 폰 녹음기 텍스트 통째로 넣기]</b> 칸에 붙여넣고 <b>[⚡ 자막으로 넣고 회의록 만들기]</b>를 누르면 녹음한 글이 자막으로 한 번에 들어가고 국문+영문 회의록 초안이 자동으로 만들어집니다. <b>00:12 화자 1: …</b>, <b>[01:05] …</b>, <b>00:12:34 …</b>, 타임스탬프 없는 줄 모두 인식하며 <b>.txt/.md 파일</b>도 불러올 수 있습니다. 기존 기록이 있으면 뒤에 이어 붙이고, <b>기존 기록 교체</b>를 체크하면 확인 후 바꿉니다.</li>
       <li><b>자막 언어</b> — <b>English (en-US) / 한국어 (ko-KR) / 日本語 (ja-JP)</b>. 자막이 안 되면 메모 칸에 직접 입력하고 Enter. 오른쪽 위 <b>표시 언어</b>로 앱 화면도 한국어/English/日本語로 바뀝니다.</li>
       <li><b>② 회의 준비</b> — 아젠다 → <b>[🤖 아젠다로 준비 요청문 복사]</b> → 준비문 붙여넣기. 질문이 감지되면 <b>추천 답변 카드</b>가 <b>EN / 日本語 / 한국어</b> 3개 언어로 뜹니다(클릭 또는 숫자키 1~4).</li>
       <li><b>내보내기</b> — <b>복사 / .md / .txt / 인쇄용 .html / 인쇄</b>는 현재 보기(<b>국문 + 영문 합본</b> · 국문만 · 영문만)를 따릅니다. <b>📋 프롬프트 복사</b> 또는 <b>🤖 Claude API</b> — API 키가 있으면 <b>국문 + 영문(번역)을 한 번에</b> 생성하고, 없으면 규칙 기반으로 <b>국문 초안 + 영문 양식 틀</b>(영문 제목·헤딩·타임스탬프 + 번역할 자리 안내)을 만듭니다. AI 결과(JSON)는 <b>AI 결과 붙여넣기 → [반영]</b>으로 양식에 들어갑니다.</li>
@@ -877,7 +909,19 @@ const TXT = {
     'mom.syncEn': '↺ 영문 메타를 국문과 동기화',
     'mom.koTag': '국문 회의록 양식 (Korean)', 'mom.enTag': 'English Minutes of Meeting · 별도 영문 양식',
     'mom.dualSep': '아래: English Minutes of Meeting — 국문과 별도 양식',
-    'confirm.ok': '확인', 'confirm.cancel': '취소'
+    'confirm.ok': '확인', 'confirm.cancel': '취소',
+    'bulk.summary': '📋 폰 녹음기 텍스트 통째로 넣기',
+    'bulk.hint': '안드로이드 녹음기에서 변환한 글이나 .txt 파일을 한 번에 붙여넣어 회의록을 만드세요.',
+    'bulk.inputLabel': '녹음 텍스트 붙여넣기',
+    'bulk.placeholder': '예) 00:12 화자 1: … / [01:05] … / 또는 타임스탬프 없이 줄 단위로 붙여넣기',
+    'bulk.file': '📂 .txt/.md 불러오기', 'bulk.replace': '기존 기록 교체 (체크 안 하면 뒤에 이어 붙임)',
+    'bulk.draft': '⚡ 자막으로 넣고 회의록 만들기', 'bulk.add': '＋ 자막에만 추가', 'bulk.clear': '입력 지우기',
+    'bulk.count': '{n}줄 인식됨', 'bulk.defaultTitle': '붙여넣은 회의',
+    'bulk.empty': '붙여넣을 텍스트를 먼저 넣어 주세요.', 'bulk.none': '넣을 수 있는 줄을 찾지 못했습니다.',
+    'bulk.toastDraft': '{n}줄을 넣고 회의록 초안을 만들었어요.', 'bulk.toastAdd': '{n}줄을 자막에 추가했어요.',
+    'bulk.toastKept': '{n}줄을 넣었어요. 직접 편집한 회의록은 그대로 유지했어요.',
+    'bulk.replaceConfirm': '기존 기록 {old}줄을 지우고 붙여넣은 {n}줄로 바꿀까요?',
+    'bulk.fileLoaded': '파일을 불러왔습니다: {name}', 'bulk.fileFail': '파일을 읽지 못했습니다.'
   },
   en: {
     'brand.sub': 'Recording · live captions · Korean + English minutes · in-person meetings · archive — single HTML, no external server',
@@ -911,7 +955,19 @@ const TXT = {
     'mom.syncEn': '↺ Sync English meta with Korean',
     'mom.koTag': 'Korean minutes form', 'mom.enTag': 'English Minutes of Meeting · separate form',
     'mom.dualSep': 'Below: English Minutes of Meeting — separate form',
-    'confirm.ok': 'OK', 'confirm.cancel': 'Cancel'
+    'confirm.ok': 'OK', 'confirm.cancel': 'Cancel',
+    'bulk.summary': '📋 Paste phone recorder text',
+    'bulk.hint': 'Paste the text converted by your Android recorder or a .txt file all at once to make the minutes.',
+    'bulk.inputLabel': 'Paste recording transcript',
+    'bulk.placeholder': 'e.g. 00:12 Speaker 1: … / [01:05] … / or plain lines without timestamps',
+    'bulk.file': '📂 Load .txt/.md', 'bulk.replace': 'Replace existing log (unchecked = append after it)',
+    'bulk.draft': '⚡ Add as transcript & make minutes', 'bulk.add': '＋ Add to transcript only', 'bulk.clear': 'Clear input',
+    'bulk.count': '{n} lines detected', 'bulk.defaultTitle': 'Pasted meeting',
+    'bulk.empty': 'Paste some text first.', 'bulk.none': 'No lines found to add.',
+    'bulk.toastDraft': 'Added {n} lines and made a minutes draft.', 'bulk.toastAdd': 'Added {n} lines to the transcript.',
+    'bulk.toastKept': 'Added {n} lines. Your manually edited minutes were kept.',
+    'bulk.replaceConfirm': 'Replace the existing {old} lines with {n} pasted lines?',
+    'bulk.fileLoaded': 'Loaded file: {name}', 'bulk.fileFail': 'Could not read the file.'
   },
   ja: {
     'brand.sub': '録音・リアルタイム字幕・韓国語＋英語議事録・対面会議・アーカイブ — 単一HTML、外部サーバーなし',
@@ -945,7 +1001,19 @@ const TXT = {
     'mom.syncEn': '↺ 英語メタを韓国語と同期',
     'mom.koTag': '韓国語議事録様式（Korean）', 'mom.enTag': 'English Minutes of Meeting · 別様式',
     'mom.dualSep': '下：English Minutes of Meeting — 韓国語とは別様式',
-    'confirm.ok': 'OK', 'confirm.cancel': 'キャンセル'
+    'confirm.ok': 'OK', 'confirm.cancel': 'キャンセル',
+    'bulk.summary': '📋 スマホ録音アプリのテキストをまとめて貼り付け',
+    'bulk.hint': 'Android の録音アプリで変換したテキストや .txt ファイルをまとめて貼り付けて議事録を作ります。',
+    'bulk.inputLabel': '録音テキストを貼り付け',
+    'bulk.placeholder': '例) 00:12 話者 1: … / [01:05] … / またはタイムスタンプなしの行',
+    'bulk.file': '📂 .txt/.md を読み込む', 'bulk.replace': '既存の記録を置き換える（未チェックは末尾に追加）',
+    'bulk.draft': '⚡ 文字起こしに入れて議事録を作成', 'bulk.add': '＋ 文字起こしにのみ追加', 'bulk.clear': '入力を消す',
+    'bulk.count': '{n}行を認識', 'bulk.defaultTitle': '貼り付けた会議',
+    'bulk.empty': '先に貼り付けるテキストを入れてください。', 'bulk.none': '追加できる行が見つかりませんでした。',
+    'bulk.toastDraft': '{n}行を入れて議事録の草案を作りました。', 'bulk.toastAdd': '{n}行を文字起こしに追加しました。',
+    'bulk.toastKept': '{n}行を入れました。手動で編集した議事録はそのままです。',
+    'bulk.replaceConfirm': '既存の記録 {old}行を消して、貼り付けた {n}行に置き換えますか？',
+    'bulk.fileLoaded': 'ファイルを読み込みました: {name}', 'bulk.fileFail': 'ファイルを読み込めませんでした。'
   }
 };
 let uiLang = 'ko';
@@ -2195,6 +2263,7 @@ function applyUiLang(lang) {
   updateViewUI();
   if (cur) renderDoc();
   updateRecUI(); updateSttUI();
+  updateBulkPasteCount();
 }
 
 /* ───────── 회의 정보 ───────── */
@@ -2282,6 +2351,146 @@ function addTranscript(entry) {
   renderTranscript(); scheduleSave();
   autoDocSoon();
   if ((entry.kind || 'speech') === 'note') handleCaptionSuggestion();
+}
+
+/* ───────── 폰 녹음기 텍스트 통째로 붙여넣기 (파싱 · 반영) ───────── */
+const BULK_TS_RE = /^\s*(?:[-•·*>▶►]\s*)?(?:[\[\(（【]\s*)?(?:(\d{1,3}):)?(\d{1,2}):(\d{2})(?:[.,]\d{1,3})?\s*(?:[\]\)）】])?\s*(?:[-–—:：|│]\s*)?(.*)$/;
+const BULK_SPEAKER_WORD = '(?:화자|참석자|발화자|말한사람|Speaker|話者|発言者|发言人)';
+const BULK_SPEAKER_ONLY_RE = new RegExp('^[\\[\\(（【]?\\s*' + BULK_SPEAKER_WORD + '\\s*\\d+\\s*[\\]\\)）】]?\\s*[:：]?$', 'i');
+const BULK_SPEAKER_PREFIX_RE = new RegExp('^[\\[\\(（【]?\\s*' + BULK_SPEAKER_WORD + '\\s*\\d+\\s*[\\]\\)）】]?\\s*[:：]', 'i');
+function bulkTsSeconds(h, m, s) { return (h ? Number(h) : 0) * 3600 + Number(m) * 60 + Number(s); }
+/* 줄 단위로 읽어 타임스탬프([00:12] · 00:12:34 · 01:23 …)는 초로, 화자 표기(화자 1·참석자 1·Speaker 1: …)는
+   본문 앞에 그대로 보존한 자막 항목 목록으로 바꾼다. 타임스탬프가 하나도 없으면 0,1,2… 순서 번호를 쓴다. */
+function parseBulkTranscript(raw) {
+  const src = String(raw == null ? '' : raw).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const lines = src.split('\n');
+  const tmp = [];
+  let pendingTime = null, pendingSpeaker = '', anyTs = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/[\t\u00A0\u2000-\u200A\u3000]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+    if (!line) continue;
+    let ts = null, rest = line, sawTs = false;
+    const tm = line.match(BULK_TS_RE);
+    if (tm) {
+      const sec = bulkTsSeconds(tm[1], tm[2], tm[3]);
+      const after = (tm[4] || '').trim();
+      /* '00:12' 처럼 숫자만 있는 줄은 타임스탬프로 보고 다음 글 줄에 붙인다 */
+      if (after) { ts = sec; rest = after; sawTs = true; anyTs = true; }
+      else { pendingTime = sec; anyTs = true; continue; }
+    }
+    /* 화자 이름만 있는 줄(예: '화자 1', 'Speaker 2:')은 다음 줄부터의 발화에 앞에 붙인다 */
+    if (BULK_SPEAKER_ONLY_RE.test(rest)) {
+      pendingSpeaker = rest.replace(/[:：]\s*$/, '').trim();
+      if (sawTs) { pendingTime = ts; ts = null; }
+      continue;
+    }
+    if (BULK_SPEAKER_PREFIX_RE.test(rest)) {
+      pendingSpeaker = '';        /* 이 줄에 이미 화자 표기가 있으므로 그대로 둔다 */
+    } else if (pendingSpeaker) {
+      rest = pendingSpeaker + ': ' + rest;
+    }
+    const tUse = (ts != null) ? ts : pendingTime;
+    pendingTime = null;
+    tmp.push({ t: tUse, text: rest });
+  }
+  const entries = [];
+  let lastT = 0;
+  for (let i = 0; i < tmp.length; i++) {
+    let t;
+    if (tmp[i].t != null) { t = tmp[i].t; lastT = t; }
+    else if (!anyTs) t = i;
+    else t = lastT;
+    entries.push({ id: uid(), t: Number(t) || 0, kind: 'speech', text: tmp[i].text });
+  }
+  return { entries: entries, lines: entries.length, hadTimestamp: anyTs };
+}
+function bulkDefaultTitle() {
+  const d = new Date();
+  const base = t('bulk.defaultTitle') || '붙여넣은 회의';
+  return `${base} (${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())})`;
+}
+function updateBulkPasteCount() {
+  const el = $('#bulkPasteCount'); if (!el) return;
+  const inp = $('#bulkPasteInput'); const raw = inp ? inp.value : '';
+  if (!String(raw).trim()) { el.textContent = ''; return; }
+  const n = parseBulkTranscript(raw).lines;
+  el.textContent = n ? t('bulk.count').replace('{n}', n) : t('bulk.none');
+}
+function loadBulkPasteFile(file) {
+  if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const inp = $('#bulkPasteInput'); if (!inp) return;
+    inp.value = String(rd.result || '').replace(/^\uFEFF/, '');
+    updateBulkPasteCount();
+    toast(t('bulk.fileLoaded').replace('{name}', file.name), 2200);
+    inp.focus();
+  };
+  rd.onerror = () => toast(t('bulk.fileFail'));
+  rd.readAsText(file, 'utf-8');
+}
+let bulkApplyBusy = false;
+/* 붙여넣은 글을 자막(cur.transcript)에 넣는다. withDraft=true 면 회의록 초안도 바로 만들고
+   (doc.edited 수동 편집본은 유지, Claude 키가 있으면 백그라운드 보강), false 면 기록에만 추가한다. */
+async function applyBulkPaste(withDraft) {
+  if (bulkApplyBusy || !cur) return;
+  const inp = $('#bulkPasteInput');
+  const raw = String(inp ? inp.value : '');
+  if (!raw.trim()) { toast(t('bulk.empty')); if (inp) inp.focus(); return; }
+  const parsed = parseBulkTranscript(raw);
+  if (!parsed.entries.length) { toast(t('bulk.none')); return; }
+  const n = parsed.entries.length;
+  const prevCount = (cur.transcript || []).length;
+  const replace = !!($('#chkBulkReplace') && $('#chkBulkReplace').checked);
+  if (replace && prevCount > 0) {
+    bulkApplyBusy = true;
+    let ok = false;
+    try { ok = await askOk(t('bulk.replaceConfirm').replace('{old}', prevCount).replace('{n}', n)); }
+    finally { bulkApplyBusy = false; }
+    if (!ok || !cur) return;
+    cur.transcript = [];
+  }
+  /* 기본 제목 — 보관함에 깔끔히 남도록 */
+  if (!String(cur.meta.title || '').trim()) {
+    cur.meta.title = bulkDefaultTitle();
+    if ($('#metaTitle')) $('#metaTitle').value = cur.meta.title;
+    updateDocTitle();
+  }
+  parsed.entries.forEach(e => cur.transcript.push(e));
+  renderTranscript();
+  const listEl = $('#txList'); if (listEl) listEl.scrollTop = 0;
+  let info = { mode: 'none', auto: false };
+  if (withDraft) {
+    info = autoDraftMinutes(cur);
+    renderDoc(); updateDocCounts();
+    if (info.mode === 'draft') setMomStatus('붙여넣은 글 ' + n + '줄 → ' + formatLabel() + ' · ' + viewLabel(cur.doc.view) + ' 보기 회의록 초안을 자동 생성했습니다. 표 칸을 눌러 직접 고치세요.', 'ok');
+    else if (info.mode === 'kept') setMomStatus('붙여넣은 글 ' + n + '줄을 추가했습니다. 직접 편집한 회의록은 그대로 유지했습니다.', 'warn');
+    else if (info.mode === 'skeleton') setMomStatus('붙여넣은 글 ' + n + '줄 → 기본 회의록 틀을 자동 작성했습니다.', 'ok');
+  } else if (cur.doc && cur.doc.edited) {
+    setMomStatus('붙여넣은 글 ' + n + '줄이 추가되었습니다 — [⚡ 초안 생성]으로 반영하세요 (수동 편집 내용은 유지됩니다).', 'warn');
+  } else if ($('#chkAutoLive') && $('#chkAutoLive').checked) {
+    /* 자동 반영 체크 상태: 기존 autoDocSoon 과 같은 결과를 바로 한 번에 반영·저장한다 */
+    applyDraftToDoc(); renderDoc(); updateDocCounts();
+    setMomStatus('붙여넣은 글 ' + n + '줄 → ' + formatLabel() + ' 양식에 자동 반영했습니다.', 'ok');
+  } else {
+    setMomStatus('붙여넣은 글 ' + n + '줄을 자막 기록에 추가했습니다.', 'ok');
+  }
+  clearTimeout(saveTimer);
+  saveCurrent();   /* 즉시 localStorage 저장 + 상단 저장 배지 갱신 */
+  if (withDraft && info.auto !== false && String((claudeCfg && claudeCfg.key) || '').trim()) {
+    autoClaudeDraft(cur.id);   /* 백그라운드 AI 보강 — 실패해도 오프라인 초안 유지 */
+  }
+  const det = $('#bulkPasteDetails'); if (det) det.open = false;
+  if (inp) inp.value = '';
+  updateBulkPasteCount();
+  /* 모바일은 함께 보기(both)로 전환해 넣은 글과 회의록 초안을 함께 보여 준다 (데스크톱은 좌/우 2분할 그대로) */
+  setSplitView('both');
+  setTimeout(() => { const tgt = $('#txList') || $('#paneLeft'); if (tgt) scrollToIdUnderTopbar(tgt, 'smooth'); }, 120);
+  let msg;
+  if (withDraft && info.mode === 'kept') msg = t('bulk.toastKept').replace('{n}', n);
+  else if (withDraft) msg = t('bulk.toastDraft').replace('{n}', n);
+  else msg = t('bulk.toastAdd').replace('{n}', n);
+  toast(msg, 2800);
 }
 
 /* ───────── 회의 준비 파싱 결과 렌더링 ───────── */
@@ -3578,6 +3787,20 @@ function bindEvents() {
     if (!(await askOk('자막·메모 기록을 모두 지울까요? 되돌릴 수 없습니다.'))) return;
     cur.transcript = []; renderTranscript(); scheduleSave(); toast('기록을 지웠습니다.');
   });
+
+  /* 폰 녹음기 텍스트 통째로 붙여넣기 */
+  const bBulkFile = $('#btnBulkFile');
+  if (bBulkFile) bBulkFile.addEventListener('click', () => { const f = $('#bulkPasteFile'); if (f) f.click(); });
+  const fBulk = $('#bulkPasteFile');
+  if (fBulk) fBulk.addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; loadBulkPasteFile(f); e.target.value = ''; });
+  const iBulk = $('#bulkPasteInput');
+  if (iBulk) iBulk.addEventListener('input', updateBulkPasteCount);
+  const bBulkDraft = $('#btnBulkDraft');
+  if (bBulkDraft) bBulkDraft.addEventListener('click', () => { applyBulkPaste(true); });
+  const bBulkAdd = $('#btnBulkAdd');
+  if (bBulkAdd) bBulkAdd.addEventListener('click', () => { applyBulkPaste(false); });
+  const bBulkClear = $('#btnBulkClear');
+  if (bBulkClear) bBulkClear.addEventListener('click', () => { const i = $('#bulkPasteInput'); if (i) { i.value = ''; updateBulkPasteCount(); i.focus(); } });
 
   // 양식 선택 (히어로 + 오른쪽 상단 싱크)
   $('#formSelect').addEventListener('change', e => setFormat(e.target.value));
