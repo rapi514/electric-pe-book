@@ -152,6 +152,13 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
   .cards{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 바로 학습 링크 */
+.weblink{margin:18px 0 0}
+.weblink a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(91,140,255,.22),rgba(34,211,238,.14));border:1px solid var(--line-strong);text-decoration:none;color:var(--text)}
+.weblink a:active{transform:scale(.98)}
+.weblink b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.weblink small{display:block;margin-top:2px;color:var(--muted);font-size:13px}
+.weblink .go{flex:none;padding:9px 16px;border-radius:999px;background:var(--accent);color:var(--btn-text);font-weight:800;font-size:14px}
 </style>
 </head>
 <body>
@@ -167,6 +174,13 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
       <span class="chip">🔐 SHA-256 확인 가능</span>
     </div>
   </header>
+
+  <section class="weblink" aria-label="브라우저에서 바로 학습">
+    <a href="./app/">
+      <span><b>브라우저에서 바로 학습하기</b><small>20강 통합 · 강의 영상 스트리밍 · 문장 듣기 · 가리기 · 4초 훈련</small></span>
+      <span class="go">열기 ›</span>
+    </a>
+  </section>
 
   <section class="sec-phone" aria-labelledby="h-phone">
     <div class="sec-head">
