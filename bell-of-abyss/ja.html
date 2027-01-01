@@ -380,7 +380,7 @@ let touch=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle(
 /* ---------- セーブ ---------- */
 const KEY='abyss-bell-1',fresh=()=>({cls:-1,gold:300,sh:40,gear:[0,1,2].map(()=>({b:100,r:0,o:[]})),up:[0,0,0],pity:[0,0,0],bag:[],depth:0,max:0,clr:{},mute:false,seenIntro:false,sv:3,lv:1,xp:0,sp:0,rk:1,sk:{},nt:{},fb:{},q:{},tr:{},old:{},hi:0,gi:0,hm:0,fin:0,intro:0,mat:{g1:0,g2:0,g3:0,oil:0,ward:0},seal:0,al:{},pt:[],pull:0,cav:{res:{wood:0,stone:0,crystal:0,fish:0,herb:0},builds:[],crew:[],dex:{},combo:0,catch:0,seen:0}});
 let S=fresh();
-const load=d=>{if(d&&d.gear){S={...fresh(),...d};if(d.sv!==3){S.sv=3;S.clr={};S.gold+=(d.sv===2?0:d.seal||0)*300;S.seal=0;S.old={...d.al};S.al={};S.pt=[];S.intro=0;S.depth=0}if(d.lv===undefined){const n=Object.keys(d.q||{}).length;S.lv=1+Math.floor(n*1.4);S.rk=9}S.mat={...fresh().mat,...d.mat};if(S.intro)S.seenIntro=true}};
+const load=d=>{if(d&&d.gear){S={...fresh(),...d};if(d.sv!==3){S.sv=3;S.clr={};S.gold+=(d.sv===2?0:d.seal||0)*300;S.seal=0;S.old={...d.al};S.al={};S.pt=[];S.intro=0;S.depth=0}if(d.lv===undefined){const n=Object.keys(d.q||{}).length;S.lv=1+Math.floor(n*1.4);S.rk=9}S.mat={...fresh().mat,...d.mat};if(S.intro)S.seenIntro=true}if(S.cav)cv21Fix();};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 load(window.claude?.hot?.data);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -672,8 +672,8 @@ const opt=k=>S.gear.reduce((a,g)=>a+g.o.reduce((q,o)=>q+(o[0]===k?o[1]:0),0),0);
 const RANK=[[1,'霞む人','体が透けて影がない',.5],[3,'足跡が残る人','歩けば足跡がつく',.66],[5,'影が生まれた人','足元に影がついてくる',.82],[8,'目が合う人','もう透けない。鐘楼の扉が見える',1],[12,'名を呼ばれる人','一歩ごとに光が残る',1]];
 const rank=()=>RANK.filter(x=>S.lv>=x[0]).length,need=l=>40+l*18;
 const skl=i=>(S.sk[S.cls]||[])[i]||0,evo=i=>(S.sk[S.cls+'e']||[])[i]||0,pts=()=>S.lv-1+S.sp-(S.sk[S.cls]||[]).reduce((a,n)=>a+(n>2?4:n),0);
-function gain(n){S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);const k=rank();S.lv++;if(mode==='play'&&P){sfx.ok();pillar(P.x,P.y,'#ffe9a0','#fff',14,120);ringFx(P.x,P.y,3,'#ffe9a0aa',.5);ban(rank()>k?RANK[rank()-1][1]:'存在 '+S.lv+'。少し鮮やかになった','#ffe9a0',2.2)}}}
-const stats=()=>{const M=1+mem()*.04+(S.lv-1)*.02;return{atk:(gs(0)*.75+gs(2)*.25)*(1+opt('atk')/100)*M,hp:Math.round((gs(1)*8.5+gs(2)*1.5)*(1+opt('hp')/100)*M),crit:.18+opt('crit')/100+(tr('golem',1)?.12:0),cdr:(1-Math.min(40,opt('cdr'))/100)*(tr('well',0)?.85:1),bk:1.25+opt('bk')/100}};
+function gain(n){S.xp+=n*(mode==='play'?cvGrow().x:1);while(S.xp>=need(S.lv)){S.xp-=need(S.lv);const k=rank();S.lv++;if(mode==='play'&&P){sfx.ok();pillar(P.x,P.y,'#ffe9a0','#fff',14,120);ringFx(P.x,P.y,3,'#ffe9a0aa',.5);ban(rank()>k?RANK[rank()-1][1]:'存在 '+S.lv+'。少し鮮やかになった','#ffe9a0',2.2)}}}
+const stats=()=>{const M=1+mem()*.04+(S.lv-1)*.02;const B=cvStatMods();return{atk:(gs(0)*.75+gs(2)*.25)*(1+opt('atk')/100)*M*B.atk,hp:Math.round((gs(1)*8.5+gs(2)*1.5)*(1+opt('hp')/100)*M*B.hp),crit:(.18+opt('crit')/100+(tr('golem',1)?.12:0))*B.crit,cdr:(1-Math.min(40,opt('cdr'))/100)*(tr('well',0)?.85:1)*B.cdr,bk:(1.25+opt('bk')/100)*B.bk,boss:B.boss}};
 const itemName=(g,i)=>['古びた','鍛え上げた','霜の色の','鐘守の','深淵の'][g.r]+' '+SLOT[i][Math.max(0,S.cls)];
 function rollItem(pw,luck){const x=rnd()+luck,r=x>1.12?4:x>.93?3:x>.65?2:x>.3?1:0,ks=Object.keys(OPT).sort(()=>rnd()-.5).slice(0,r);return{s:rnd()*3|0,b:Math.round(pw+rnd(2,14)+r*6),r,o:ks.map(k=>[k,Math.round(OPT[k][1]*rnd(.8,1.6))])}}
 
@@ -720,7 +720,7 @@ const lunge=(p,a,v,t)=>{if(CTX&&CTX.echo)return;p.dash={x:Math.cos(a)*v,y:Math.s
 function leap(p,t,d){if(CTX&&CTX.echo)return;let x=t.x,y=t.y;for(let i=0;i<30&&!walk(x,y);i++){x+=(p.x-x)*.1;y+=(p.y-y)*.1}if(!walk(x,y)){x=p.x;y=p.y}p.leap={x0:p.x,y0:p.y,x,y,t:0,d};p.inv=d}
 const shk=v=>{if(!calm)shake=Math.max(shake,v)};
 function hit(s,m,o={}){if(CTX&&CTX.r!==1){s={...s};if(s.r)s.r*=CTX.r;if(s.len){s.len*=CTX.r;s.w*=CTX.r}}let n=0;for(const e of[...W.es])if(!e.dead&&inS(s,e.x,e.y,e.r)){hurtE(e,m,o,s);n++}return n}
-function hurtE(e,m,o,src){if(CTX&&!o.al)m*=CTX.m;if(!o.al&&!o.cl){if(tr('mirror',1)&&P.hp<P.max*.3)m*=1.5;if(W.cl>W.time)later(.09,()=>hurtE(e,m*.4,{st:(o.st||.5)*.3,cl:1}))}if(e.dead||e.spawn>0||e.air)return;const st=P.st,al=o.al,F=al||P;let d=st.atk*m*rnd(.92,1.08)*(P.buf>0?1+P.bv:1),cr=rnd()<(al?.15:st.crit),bk=false;
+function hurtE(e,m,o,src){if(CTX&&!o.al)m*=CTX.m;if(!o.al&&!o.cl){if(tr('mirror',1)&&P.hp<P.max*.3)m*=1.5;if(W.cl>W.time)later(.09,()=>hurtE(e,m*.4,{st:(o.st||.5)*.3,cl:1}))}if(e.dead||e.spawn>0||e.air)return;const st=P.st,al=o.al,F=al||P;let d=st.atk*m*rnd(.92,1.08)*(P.buf>0?1+P.bv:1),cr=rnd()<(al?.15:st.crit),bk=false;if(e.boss&&st.boss)d*=st.boss;
   const pa=Math.atan2(F.y-e.y,F.x-e.x);if(e.boss){if(adiff(pa,e.a+Math.PI)<.95){d*=al?1.25:st.bk;bk=!al}
     if(e.blue>0&&o.ctr&&(al||adiff(pa,e.a)<1.25)){d*=2;stunB(e,3.6,'カウンター成功！');sfx.ctr()}
     if(e.stun>0)d*=1.25;if(e.chk)e.chk.v+=(o.st||.5)*(e.stun>0?0:1)}
@@ -913,7 +913,7 @@ const ST=[
  {k:'run',th:'mirror',n:'鏡の森',add:54,d:'',rw:[950,115],pz:{k:'beam',room:1,c:[48,32,5.8]},rooms:[[31,51,7.5],[31,32,8.5],[31,11,10]]}];
 const DEEP=95,pwOf=s=>100+ST[s].add+S.depth*DEEP;let cur=0;
 function makeP(cl){return{cl:CL[cl],ci:cl,x:32,y:35,a:Math.PI/4,f:0,hp:1,max:1,lock:0,can:0,dg:0,cb:0,combo:0,inv:0,gg:0,cds:[0,0,0,0,0],dcd:0,pcd:0,pot:4,fl:0,z:0,hits:0,st:stats(),sw:0}}
-function start(s,rid){cur=s;SCN=rid?(typeof rid==='string'?[...RUM,...SIDE].find(q=>q.id===rid):rid):null;if(SCN)S.depth=0;initAudio();const Q=ST[s];if(s===5)S.depth=0;panel=false;bgm.tempEnding=false;inp.q=[];if(ac&&bgm.paused)audioResume();$('vil').hidden=true;newWorld(Q.k,s===6?Math.round(ilv()*.8):pwOf(s),Q.th,Q.rooms,Q.pz);P=makeP(S.cls);P.max=P.hp=Math.round(P.st.hp*P.cl.hp);P.x=W.rooms[0].x;P.y=W.rooms[0].y+(Q.k==='run'?4:6);joinAl();mode='play';paused=false;inp.go=null;inp.atk=false;
+function start(s,rid){cur=s;SCN=rid?(typeof rid==='string'?[...RUM,...SIDE].find(q=>q.id===rid):rid):null;if(SCN)S.depth=0;initAudio();const Q=ST[s];if(s===5)S.depth=0;panel=false;bgm.tempEnding=false;inp.q=[];if(ac&&bgm.paused)audioResume();$('vil').hidden=true;newWorld(Q.k,s===6?Math.round(ilv()*.8):pwOf(s),Q.th,Q.rooms,Q.pz);P=makeP(S.cls);cvApplyMeal(P);P.max=P.hp=Math.round(P.st.hp*P.cl.hp);P.x=W.rooms[0].x;P.y=W.rooms[0].y+(Q.k==='run'?4:6);joinAl();mode='play';paused=false;inp.go=null;inp.atk=false;
   $('hub').hidden=$('menu').hidden=$('ov').hidden=true;$('hud').hidden=false;buildSk();snapCam();syncExitBtn();syncBellBar();
   const go=()=>{if(Q.k==='run'){ban(Q.n,'#f3e6cf',2.4);W.wave=0;later(1,nextWave)}else{spawn(Q.k,32,29);W.boss.wait=1.8;ban(MOB[Q.k].n,'#ffab45',2.4);sfx.bell()}};
   tell('in',go)}
@@ -971,7 +971,7 @@ const EXIT_TXT={left:n=>`出る (残り${n})`,all:'回収完了・出る！',bos
 function clearLoot(boss){W.cleared=1;W.over=1;W.lootDone=0;ban(boss?EXIT_TXT.boss:EXIT_TXT.run(ST[cur].n),'#ffab45',6)}
 function exitLoot(){if(mode!=='play'||!W.cleared)return;if(paused){paused=false;$('ov').hidden=true;audioResume()}finish(true)}
 function syncExitBtn(){const b=$('btnExitLoot');if(!b)return;const show=mode==='play'&&!!W.cleared&&!paused&&!talk&&$('dlg').hidden;if(!show){b.hidden=true;return}b.hidden=false;const n=W.drops.length;if(b._n!==n){b._n=n;b.textContent=n?EXIT_TXT.left(n):EXIT_TXT.all;b.classList.toggle('done',!n)}if(!W.lootDone&&n===0){W.lootDone=1;ban(EXIT_TXT.done,'#ffd86b',3);sfx.ok()}const r=$('ban').getBoundingClientRect();b.style.top=Math.round((r.height?r.bottom:innerHeight*.21)+10)+'px'}
-function finish(ok){if(mode!=='play')return;mode='result';syncExitBtn();syncBellBar();for(const d of W.drops)take(d,1);const r=ST[cur].rw,m=ok?1:.3,sc=1+S.depth*.45;W.gold+=Math.round(r[0]*m*sc);W.sh+=Math.round(r[1]*m*sc);S.gold+=W.gold;S.sh+=W.sh;S.bag.push(...W.loot);if(ok){const n=ST[cur].k==='run'?1:2;for(let i=0;i<n;i++)take({k:'mat',v:rollMat(.1)})}for(const k in W.mats)S.mat[k]+=W.mats[k];let un='';
+function finish(ok){if(mode!=='play')return;mode='result';syncExitBtn();syncBellBar();for(const d of W.drops)take(d,1);const r=ST[cur].rw,m=ok?1:.3,sc=1+S.depth*.45;W.gold+=Math.round(r[0]*m*sc);W.sh+=Math.round(r[1]*m*sc);W.gold=Math.round(W.gold*cvGoldMul());W.sh=Math.round(W.sh*cvGoldMul());S.gold+=W.gold;S.sh+=W.sh;cvConsumeMeal();S.bag.push(...W.loot);if(ok){const n=ST[cur].k==='run'?1:2;for(let i=0;i<n;i++)take({k:'mat',v:rollMat(.1)})}for(const k in W.mats)S.mat[k]+=W.mats[k];let un='';
   const scn=ok&&(cur===5?(S.intro?null:ROAD):SCN&&!has(SCN.id)?SCN:null);let bd='';if(ok&&cur!==5){const l=W.al.filter(a=>nAl(a.id)&&S.pt.includes(a.id));const up=l.filter(a=>bond(a.id));if(l.length)bd=`<p style="color:var(--patina)">共に戦った仲間と絆 +1${up.length?'. '+up.map(a=>a.c.n+' '+GR[grd(a.id)]+' 昇格！').join(' '):''}</p>`}if(ok){S.clr[cur]=1;if(cur===4&&S.fin&&S.depth===S.max){S.max++;un=`<p style="color:var(--gold)">深淵 ${S.max+1}段階が開いた。ダレに話しかけて段階を上げてみよう。</p>`}sfx.ok()}else sfx.no();save();
   const show=()=>{const t=W.time|0,best=ok?`<p>時間 ${t/60|0}分 ${t%60}秒、被弾 ${P.hits}回</p><p style="color:var(--gold)">最高 ${W.cbm}連撃、完璧回避 ${W.pd}回、転落 ${W.falls}体</p>`:`<p>${W.boss?`ボスの体力が ${Math.ceil(W.boss.hp/W.boss.max*100)}% 残った。 `:''}装備を強化すれば、次はずっと楽になる。</p>`;
   ov(`<h2 style="color:${ok?'var(--gold)':'var(--red)'}">${ok?'勝利':'敗北'}</h2>${best}<p>ゴールド +${W.gold}、欠片 +${W.sh}</p>${Object.keys(W.mats).length?`<div class="mts">${Object.keys(W.mats).map(k=>`<span><canvas width="14" height="14" data-m="${k}"></canvas>${MAT[k][0]} ${W.mats[k]}個</span>`).join('')}</div>`:''}${W.loot.map(g=>`<div class="item"><span style="color:${RC[g.r]}">${itemName(g,g.s)}<small>${RAR[g.r]}、威力 ${g.b}${optS(g)}</small></span><span>${g.b>S.gear[g.s].b?'▲ '+(g.b-S.gear[g.s].b):''}</span></div>`).join('')}${bd}${un}<div class="row"><button id="again">再挑戦</button><button class="go" id="home">焚き火へ</button></div>`);paintC($('ovb'));
@@ -1064,7 +1064,7 @@ const TRN={ash:['炎','風'],well:['速い曲','遅い曲'],mine:['火薬袋','�
 const tr=(k,v)=>S.tr[k]===v;
 const opp=()=>['fire','sword','sword','bow'][Math.max(0,S.cls)];
 const main=()=>RUM.filter(r=>!has(r.id)&&mem()>=r.t),side=()=>SIDE.find(x=>!has(x.id)&&has(x.need));
-const stp=()=>!S.hi?{who:'dallae',g:'ダレから噂を聞く'}:has('ash')&&!S.gi?{who:'goran',g:'炉のそばに落ち着いたゴランに話しかける'}:S.hm<mem()?{who:'',home:1,g:'記憶の中の家へ行ってみる'}:S.fin?{who:'dallae',g:`深淵 ${S.max+1}段階へさらに深く降りる`}:{who:'dallae',g:has('jail')&&has('golem')&&!has('mirror')?'鏡の森の噂を追う':has('mirror')?(S.lv<8?`鐘楼の扉が見えるよう、存在を8まで育てる（いま ${S.lv}）`:'鐘楼の噂を追う'):'噂を一つ選んで追う'};
+const stp=()=>!S.hi?{who:'dallae',g:'ダレから噂を聞く'}:has('ash')&&!S.gi?{who:'goran',g:'炉のそばに落ち着いたゴランに話しかける'}:S.hm<mem()?{who:'',home:1,g:'記憶の中の家へ行ってみる'}:S.fin?(cvEpiAll()?{who:'dallae',g:`深淵 ${S.max+1}段階へさらに深く降りる`}:{who:'cav',g:'🪨 宝石鍾乳洞 — 家と師の面影をたどる'}):{who:'dallae',g:has('jail')&&has('golem')&&!has('mirror')?'鏡の森の噂を追う':has('mirror')?(S.lv<8?`鐘楼の扉が見えるよう、存在を8まで育てる（いま ${S.lv}）`:'鐘楼の噂を追う'):'噂を一つ選んで追う'};
 let SCN=null;
 const ENT=(id,x,y)=>{if(W.al.some(a=>a.id===id))return;W.al.push(mkA(id,x??P.x+1,y??P.y+1));alBar();ban(AL[id].n+'が仲間になった',AL[id].col,2)};
 function tell(k,cb){const q=cur===5?ROAD:SCN,go=()=>{if(q&&q.mid&&q.mid[0]===k)ENT(q.mid[1]);cb()};q&&q[k]?say(q[k],go):go()}
@@ -1079,7 +1079,7 @@ function choose(w,t,o,cb){const n=w?(NPC.find(n=>n.k===w)||AL[+w.slice(1)]).n:''
 function ending(){home(1);bgm.tempEnding=true;bgmUpdate();say([['','記憶の中の家が、いま鮮やかに見える。扉も、窓も、食卓の三つの席も。'],['','あなたはその家があった場所へ戻った。そこは空き地だった。だから仲間たちと、もう一度建てた。'],['','夕暮れになると、また噂が届く。子どもの手を引いた誰かが、南へ向かったという。']],endAsk)}
 function endAsk(){choose('','どうしますか？',[['噂を追って出る','今走れば追いつけるかもしれない'],['火を灯して待つ','どちらかが止まらなければならない']],i=>i?endWait():say([['','南の村に着いたとき、二人はもう旅立ったあとだった。今度も、あなたを探しに来ていたのだ。'],['','あなたは家へ戻る。夕暮れになる。また噂が届く。']],endAsk))}
 function endWait(){bgm.tempEnding=true;bgmUpdate();say([['','窓という窓に火を灯した。鍋を火にかけた。味見をして、もう一杯分のせた。'],['','歌をうたった。最後の一節の手前で止まった。'],['bom','そこからは、ふたりで歌うところなのに。']],()=>{S.fin=1;S.max=Math.max(1,S.max);S.hm=mem();save();home(1);sfx.bell();burst(32,31,60,['#ffd86b','#fff'],6);
-  say([['haein','火が灯いていたから。もしかしたらと思って。'],['me','遅くなったな。'],['haein','それ、あなたが言うこと？'],['bom','夕飯なに？ にんじん入ってる？'],['me','抜いた。'],['mst','席がもう一つあるか。弟子の噂を聞いて来たんだが。'],['','その晩、食卓の椅子は足りなかった。道で出会った人たちまで、みんな腰をかけることになったから。']],()=>{ov('<h2>深淵の鐘</h2><p>最後まで来てくれてありがとう。噂はまだまだある。ダレに話しかければ、さらに深い深淵へ降りられる。</p><div class="row"><button class="go" id="cl">もう少し座っている</button></div>');$('cl').onclick=()=>{$('ov').hidden=true}})})}
+  say([['haein','火が灯いていたから。もしかしたらと思って。'],['me','遅くなったな。'],['haein','それ、あなたが言うこと？'],['bom','夕飯なに？ にんじん入ってる？'],['me','抜いた。'],['mst','席がもう一つあるか。弟子の噂を聞いて来たんだが。'],['','その晩、食卓の椅子は足りなかった。道で出会った人たちまで、みんな腰をかけることになったから。']],()=>{cvEndingOverlay()})})}
 const HL={mst:()=>['そんな弟子はいないと言ったな。嘘をついて、一人でしばらく泣いた。','遅れなかったな。よく覚えた。','一万回数えたの、覚えているか？ 実は一万三千回だった。'],
  bom:()=>S.fin?['明日はなにするの？','靴ひも、二度結んで。','ダオンと部屋一緒でもいい？']:has('golem')?['（笑っている。歯の抜けたところを舌で隠した。）','（口を動かしている。 "どこ？"と言っているようだ。）']:has('mine')?['（顔が見えない。靴が片方しかない。）']:['（小さな影が立っている。誰なのか分からない。）'],
  haein:()=>S.fin?['今日は遅くならなかったね。','もう一杯分のせた？ しょっぱい。','次は一緒に探そう。何でも。']:has('jail')?['（私の名前を呼んでいるようだが、聞こえない。）']:has('ash')?['（鍋の前に誰かが立っている。顔が霞んでいる。）']:['（誰かの後ろ姿だ。振り返らない。）']};
@@ -1102,7 +1102,7 @@ function camp(hm){mode=S.cls<0?'title':'hub';paused=false;bgm.tempEnding=false;i
   snapCam()}
 const home=e=>{const u=unseen()[0];if(u&&!e)return flash(u,()=>home(1));camp(1);if(S.hm<mem()){S.hm=mem();save();const l=RUM.filter(r=>has(r.id)).map(r=>r.pc[0]);ban3(l)}quest()};
 function ban3(l){sfx.bell();fx(1.4,k=>{for(const n of W.npcs)glow(X(n.x,n.y),Y(n.x,n.y)-14,40+k*40,'#ffd86b',1-k)})}
-function quest(){const q=stp(),hm=W.th==='home';$('qst').innerHTML=hm?`<b>記憶の中の家</b>見つけた記憶 ${mem()} / ${RUM.length}${RUM.filter(r=>has(r.id)).map(r=>'<br>'+r.pc[0]).join('')}`:`<b>${S.fin?'終わらない噂':'家を探して'}</b>${q.g}`;$('vg').innerHTML=`<b>${S.gold.toLocaleString()}</b> ゴールド<br><b>${S.sh.toLocaleString()}</b> 欠片<br>装備 ${ilv()}<br>存在 <b>${S.lv}</b>${pts()>0?`, スキルP <b>${pts()}</b>`:''}`;applyMute();$('vhome').textContent=hm?'焚き火へ戻る':'記憶の中の家';$('vhome').className=hm||S.hm<mem()?'go':'';for(const b of $('vm').children)if(b!==$('vhome')&&b!==$('vmu')&&b!==$('vnote')&&b!==$('vfb')&&b.id!=='vcav')b.hidden=hm;$('vfb').hidden=!hm||!Object.keys(S.fb).length;$('vnote').hidden=!hm||!Object.keys(S.nt).length}
+function quest(){const q=stp(),hm=W.th==='home';$('qst').innerHTML=hm?`<b>記憶の中の家</b>見つけた記憶 ${mem()} / ${RUM.length}${RUM.filter(r=>has(r.id)).map(r=>'<br>'+r.pc[0]).join('')}`:`<b>${S.fin?'終わらない噂':'家を探して'}</b>${q.g}`;$('vg').innerHTML=`<b>${S.gold.toLocaleString()}</b> ゴールド<br><b>${S.sh.toLocaleString()}</b> 欠片<br>装備 ${ilv()}<br>存在 <b>${S.lv}</b>${pts()>0?`, スキルP <b>${pts()}</b>`:''}`;applyMute();$('vhome').textContent=hm?'焚き火へ戻る':'記憶の中の家';$('vhome').className=hm||S.hm<mem()?'go':'';for(const b of $('vm').children)if(b!==$('vhome')&&b!==$('vmu')&&b!==$('vnote')&&b!==$('vfb')&&b.id!=='vcav')b.hidden=hm;$('vfb').hidden=!hm||!Object.keys(S.fb).length;$('vnote').hidden=!hm||!Object.keys(S.nt).length;cvVilBadge()}
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s+/g,'')))));
 function saveUI(){ov(`<h2 style="font-size:24px">セーブ移行</h2><p>このコードをコピーして、別の端末のゲームに貼り付けると、そのまま続けられます。</p><textarea id="svt" aria-label="セーブコード" spellcheck="false"></textarea><p id="svm" aria-live="polite" style="min-height:24px;margin:6px 0;color:var(--gold)"></p><div class="row"><button id="svc">コードをコピー</button><button id="svl">貼り付けたコードを読み込む</button></div><div class="row"><button class="go" id="cl">閉じる</button></div>`);const t=$('svt'),m=x=>$('svm').textContent=x;t.value=enc(S);
   $('svc').onclick=async()=>{t.value=enc(S);t.select();try{await navigator.clipboard.writeText(t.value);m('コピーしました。')}catch(e){m('コードを選択しました。手動でコピーしてください。')}};
@@ -1114,14 +1114,14 @@ function hubUp(dt){if(panel||talk||!$('ov').hidden){P.mov=false;return}if(inp.ho
   const v=moveDir(),p=P;p.mov=false;if(v){const x=p.x,y=p.y,s=5.4*dt;mvE(p,v.x*s,v.y*s);p.mov=true;p.a=Math.atan2(v.y,v.x);if(p.x===x&&p.y===y)inp.go=null}
   let b=null,d=2.1;for(const n of[...W.npcs,...W.al]){const q=dist(n,p)+(n.k?0:.5);if(q<d){d=q;b=n}}if(b!==near){near=b;$('vt').hidden=!b;if(b)$('vt').textContent=(b.c.gh&&b.c.gh()?'近づいてみる':b.c.n+'に話しかける')+(touch?'':' (F)')}
   if(inp.npc&&dist(inp.npc,p)<1.75){const n=inp.npc;inp.npc=null;inp.go=null;meet(n)}}
-function meet(n){n.a=Math.atan2(P.y-n.y,P.x-n.x);P.a=n.a+Math.PI;sfx.pick();if(!n.k)return say([['a'+n.id,pick(TALK[n.id])]]);if(HL[n.k])return say([[n.k,pick(HL[n.k]())]]);const open=()=>openP(n.c.tab,n);
+function meet(n){n.a=Math.atan2(P.y-n.y,P.x-n.x);P.a=n.a+Math.PI;sfx.pick();if(!n.k)return say([['a'+n.id,pick(TALK[n.id])]]);if(HL[n.k])return say([[n.k,pick(HL[n.k]())]]);const open=()=>openP(n.c.tab,n);if((n.k==='dallae'||n.k==='goran')&&cvEpiUnlocked())return say(CV21.hubTalk[n.k],open);
   if(n.k==='dallae'&&!S.hi)return say(HI,()=>{S.hi=1;save();open()});
   if(n.k==='dallae'&&rank()>S.rk){S.rk=rank();save();return say([['dallae',RKL[S.rk]]],open)}
   if(n.k==='goran'&&!S.gi)return say(GI,()=>{S.gi=1;S.gold+=300;S.sh+=60;S.mat.g1+=3;save();sfx.ok();open()});open()}
 function openP(t,n=null){panel=true;tab=t;who=n;inp.go=null;$('hub').hidden=false;$('vil').hidden=true;$('vt').hidden=true;near=null;FG.msg='';hub();$('body').scrollTop=0}
 function closeP(){if(FG.busy)return;panel=false;$('hub').hidden=true;$('vil').hidden=false;quest()}
 $('hx').onclick=closeP;$('vt').onclick=()=>{initAudio();near&&meet(near)};
-$('qst').onclick=()=>{initAudio();if(W.th==='home')return;if(stp().home)return home();const k=stp().who,n=W.npcs.find(n=>n.k===k);n&&goNpc(n)};
+$('qst').onclick=()=>{initAudio();if(W.th==='home')return;if(stp().home)return home();if(stp().who==='cav')return enterCav();const k=stp().who,n=W.npcs.find(n=>n.k===k);n&&goNpc(n)};
 $('vm').onclick=e=>{const b=e.target.closest('button');if(!b)return;initAudio();if(b.dataset.o)return openP(+b.dataset.o);if(b.id==='vfb'){ov(`<h2 style="font-size:24px">回想</h2>${Object.keys(FB).filter(k=>S.fb[k]).map(k=>`<button class="chs" data-k="${k}"><b>${FB[k].n}</b></button>`).join('')}<div class="row"><button id="cl">閉じる</button></div>`);$('ovb').querySelectorAll('.chs').forEach(x=>x.onclick=()=>flash(x.dataset.k,()=>{}));$('cl').onclick=()=>{$('ov').hidden=true};return}if(b.id==='vnote'){ov(`<h2 style="font-size:24px">つなぎ合わせたメモ</h2>${['bells','lamps','stones','beam','names'].map(k=>`<p style="color:${S.nt[k]?'var(--bone)':'var(--dim)'}">${S.nt[k]?NOTE[k]:'（破れた箇所。まだ見つけていない。）'}</p>`).join('')}<div class="row"><button class="go" id="cl">たたんでおく</button></div>`);$('cl').onclick=()=>{$('ov').hidden=true};return}if(b.id==='vhome')return W.th==='home'?camp():home();if(b.id==='vmu'){toggleMute();quest();return}if(b.id==='vsv')return saveUI();if(b.id==='vcc'){S.cls=-1;save();camp()}};
 $('pick').innerHTML=CL.map((k,i)=>`<button data-c="${i}"><b>${k.n}</b><span>${k.d}</span></button>`).join('');
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;initAudio();S.cls=+b.dataset.c;save();sfx.ok();camp()};
@@ -1146,14 +1146,14 @@ function hub(keep){const k=CL[S.cls],n=who&&who.c;$('hname').textContent=n?n.n:k
   $('purse').innerHTML=`ゴールド <b>${S.gold.toLocaleString()}</b>、欠片 <b>${S.sh.toLocaleString()}</b>${n?`、装備 <b>${ilv()}</b>`:''}`;
   $('tabs').hidden=!!n;$('tabs').innerHTML=[[1,'装備'],[5,'仲間'],[4,'スキル']].map(([i,n])=>`<button role="tab" data-t="${i}" aria-selected="${i===tab}">${n}${i===1&&S.bag.some(g=>g.b>S.gear[g.s].b)||i===4&&pts()>0?' ▲':''}</button>`).join('');
   const st=stats();let h='';
-  if(tab===0)h=map();if(tab===2)h=forge();
+  if(tab===0)h=cvGuideHTML()+map();if(tab===2)h=forge();
   if(tab===5)h=Object.keys(S.al).length?alHub():'<p>まだ一緒に戦う仲間がいない。噂を追えば、道で一人ずつ出会える。</p>';
   if(tab===1)h=`<p style="margin:0 0 6px;color:var(--dim)">攻撃力 ${Math.round(st.atk)}、生命力 ${Math.round(st.hp*k.hp).toLocaleString()}、会心 ${Math.round(st.crit*100)}%</p>`+S.gear.map((g,i)=>`<div class="item"><span style="color:${RC[g.r]}">${itemName(g,i)}${S.up[i]?' +'+S.up[i]:''}<small>${RAR[g.r]}、威力 ${g.b}${optS(g)}</small></span><span>装備中</span></div>`).join('')+`<div class="row" style="margin:16px 0 4px"><h3 style="font-size:18px">鞄 ${S.bag.length}</h3><button id="sal" ${S.bag.length?'':'disabled'}>すべて分解</button></div>`+(S.bag.length?S.bag.map((g,i)=>({g,i})).sort((a,b)=>b.g.b-a.g.b).map(({g,i})=>`<div class="item"><span style="color:${RC[g.r]}">${itemName(g,g.s)} ${g.b>S.gear[g.s].b?'▲':''}<small>${RAR[g.r]}、威力 ${g.b}${optS(g)}</small></span><button data-e="${i}">装備する</button></div>`).join(''):'<p style="color:var(--dim)">空っぽだ。ダンジョンで光る箱を拾ってこよう。</p>')+`<h3 style="font-size:18px;margin-top:16px">強化素材</h3>`+Object.keys(MAT).map(k=>`<div class="mt">${mtc(k)}<span>${MAT[k][0]}<small>${MAT[k][1]}</small></span><b>${S.mat[k]}</b></div>`).join('')+'<p style="color:var(--dim)">強化のとき、ゴランの炉で使う。</p>';
-  if(tab===4){const R=rank(),nx=RANK[R],p=pts();h=`<div class="st"><h3>存在 ${S.lv}. ${RANK[R-1][1]}</h3><p>${RANK[R-1][2]}.</p><div class="bar"><i style="width:${S.xp/need(S.lv)*100}%"></i></div><div class="row"><span>${S.xp} / ${need(S.lv)}</span><span>スキルP <b style="color:var(--gold)">${p}</b></span></div>${nx?`<p style="margin:8px 0 0">存在 ${nx[0]}になると：${nx[2]}</p>`:''}</div><p style="color:var(--dim)">敵を倒し、噂を解き、謎を当てれば鮮やかになる。霞んだままでは家族は私に気づけない。</p>`+k.sk.map((s,i)=>{const l=skl(i),e=evo(i);return`<div class="item" style="grid-template-columns:52px minmax(0,1fr)"><canvas width="24" height="24" data-i="${s.i}" style="width:48px;height:48px"></canvas><span><b style="color:${e?'#d9a8ff':l?'var(--gold)':'inherit'}">${'QWERV'[i]} ${s.n}${e?[,' · 残響',' · 巨大'][e]:l?' +'+l:''}</b><small>${s.d} ${i<4?`再使用 ${s.cd}秒。`:'ゲージが満杯になると使える。'}</small></span><span style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap">${e?`<button data-ev="${i}">進化を選び直す</button>`:l<2?`<button data-sk="${i}" class="${p>0?'go':''}" ${p>0?'':'disabled'}>${l?'威力 +30%、再使用 -15%':'威力 +30%'} (1P)</button>`:`<button data-e1="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>残響：もう一度放たれる (2P)</button><button data-e2="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>巨大：範囲1.4倍 (2P)</button>`}</span></div>`}).join('')+`<p style="color:var(--dim)">ボスの背後を打つとダメージが増え、足元の赤い矢印がボスの正面だ。薬は数字の1、停止はEsc。</p>`+(Object.keys(S.tr).length?`<h3 style="font-size:18px">道で選んだもの</h3>${RUM.filter(q=>q.id in S.tr).map(q=>`<div class="item"><span>${TRN[q.id][S.tr[q.id]]}<small>${q.ch[2+S.tr[q.id]][1]}</small></span></div>`).join('')}`:'');}
-  $('body').innerHTML=h;paintC($('body'))}
+  if(tab===4){const R=rank(),nx=RANK[R],p=pts();h=`<div class="st"><h3>存在 ${S.lv}. ${RANK[R-1][1]}</h3><p>${RANK[R-1][2]}.</p><div class="bar"><i style="width:${S.xp/need(S.lv)*100}%"></i></div><div class="row"><span>${Math.floor(S.xp)} / ${need(S.lv)}</span><span>スキルP <b style="color:var(--gold)">${p}</b></span></div>${nx?`<p style="margin:8px 0 0">存在 ${nx[0]}になると：${nx[2]}</p>`:''}</div><p style="color:var(--dim)">敵を倒し、噂を解き、謎を当てれば鮮やかになる。霞んだままでは家族は私に気づけない。</p>`+k.sk.map((s,i)=>{const l=skl(i),e=evo(i);return`<div class="item" style="grid-template-columns:52px minmax(0,1fr)"><canvas width="24" height="24" data-i="${s.i}" style="width:48px;height:48px"></canvas><span><b style="color:${e?'#d9a8ff':l?'var(--gold)':'inherit'}">${'QWERV'[i]} ${s.n}${e?[,' · 残響',' · 巨大'][e]:l?' +'+l:''}</b><small>${s.d} ${i<4?`再使用 ${s.cd}秒。`:'ゲージが満杯になると使える。'}</small></span><span style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap">${e?`<button data-ev="${i}">進化を選び直す</button>`:l<2?`<button data-sk="${i}" class="${p>0?'go':''}" ${p>0?'':'disabled'}>${l?'威力 +30%、再使用 -15%':'威力 +30%'} (1P)</button>`:`<button data-e1="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>残響：もう一度放たれる (2P)</button><button data-e2="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>巨大：範囲1.4倍 (2P)</button>`}</span></div>`}).join('')+`<p style="color:var(--dim)">ボスの背後を打つとダメージが増え、足元の赤い矢印がボスの正面だ。薬は数字の1、停止はEsc。</p>`+(Object.keys(S.tr).length?`<h3 style="font-size:18px">道で選んだもの</h3>${RUM.filter(q=>q.id in S.tr).map(q=>`<div class="item"><span>${TRN[q.id][S.tr[q.id]]}<small>${q.ch[2+S.tr[q.id]][1]}</small></span></div>`).join('')}`:'');}
+  if(tab===1||tab===4)h+=cvModsHTML();$('body').innerHTML=h;paintC($('body'))}
 const paintC=r=>r.querySelectorAll('canvas').forEach(q=>{const d=q.dataset;if(d.al||d.i||d.m)q.getContext('2d').drawImage(d.al?allyS(+d.al,0,0,'idle').c:d.m?PROP[d.m]().c:ico(d.i).c,0,0)});
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.t;hub();$('body').scrollTop=0}};
-$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;initAudio();
+$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;initAudio();if(d.cvg)return enterCav();
   if(d.s)return start(+d.s,d.r);if(d.gf&&S.gold>=400){S.gold-=400;bond(+d.gf);sfx.ok();save();campAl()}if(d.d)S.depth=clamp(S.depth+ +d.d,0,S.max);
   if(d.e){const g=S.bag[d.e],o=S.gear[g.s];S.gear[g.s]={b:g.b,r:g.r,o:g.o};S.bag[d.e]={...o,s:g.s};sfx.pick()}
   if(b.id==='sal'){let n=0;S.bag.forEach(g=>n+=8+g.r*8+(g.b/40|0));S.sh+=n;S.bag=[];sfx.pick()}
@@ -1298,7 +1298,7 @@ function draw(dt){const t=camT(),k=1-Math.exp(-dt*9);cam.x+=(t[0]-cam.x)*k;cam.y
     if(P.hp<P.max*.3&&!P.dead){const a=.25+.12*Math.sin(T*7);c.fillStyle=`rgba(200,40,40,${a})`;c.fillRect(0,0,VW,5);c.fillRect(0,VH-5,VW,5);c.fillRect(0,0,5,VH);c.fillRect(VW-5,0,5,VH)}}
   if(mode==='play')hudUp(dt)}
 const BC=['#c8322f','#d9772f','#4a9c84','#6d5aa8','#b8456f'];
-let cbL=0;function hudUp(dt){const C=$('cmb');C.hidden=W.cb<3;if(W.cb!==cbL){cbL=W.cb;const b=C.firstChild;b.textContent=W.cb;b.style.color=W.cb>=60?'#ff6a3c':W.cb>=25?'#ffab45':'#f2c14e';if(!calm&&b.animate)b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:110})}W.al.forEach((a,i)=>{const q=$('als').children[i];if(!q)return;q.lastChild.style.width=Math.max(0,a.down>0?(1-a.down/12)*100:a.hp/a.max*100)+'%';q.className=a.down>0?'dn':''});if(banT>0&&(banT-=dt)<=0&&!W.cleared)$('ban').textContent='';$('hp').style.width=P.hp/P.max*100+'%';$('hpt').textContent=`${P.hp.toLocaleString()} / ${P.max.toLocaleString()}`;$('gg').style.width=P.gg+'%';
+let cbL=0;function hudUp(dt){cvHudTick();const C=$('cmb');C.hidden=W.cb<3;if(W.cb!==cbL){cbL=W.cb;const b=C.firstChild;b.textContent=W.cb;b.style.color=W.cb>=60?'#ff6a3c':W.cb>=25?'#ffab45':'#f2c14e';if(!calm&&b.animate)b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:110})}W.al.forEach((a,i)=>{const q=$('als').children[i];if(!q)return;q.lastChild.style.width=Math.max(0,a.down>0?(1-a.down/12)*100:a.hp/a.max*100)+'%';q.className=a.down>0?'dn':''});if(banT>0&&(banT-=dt)<=0&&!W.cleared)$('ban').textContent='';$('hp').style.width=P.hp/P.max*100+'%';$('hpt').textContent=`${P.hp.toLocaleString()} / ${P.max.toLocaleString()}`;$('gg').style.width=P.gg+'%';
   slots.forEach((s,i)=>{let v=0,m=1;if(i<4){v=P.cds[i];m=P.cl.sk[i].cd*P.st.cdr}else if(i===4){v=100-P.gg;m=100;s.b.classList.toggle('rdy',P.gg>=100)}else if(i===5){v=P.dcd;m=1.3}else if(i===6){v=P.pot?P.pcd:1;m=P.pot?6:1}s.u.style.height=clamp(v/m*100,0,100)+'%';const t=i===6?P.pot:i<4&&v>0?Math.ceil(v):'';if(s.t.textContent!==String(t))s.t.textContent=t});
   const e=W.boss;$('boss').hidden=!e||e.dead;if(e&&!e.dead){const n=e.bars,h=Math.max(0,e.hp/e.max*n),i=Math.ceil(h);$('bn').textContent=e.n;$('bx').textContent='x'+i;$('b1').style.cssText=`width:${(h-(i-1))*100*(i>0)}%;background:${BC[i%5]}`;$('b0').style.background=i>1?BC[(i-1)%5]+'88':'#0000';$('sg').hidden=!e.chk;if(e.chk)$('sg').firstChild.style.width=100-clamp(e.chk.v/e.chk.max*100,0,100)+'%'}
   const t=W.time|0;$('obj').innerHTML=W.kind==='run'?`${W.room+1} / ${W.rooms.length} 区画<br>残る敵 ${foes()}`:`${t/60|0}:${String(t%60).padStart(2,'0')}`;syncExitBtn();syncBellBar()}
@@ -1655,6 +1655,9 @@ function cvPopulate(){
   for(const[x,y]of CV_PILLARS){if(D[y*N+x]===4){CV.props.push({t:'pillarC',x:x+.5,y:y+.5});}}
   // exit crack (the tunnel mouth we came from)
   CV.props.push({t:'exit',x:CV_ENT.x-.6,y:CV_ENT.y+.6});
+  const [rsx,rsy]=cvPickCell(31,34,(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&D[j*N+i]===1&&!cvBldAt(i,j)&&Math.hypot(i+.5-CV_VIL.x,j+.5-CV_VIL.y)>1.6);
+  CV.reso={cx:rsx,cy:rsy,x:rsx+.5,y:rsy+.5};
+  CV.props.push({t:'reso',x:rsx+.5,y:rsy+.5,cx:rsx,cy:rsy});
   // fishing spot signs
   for(const[x,y]of CV_SPOTS)CV.props.push({t:'spot',x:x+.5,y:y+.5});
   // rim decorations
@@ -1665,10 +1668,10 @@ function cvPopulate(){
     else CV.props.push({t:'stalag',x:x+.5,y:y+.5,h,q:Math.floor(hash(x+2,y)*4)})}
   // nodes
   const cand=[];const except=(x,y)=>{if(Math.hypot(x+.5-CV_VIL.x,y+.5-CV_VIL.y)<3.2)return true;for(const fd of CV_FRIENDDEF)if(Math.hypot(x-fd.x,y-fd.y)<1.8)return true;for(const q of CV_SPOTS)if(Math.hypot(x-q[0],y-q[1])<1.2)return true;for(const id in CV_CREWPOS){const q=CV_CREWPOS[id];if(Math.hypot(x-q[0],y-q[1])<1.2)return true}if(Math.hypot(x-CV_ENT.x,y-CV_ENT.y)<2)return true;return false};
-  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){if(D[y*N+x]!==1)continue;if(except(x,y))continue;if(cvBldAt(x,y))continue;const h=hash(x*5+2,y*3+7);if(h<.955)continue;cand.push([x,y])}
+  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){if(D[y*N+x]!==1)continue;if(except(x,y))continue;if(cvBldAt(x,y))continue;if(CV.reso&&CV.reso.cx===x&&CV.reso.cy===y)continue;const h=hash(x*5+2,y*3+7);if(h<.955)continue;cand.push([x,y])}
   const kinds=['wood','stone','crystal','herb'];cand.forEach(([x,y],i)=>{const k=kinds[i%4];CV.nodes.push({k,x:x+.5,y:y+.5,cx:x,cy:y,hp:3,rt:0,sh:0,ph:hash(i,3)*6})});
   // friends
-  for(const fd of CV_FRIENDDEF){const[x,y]=cvPickCell(fd.x,fd.y,(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&D[j*N+i]===1);const saved=cvCrew(fd.id);CV.friends.push({id:fd.id,x:x+.5,y:y+.5,cx:x,cy:y,saved,ph:hash(x,y)*6})}
+  for(const fd of CV_FRIENDDEF){const[x,y]=cvPickCell(fd.x,fd.y,(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&D[j*N+i]===1&&!(CV.reso&&CV.reso.cx===i&&CV.reso.cy===j));const saved=cvCrew(fd.id);CV.friends.push({id:fd.id,x:x+.5,y:y+.5,cx:x,cy:y,saved,ph:hash(x,y)*6})}
   // crew at work
   for(const id in CV_CREWPOS){if(!cvCrew(id))continue;const q=CV_CREWPOS[id];CV.crew.push({id,x:q[0]+.5,y:q[1]+.5,hx:q[0]+.5,hy:q[1]+.5,a:q[0]<CV_VIL.x?2.4:.4,f:hash(q[0],q[1])*5,sw:0,t:rnd(3)})}
   // critters
@@ -1687,7 +1690,7 @@ function cvResetCrew(){CV.crew=[];for(const id in CV_CREWPOS){if(!cvCrew(id))con
 function cvUI(){
   const d=document.createElement('div');d.id='cav';d.hidden=true;
   d.innerHTML=`<div id="cavleft"><div id="cavchips"></div><div id="cavobj"></div></div>
-  <div id="cavbtns"><button id="cavmute" type="button"></button><button id="cavcamp" type="button">${CVT.btnCamp}</button></div>
+  <div id="cavbtns"><button id="cavcook" type="button"></button><button id="cavex" type="button"></button><button id="cavmute" type="button"></button><button id="cavcamp" type="button">${CVT.btnCamp}</button></div>
   <div id="cavban" aria-live="polite"></div><div id="cavsay" aria-live="polite"></div>
   <button id="cavact" type="button" hidden></button>
   <div id="cavpal" hidden></div>
@@ -1724,11 +1727,11 @@ function cvRhud(){
   const ch=$('cavchips');if(!ch)return;
   const key=CVRESK.map(k=>S.cav.res[k]).join(',');
   if(CV.hudc!==key){CV.hudc=key;ch.innerHTML=CVRESK.map(k=>`<span class="cchip" aria-label="${CVT.res[k]} ${S.cav.res[k]}">${CVT.ico[k]}<b>${S.cav.res[k]}</b></span>`).join('')}
-  const n=CV.friends.filter(f=>f.saved).length,ob=CV.zone==='tunnel'?CVT.zoneT+' — '+CVT.hintT:CVT.zoneD+' · '+cvFmt(CVT.hintD,{n:n,m:cvHuts()});
+  const n=CV.friends.filter(f=>f.saved).length,ob=(CV.zone==='tunnel'?CVT.zoneT+' — '+CVT.hintT:CVT.zoneD+' · '+cvFmt(CVT.hintD,{n:n,m:cvHuts()}))+' · '+cvFmt(CV21.growHud,{p:cvGrowPct()})+(cvEpiUnlocked()?' · 🏅 '+CV21.titleName:'');
   if(CV.hudo!==ob){CV.hudo=ob;$('cavobj').textContent=ob}
   const fb=$('cavfishbtn');if(fb){const ok=CV.zone==='dome'&&cvNearWater()&&!CV.tr&&!CV.fish;if(!CV.fish){fb.disabled=!ok;fb.title=ok?'':CVT.fishHint}}
   const bb=$('cavbuildbtn');if(bb){bb.setAttribute('aria-pressed',CV.build?'true':'false');bb.disabled=CV.zone!=='dome'||!!CV.fish||!!CV.tr}
-  const ab=$('cavact');if(ab){let t='';if(CV.nt&&!CV.fish&&!CV.tr){if(CV.ntq==='n')t=cvFmt(CVT.promptGather,{k:CVT.res[CV.nt.k]});else if(CV.ntq==='f')t=cvFmt(CVT.promptRescue,{n:CVT.name[CV.nt.id]});else t=CVT.promptGarden}
+  const ab=$('cavact');if(ab){let t='';if(CV.nt&&!CV.fish&&!CV.tr){if(CV.ntq==='n')t=cvFmt(CVT.promptGather,{k:CVT.res[CV.nt.k]});else if(CV.ntq==='f')t=cvFmt(CVT.promptRescue,{n:CVT.name[CV.nt.id]});else if(CV.ntq==='r')t=CV21.resoPrompt;else if(CV.ntq==='c')t=cvFmt(CV21.crewPrompt,{n:CVT.name[CV.nt.id]});else t=CVT.promptGarden}
     if(CV.actT!==t){CV.actT=t;ab.textContent=t;ab.hidden=!t}}
   $('cavbar').hidden=!!CV.fish||CV.zone!=='dome';
   cvMuteLabel();
@@ -1761,13 +1764,13 @@ function enterCav(){
   panel=false;near=null;
   $('hub').hidden=true;$('vil').hidden=true;$('ov').hidden=true;$('hud').hidden=true;$('cav').hidden=false;
   mode='cav';paused=false;CV.on=true;CV.fish=null;CV.build=false;CV.dem=false;$('cavpal').hidden=true;
-  $('cavfishui').hidden=true;
+  $('cavfishui').hidden=true;cvPanelClose();cv21Fix();
   CV.zone='tunnel';CV.g=CV.tg;
   CV.p.x=8.5;CV.p.y=cvCy(8)+.5;CV.p.a=0;CV.p.mov=false;CV.p.f=0;CV.go=null;CV.keys={};CV.st=null;
   CV.parts=[];CV.txts=[];CV.fxq=[];CV.tr=null;CV.nt=null;
   CV.cx=px(CV.p.x,CV.p.y);CV.cy=py(CV.p.x,CV.p.y)-14;ox=Math.round(CV.cx-VW/2);oy=Math.round(CV.cy-VH/2);
   CV.hudc='';CV.hudo='';CV.actT='';CV.zoneT=0;
-  cvToast(CVT.zoneT,'#b8c4d0',2.2);
+  cvToast(CVT.zoneT,'#b8c4d0',2.2);if(!S.fin)cvSay(CV21.preFin,'#b8f0e0',4.8);
   if(ac&&bgm.paused)audioResume();
   bgmUpdate();
   cvRhud();
@@ -1789,7 +1792,7 @@ function cvGotoDome(){
   CV.p.x=CV_ENT.x+.5;CV.p.y=CV_ENT.y+.5;CV.p.a=.9;CV.p.mov=false;CV.go=null;
   CV.cx=px(32,32);CV.cy=py(32,32)-18;
   CV.tr={ph:'reveal',t:0};
-  CV.zoneT=0;S.cav.seen=(S.cav.seen||0)+1;save();
+  CV.zoneT=0;S.cav.seen=(S.cav.seen||0)+1;save();cvEpiCheck();
   cvToast(CVT.cavName,'#ffd86b',2.8);cvSay(CVT.cavSub,'#b8f0e0',3.4);
   sfx.ok();sfx.bell();
   const p=CV.p;for(let i=0;i<40;i++)cvBurst(p.x+rnd(-3,3),p.y+rnd(-3,3),1,CVGEM,3,14);
@@ -1809,6 +1812,8 @@ function cvNear(){
   for(const n of CV.nodes){if(n.hp<=0)continue;const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){bd=d;b=n;q='n'}}
   for(const f of CV.friends){if(f.saved)continue;const d=Math.hypot(f.x-p.x,f.y-p.y);if(d<bd){bd=d;b=f;q='f'}}
   for(const g of cvGardens()){if(!cvGardenRipe(g))continue;const d=Math.hypot(g.x+.5-p.x,g.y+.5-p.y);if(d<bd){bd=d;b=g;q='g'}}
+  if(CV.reso){const d=Math.hypot(CV.reso.x-p.x,CV.reso.y-p.y);if(d<bd){bd=d;b=CV.reso;q='r'}}
+  if(cvEpiAll())for(const cr of CV.crew){const d=Math.hypot(cr.x-p.x,cr.y-p.y);if(d<bd){bd=d;b=cr;q='c'}}
   CV.nt=b;CV.ntq=b?q:'';
 }
 function cvMove(dt){
@@ -1839,7 +1844,7 @@ function cvRescue(f){
   if(!f||f.saved)return;
   f.saved=true;
   if(!cvCrew(f.id))S.cav.crew.push(f.id);
-  save();cvResetCrew();
+  save();cvResetCrew();cvEpiCheck();
   const L=CVT.name[f.id];
   cvToast(cvFmt(CVT.joined,{n:L}),'#ffd86b',2.4);
   const line=pick(CVT.friend[f.id].lines);cvSay(L+': '+line,'#ffe9a0',4.2);
@@ -1861,7 +1866,7 @@ function cvInteract(){
   if(CV.fish||CV.tr||!CV.nt)return;
   initAudio();
   const b=CV.nt;
-  if(CV.ntq==='n')cvgGather(b);else if(CV.ntq==='f')cvRescue(b);else cvHarvest(b);
+  if(CV.ntq==='n')cvgGather(b);else if(CV.ntq==='f')cvRescue(b);else if(CV.ntq==='r')cvResoPanel();else if(CV.ntq==='c')cvCrewTalk(b);else cvHarvest(b);
 }
 function cvCanPlace(bd,cx,cy){
   if(cx<0||cy<0||cx>=N||cy>=N)return false;const t=CV.dg[cy*N+cx];
@@ -1869,7 +1874,7 @@ function cvCanPlace(bd,cx,cy){
   if(bd.t==='bridge')return t===2;
   if(t!==1)return false;
   for(const n of CV.nodes)if(n.cx===cx&&n.cy===cy)return false;
-  for(const f of CV.friends)if(f.cx===cx&&f.cy===cy)return false;
+  for(const f of CV.friends)if(f.cx===cx&&f.cy===cy)return false;if(CV.reso&&CV.reso.cx===cx&&CV.reso.cy===cy)return false;
   return true;
 }
 function cvBuildClick(w){
@@ -1881,7 +1886,7 @@ function cvBuildClick(w){
   if(!cvCanPlace(bd,cx,cy)){cvToast(CVT.occupied,'#ff9a78',1.3);sfx.no();return}
   const c0=cvCost(bd.t);if(!cvAfford(c0)){cvToast(CVT.noRes,'#ff9a78',1.4);sfx.no();return}
   for(const k in c0)S.cav.res[k]-=c0[k];
-  S.cav.builds.push({t:bd.t,x:cx,y:cy,ts:Date.now()});save();
+  S.cav.builds.push({t:bd.t,x:cx,y:cy,ts:Date.now()});save();cvEpiCheck();
   cvDust(cx,cy);cvThud(0);cvToast(cvFmt(CVT.placed,{n:CVT.bld[bd.t].n}),'#ffd86b',1.2);
   cvFx(.34,k=>{const q=wp(cx+.5,cy+.5);c.globalAlpha=.5*(1-k);c.fillStyle='#c9b8a8';c.beginPath();c.ellipse(q[0],q[1],16+k*12,8+k*6,0,0,TAU);c.fill();c.globalAlpha=1});
   cvPalRefresh();cvRhud();CV.glk=CV.sel==='bridge'?'water':'land';
@@ -1901,7 +1906,7 @@ function cavUp(dt){
   // nodes
   for(const n of CV.nodes){if(n.sh>0)n.sh-=dt;if(n.hp<=0&&n.rt>0){n.rt-=dt;if(n.rt<=0){n.hp=3;cvBurst(n.x,n.y,8,cvNodeColors(n.k),1.6,8)}}}
   // crew work
-  for(const cr of CV.crew){cr.f+=dt;cr.t-=dt;if(cr.t<=0){cr.t=1.2+rnd(1.6);cr.sw=.3;const kind=cr.id==='doyun'?'wood':cr.id==='seri'?'crystal':'fish';cvBurst(cr.hx+rnd(-.3,.3),cr.hy+rnd(-.3,.3)-.1,3,cvNodeColors(kind),1.6,12);}
+  for(const cr of CV.crew){cr.f+=dt;cr.t-=dt;if(cr.t<=0){cr.t=1.2+rnd(1.6);cr.sw=.3;const kind=cr.id==='doyun'?'wood':cr.id==='seri'?'crystal':'fish';cvBurst(cr.hx+rnd(-.3,.3),cr.hy+rnd(-.3,.3)-.1,3,cvNodeColors(kind)||['#8fd8ff','#bff0ff','#4ee8b8'],1.6,12);}
     if(cr.sw>0)cr.sw-=dt}
   // critters
   for(const a of CV.crit){a.t-=dt;a.ph+=dt;if(a.t<=0){a.t=1.5+rnd(2.5);if(Math.random()<.45){a.vx=0;a.vy=0}else{const ang=rnd(TAU),s=a.k==='bird'?rnd(1.2,2.2):a.k==='deer'?.6:1.3;a.vx=Math.cos(ang)*s;a.vy=Math.sin(ang)*s;a.a=ang}}
@@ -1977,6 +1982,7 @@ function cvDrawAll(){
       else if(q.t==='crys')push(q.x,q.y,()=>{shadow(q.x,q.y,.8,.3);dspr(CVS.crys(q.q),q.x,q.y,0,q.h<.2);glow(X(q.x,q.y),Y(q.x,q.y)-22,36,CVGEM[q.q%4],.5+.15*Math.sin(T*3+q.h*9))});
       else if(q.t==='stalag')push(q.x,q.y,()=>{dspr(CVS.stalag(q.q),q.x,q.y,0,0);glow(X(q.x,q.y),Y(q.x,q.y)-40,18,CVGEM[q.q%4],.45+.2*Math.sin(T*4+q.h*7))});
       else if(q.t==='exit')push(q.x,q.y,()=>{const sx=X(q.x,q.y),sy=Y(q.x,q.y);glow(sx,sy-18,44,'#ffd86b',.45+.15*Math.sin(T*3));c.fillStyle='#180f1c';c.beginPath();c.ellipse(sx,sy-8,16,20,0,0,TAU);c.fill();c.fillStyle='#3a2c40';c.beginPath();c.ellipse(sx,sy-8,13,17,0,0,TAU);c.fill();c.fillStyle='#ffd86b';c.fillRect(sx-2,sy-16,4,14);c.fillStyle='#fff6cf';c.fillRect(sx-1,sy-14,2,10)});
+      else if(q.t==='reso')push(q.x,q.y,()=>{shadow(q.x,q.y,.9,.35);dspr(CVS.reso(),q.x,q.y,0,0);glow(X(q.x,q.y),Y(q.x,q.y)-52,42,'#ffd86b',.6+.15*Math.sin(T*4));glow(X(q.x,q.y),Y(q.x,q.y)-66,24,'#4ee8b8',.55+.15*Math.sin(T*3))});
       else if(q.t==='spot')push(q.x,q.y,()=>{dspr(CVS.sign(),q.x,q.y,0,0);const sx=X(q.x,q.y),sy=Y(q.x,q.y);for(let i=0;i<2;i++){const r0=8+((T*14+i*16)%18);c.globalAlpha=Math.max(0,1-r0/26);c.strokeStyle='#9fe8ff';c.lineWidth=1;c.beginPath();c.ellipse(sx,sy+2,r0,r0*.5,0,0,TAU);c.stroke();c.globalAlpha=1}glow(sx,sy-14,16,'#8fd8ff',.5)})}
     // buildings
     for(const b of S.cav.builds){const bx=b.x+.5,by=b.y+.5;
@@ -2025,7 +2031,7 @@ function cvLight(){
     const hole=(x,y,r,a)=>{const gr=g.createRadialGradient(x,y,r*.1,x,y,r);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(.6,'rgba(0,0,0,'+(a*.7)+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
     hole(X(CV.p.x,CV.p.y),Y(CV.p.x,CV.p.y)-8,92+Math.sin(T*3)*2,1);
     let n=0;for(const b of S.cav.builds){if(n>=10)break;if(b.t==='torch'||b.t==='hut'){const sx=X(b.x+.5,b.y+.5),sy=Y(b.x+.5,b.y+.5);if(sx<-90||sx>VW+90||sy<-90||sy>VH+90)continue;hole(sx,sy-26,b.t==='hut'?92:80,.85);n++}}
-    if(CV.zone==='dome')for(const q of CV.props){if(q.t!=='crys'&&q.t!=='pillarC')continue;const sx=X(q.x,q.y),sy=Y(q.x,q.y);if(sx<-50||sx>VW+50||sy<-80||sy>VH+50)continue;hole(sx,sy-24,44,.6)}
+    if(CV.zone==='dome')for(const q of CV.props){if(q.t!=='crys'&&q.t!=='pillarC'&&q.t!=='reso')continue;const sx=X(q.x,q.y),sy=Y(q.x,q.y);if(sx<-50||sx>VW+50||sy<-80||sy>VH+50)continue;hole(sx,sy-24,44,.6)}
     g.globalCompositeOperation='source-over';c.drawImage(CV.dk,0,0);
   }
 }
@@ -2075,6 +2081,7 @@ function cvHudSync(){/* DOM text sync handled in cvRhud() */}
 /* ---------- input ---------- */
 function cvSetStick(x,y){const s=$('cstick');if(!s)return;s.style.display='block';s.style.left=(x-56)+'px';s.style.top=(y-56)+'px';s.firstChild.style.transform=''}
 function cavKey(e){
+  if(CV.panelOpen){if(e.code==='Escape'){e.preventDefault();cvPanelClose()}return}
   if(CV.fish){if(e.code==='Space'||e.code==='Enter'||e.code==='KeyF'){e.preventDefault();if(!e.repeat)cavTapBeat()}else if(e.code==='Escape'){if(CV.fish.done)cvFishClose()}return}
   if(e.code==='Space'||e.code==='KeyF'||e.code==='KeyE'){e.preventDefault();if(!e.repeat){initAudio();cvInteract()}}
   else if(e.code==='KeyB'){if(!e.repeat)cvBuildToggle(!CV.build)}
@@ -2106,6 +2113,8 @@ function cavClick(clientX,clientY){
   for(const n of CV.nodes){if(n.hp<=0)continue;const d=Math.hypot(n.x-w.x,n.y-w.y);if(d<bd){bd=d;best={e:n}}}
   for(const f of CV.friends){if(f.saved)continue;const d=Math.hypot(f.x-w.x,f.y-w.y);if(d<bd){bd=d;best={e:f}}}
   for(const g of cvGardens()){const d=Math.hypot(g.x+.5-w.x,g.y+.5-w.y);if(d<bd){bd=d;best={e:g}}}
+  if(CV.reso&&Math.hypot(CV.reso.x-w.x,CV.reso.y-w.y)<1.15){cvResoPanel();return}
+  if(cvEpiAll())for(const cr of CV.crew){if(Math.hypot(cr.x-w.x,cr.y-w.y)<1.15){cvCrewTalk(cr);return}}
   if(best){const e=best.e;if(e.k)cvgGather(e);else if(e.saved===false)cvRescue(e);else cvHarvest(e);return}
   // build under click? allow interacting with garden etc handled above
   if(cvWalk(w.x,w.y))CV.go={x:w.x,y:w.y};
@@ -2193,7 +2202,7 @@ function cvFishEnd(){
   const crys=fish?(fish.r===2?2:fish.r===1?1:0):0;
   const fishN=fish?(1+(miru?1:0)+(brdg?1:0)):0;
   S.gold+=gold;S.sh+=shards;S.cav.res.crystal+=crys;S.cav.res.fish+=fishN;
-  if(fish){S.cav.dex[fish.id]=(S.cav.dex[fish.id]||0)+1;S.cav.catch=(S.cav.catch||0)+1}
+  if(fish){S.cav.dex[fish.id]=(S.cav.dex[fish.id]||0)+1;S.cav.catch=(S.cav.catch||0)+1;cv21Catch(fish,fishN)}
   S.cav.combo=Math.max(S.cav.combo||0,F.maxc);save();
   F.res={acc,fish,gold,shards,crys,fishN,miru,brdg,tier};
   cvStopFishSound();duckBgm(false);
@@ -2254,6 +2263,248 @@ function cavInit(){
   CV.dg=cvMakeDome();CV.tg=cvMakeTunnel();
 }
 cavInit();
+
+
+
+/* ================= v2.1 보석 종유동 ↔ 본편 · 엔드 콘텐츠 (Gemstone Cavern x Main / Endgame) ================= */
+var CV21={"btnCook": "🍲 魚を焼く", "btnExch": "⚒️ 鍛冶屋と交換", "close": "閉じる", "preFin": "どこか懐かしい風と灯りの匂い。最初からここへ来られたのに……なぜかまだ思い出せない。", "endOv": "<h2>深淵の鐘</h2><p>最後まで来てくれてありがとう。噂はまだまだある。ダレに話しかければ、さらに深い深淵へ降りられる。</p><p style=\"color:var(--gold)\">鐘楼の最後の響きが、深い地の底へと染み込んでいった。</p><p>長く探し続けた<b>灯りの家</b>があった場所——そして<b>師</b>があなたを待ち、灯りを残しておいてくれた場所こそ <b style=\"color:var(--gold)\">宝石鍾乳洞</b> だった。</p><p>あんなに遠くまで探し回った灯りの家は、最初からすぐそばにあった。行けたのに――知らなかっただけだった。</p><div class=\"row\"><button class=\"go\" id=\"cvgo\">🪨 宝石鍾乳洞 — 家と師の面影へ</button></div><div class=\"row\"><button id=\"cl\">もう少し座っている</button></div>", "guideTitle": "🪨 宝石鍾乳洞の噂", "guidePre": "村の下の細い通路の向こうに、宝石のように光る鍾乳石のドームがあるという噂。存在1からいつでも焚き火の [🪨 宝石鍾乳洞] ボタンで入れます。", "guideFin": "鐘楼の響きが深い地の底を起こした。長く探した灯りの家——師が灯りを残してくれた場所こそ宝石鍾乳洞。", "guideProg": "宝石共鳴石 {k}/3 段階解放", "guideBtn": "🪨 宝石鍾乳洞へ向かう", "modsTitle": "宝石鍾乳洞の恵み", "modsGrow": "建設成長 <b style=\"color:var(--gold)\">+{p}%</b> — ゴールド・欠片・存在XP（建物 {n}・小屋 {h}・作業台 {b}、最大 +30%）", "modsCrew": "救出した旧友: ", "modsCrewOff": "救出した旧友はいません — 宝石鍾乳洞でセリ・ドユン・ミルを救うとパッシブが付きます。", "modsReso": "宝石共鳴石 {k}/3", "modsMeal": "次のダンジョンの料理: {n} — {b}", "modsMealNone": "次のダンジョンの料理: なし", "vgrow": "鍾乳洞 建設成長 +{p}%", "growHud": "成長 +{p}%", "titleName": "鍾乳洞の守り人", "crewBuff": {"seri": "最大HP +10%", "doyun": "攻撃力 +10%", "miru": "ゴールド・欠片 +15%"}, "crewPrompt": "{n}と話す (F)", "crewBuffLine": "{n} パッシブ: {b}（本編の戦闘に永続適用）", "crewLines": {"seri": ["ツルハシの音も、ご飯を炊く煙の匂いも……ここが師のいた場所だったんだね。これからは私たちが守るよ。ここが私たちの家だもん！", "ここで掘る水晶は、私たちの家の火を灯すのに使うの。わくわくする！"], "doyun": ["崩れた梁は俺が起こして、屋根はお前が上げろ。この家は一人で建てた家じゃないからな。", "師が残した灯り、これからは俺たちがつないでいく。木材は任せてくれ。"], "miru": ["聞いて、水の音。師が大好きだった旋律だよ。", "今晩はみんなで歌おう。釣りはそのあとでね！"]}, "hubTalk": {"dallae": [["dallae", "師がいた家が、あの鍾乳洞だったんですね。……あんな家を見た人は誰もいないって、先に言ったのは私でした。あの時は私も知らなかったんです。"], ["dallae", "もうあそこは私たちの家です。たまに遊びに行ってもいいですか？ 噂の代わりにおやつを持っていきますね。"]], "goran": [["goran", "師の火種で俺の炉も燃やした。まだ消えちゃいない。"], ["goran", "鉄は打つほど強くなり、家は灯りを絶やさぬほど温かくなるもんだ。その家、これからは皆で守ろうぜ。"]]}, "cookTitle": "魚を焼く", "cookDesc": "釣った洞窟の魚を焼くと、次のダンジョン1回の出撃にバフが付きます。ダンジョンが終わると消費されます。", "cookNow": "用意した料理: {n} — 次のダンジョン {b}", "cookNone": "用意した料理はありません。", "cookGo": "焼く", "cookDone": "{n} 完成！ 次のダンジョン: {b}", "cookEmpty": "焼ける魚がいません。地下の谷でリズム釣りをして魚を釣ってみましょう。", "cookHave": "×{n}", "dishSuffix": "焼き", "buffTxt": {"atk": "攻撃力 +15%", "hp": "最大HP +20%", "crit": "会心率 +15%p"}, "exchTitle": "鍛冶屋と交換", "exchDesc": "宝石鍾乳洞の水晶と薬草を、ゴランの鍛冶屋で使う火炎の宝石と欠片に変えます。", "exchOwn": "所持: 水晶 {a} · 薬草 {b} · 小さな火炎の宝石 {g} · 欠片 {s}", "exchCrystal": "💎 水晶 {c} → 小さな火炎の宝石 1", "exchCrystalDesc": "ゴランの鍛冶屋 強化成功率 +5%p · 所持 {g}", "exchHerb": "🌿 薬草 {c} → 欠片 {s}", "exchHerbDesc": "欠片は装備の強化に使います。", "exchGo": "交換", "exchBench": "作業台あり — 交換コスト -1、欠片の効率 ↑", "exchNoBench": "作業台を建てると交換コスト -1、欠片の効率 ↑", "exchOkC": "小さな火炎の宝石が1個できた！", "exchOkH": "欠片 +{s}！", "exchFail": "資源が足りません", "resoTitle": "宝石共鳴石", "resoSub": "師の灯りが刻まれた石碑", "resoPrompt": "宝石共鳴石を調べる (F)", "resoLocked": "🔒 鐘楼のあとで封印解除", "resoLockedDesc": "鐘楼の最後の鐘が鳴ってこそ、師の記憶が目を覚まします。今はまだ、霞んだ灯りだけが見えます。", "resoStage": "宝石共鳴石 {k}/3 段階解放", "stageLockMsg": "まだ師の記憶は目を覚ましていません — 下の条件を満たすと解放されます。", "resoDone": "解放済み", "resoNo": "封印", "condLabel": "条件: ", "rewardPrefix": "報酬: ", "epiToast": "宝石共鳴石 {n}段階解放 — {t}！", "cond1": "セリ・ドユン・ミルの3人を全員救出（{n}/3）", "cond2": "鍾乳洞の建物を4つ以上建設（{n}/4）", "cond3": "魚を5匹以上釣る、または図鑑3種以上（{n}/5 · 図鑑 {d}/3）", "stages": [{"n": "1段階 · 古い縁の帰還", "b": "永続 攻撃力 +8% · 最大HP +8% · ゴールド +500 · 欠片 +80", "html": "<p>共鳴石に触れると、師の筆跡が浮かび上がります。</p><p style=\"color:var(--gold)\">『セリ、ドユン、ミル。離れ離れになっても名前だけは忘れぬよう、ここに記しておく。いつかこの灯りの下にまた集まらんことを。』</p><p>三人の名前が共鳴石の上で静かに光ります。師は散らばった弟子たちの名をここに記し、また集まる日を待ちながら灯りを残したのです。</p>"}, {"n": "2段階 · 地下の村の灯り", "b": "永続 ボスへのダメージ +12% · 小さな火炎の宝石 ×3", "html": "<p>共鳴石の二つ目の面が、炎のように明るくなります。師の二つ目の記憶です。</p><p style=\"color:var(--gold)\">『この洞窟に灯りが一つ、また一つと点いていく。ひとりで暮らした場所が、また灯りの家になっていく。ご飯を炊く煙、窓に映る灯り、床を直す音。私はこの音がとても好きだった。』</p><p>小屋の窓ごとに灯りが点き、仲間たちの笑い声がドームの中を巡ります。ひとりで暮らした洞窟が、また灯りの家になっていくのです。</p>"}, {"n": "3段階 · 深い水の旋律", "b": "永続 全ステータス +10% · 称号「鍾乳洞の守り人」 · 真エンディング・エピローグ", "html": "<p>共鳴石の最後の紋様が、深い水の音とともに開きます。師が残した最後の手紙です。</p><p style=\"color:var(--gold)\">『この手紙を読むお前に。<br>家とは壁と屋根ではなく、灯りを灯しておく心のことだよ。<br>記憶はまだ滲んでいて、外の深淵には相変わらず危険が潜んでいるだろう。<br>それでもここで家を建て、魚を釣り、花壇を育てて暮らしていれば――いつしかここは、とてもぬくもりある家になっているはずだ。<br>師が最後まで守った灯りの家、これからは私たちがここを守る。』</p><p>鏡の森で見た師の癖――味見をして、必ずもう一杯分足していたあの手つきまで、今はすべて師のものだったと分かります。鏡の森の噂も、鐘楼の響きも、あれほど探した家も、最初からここ、すぐそばにありました。</p><p><b style=\"color:var(--patina)\">ダレ</b>「あんな家を見た人は誰もいないって言いましたよね。あの時は私も知らなかったんです。その家はここ、最初からすぐそばにあったのに。」</p><p><b style=\"color:var(--patina)\">ゴラン</b>「師の火種で俺の炉も燃やした。まだ消えちゃいない。鉄は打つほど強くなり、家は灯りを絶やさぬほど温かくなるもんだ。」</p><p><b style=\"color:var(--patina)\">セリ</b>「ツルハシの音も、ご飯を炊く煙の匂いも……ここが師のいた場所だったんだね。これからは私たちが守るよ。ここが私たちの家だもん！」</p><p><b style=\"color:var(--patina)\">ドユン</b>「崩れた梁は俺が起こして、屋根はお前が上げろ。この家は一人で建てた家じゃないからな。」</p><p><b style=\"color:var(--patina)\">ミル</b>「聞いて、水の音。師が大好きだった旋律だよ。今晩はみんなで歌おう。釣りはそのあとでね！」</p><p>あんなに遠くまで探し回った灯りの家は、最初からすぐそばにあった。行けたのに――知らなかっただけだった。</p><p style=\"color:var(--gold)\">記憶はまだ滲んでいて、外の深淵には相変わらず危険が潜んでいます。それでもここでは家を建て、釣りをして、花壇を育てて暮らします。師が残してくれた灯りのように、とてもぬくもりある場所。</p><p>師が最後まで守った灯りの家、これからは私たちがここを守る。</p><p style=\"color:var(--patina)\">これからもさらに深い深淵から来る脅威を防ぎ、この家の灯りを守ってください。</p><p><b style=\"color:var(--gold)\">称号獲得: 鍾乳洞の守り人</b></p>"}]};
+
+/* ---------- save / normalize (backwards compatible) ---------- */
+function cv21Fix(){
+  var c=(S&&S.cav&&typeof S.cav==='object')?S.cav:(S.cav={});
+  if(!c.res||typeof c.res!=='object')c.res={wood:0,stone:0,crystal:0,fish:0,herb:0};
+  if(!Array.isArray(c.builds))c.builds=[];
+  if(!Array.isArray(c.crew))c.crew=[];
+  if(!c.dex||typeof c.dex!=='object')c.dex={};
+  if(!Array.isArray(c.epi))c.epi=[0,0,0];
+  while(c.epi.length<3)c.epi.push(0);
+  for(var i=0;i<3;i++)c.epi[i]=c.epi[i]?1:0;
+  if(!c.fishbag||typeof c.fishbag!=='object')c.fishbag={};
+  for(var k in c.fishbag)if(!isFinite(c.fishbag[k])||c.fishbag[k]<0)c.fishbag[k]=0;
+  if(!c.fbMig){c.fbMig=1;if((+c.res.fish||0)>0)c.fishbag.silver=(c.fishbag.silver||0)+(+c.res.fish);}
+  if(c.meal!==null&&(typeof c.meal!=='object'||!c.meal.id||!c.meal.buff||!isFinite(c.meal.v)))c.meal=null;
+  if(!c.meal&&c.meal!==null)c.meal=null;
+  if(c.catch===undefined)c.catch=0;if(!isFinite(c.catch))c.catch=0;
+  return c;
+}
+function cvCrewHas(id){return cv21Fix().crew.indexOf(id)>=0}
+function cvEpiUnlocked(){const e=cv21Fix().epi;return e[0]===1&&e[1]===1&&e[2]===1}
+function cvEpiAll(){return !!S.fin&&cvEpiUnlocked()}
+function cvEpiCount(){return cv21Fix().epi.filter(x=>x===1).length}
+function cvMeal(){return cv21Fix().meal}
+function cvHutN(){return cv21Fix().builds.filter(b=>b.t==='hut').length}
+function cvBenchN(){return cv21Fix().builds.filter(b=>b.t==='bench').length}
+function cvGrowPct(){const c=cv21Fix();return Math.min(30,c.builds.length*3+cvHutN()*2+cvBenchN()*2)}
+function cvGoldMul(){return (1+cvGrowPct()/100)*(cvCrewHas('miru')?1.15:1)}
+function cvGrow(){const p=cvGrowPct();return{pct:p,x:1+p/100,gold:(1+p/100)*(cvCrewHas('miru')?1.15:1)}}
+function cvStatMods(){
+  const c=cv21Fix();let atk=1,hp=1,crit=1,cdr=1,bk=1,boss=1;
+  if(c.crew.indexOf('doyun')>=0)atk*=1.10;
+  if(c.crew.indexOf('seri')>=0)hp*=1.10;
+  if(c.epi[0]===1){atk*=1.08;hp*=1.08}
+  if(c.epi[1]===1)boss*=1.12;
+  if(c.epi[2]===1){atk*=1.10;hp*=1.10;crit*=1.10;bk*=1.10;cdr*=.90}
+  return{atk:atk,hp:hp,crit:crit,cdr:cdr,bk:bk,boss:boss};
+}
+
+/* ---------- fish cooking -> next dungeon buff ---------- */
+const cvMealBuffOf=r=>r>=2?{k:'crit',v:15}:r===1?{k:'hp',v:20}:{k:'atk',v:15};
+const cvMealName=m=>m?(CVT.fishName[m.id]+' '+CV21.dishSuffix):'';
+const cvMealBuffTxt=m=>m&&CV21.buffTxt[m.buff]?CV21.buffTxt[m.buff]:'';
+const cvMealLabel=m=>m?(cvMealName(m)+' · '+cvMealBuffTxt(m)):'';
+function cvApplyMeal(P){
+  const m=cvMeal();P.meal=m;if(!m)return;
+  if(m.buff==='atk')P.st.atk*=1+m.v/100;
+  else if(m.buff==='hp')P.st.hp=Math.round(P.st.hp*(1+m.v/100));
+  else if(m.buff==='crit')P.st.crit+=(+m.v)/100;
+}
+function cvConsumeMeal(){const c=cv21Fix();if(c.meal){c.meal=null;try{save()}catch(e){}}}
+let cvBadgeEl=null,cvBadgeTxt='';
+function cvHudTick(){
+  const m=(typeof mode!=='undefined'&&mode==='play'&&P&&P.meal)?P.meal:null;
+  const hd=$('hud');
+  if(!cvBadgeEl){cvBadgeEl=document.createElement('div');cvBadgeEl.id='mealbadge';if(hd)hd.appendChild(cvBadgeEl)}
+  const t=m?('🍲 '+cvMealLabel(m)):'';
+  if(t!==cvBadgeTxt){cvBadgeTxt=t;cvBadgeEl.textContent=t;cvBadgeEl.hidden=!t}
+}
+
+/* ---------- resonance stone (보석 공명석, end content 3 stages) ---------- */
+const cvResoState=()=>{
+  const c=cv21Fix();
+  const n=['seri','doyun','miru'].filter(id=>c.crew.indexOf(id)>=0).length;
+  const dex=Object.keys(c.dex||{}).filter(k=>c.dex[k]>0).length;
+  return{n:n,b:c.builds.length,fish:c.catch||0,dex:dex,epi:c.epi,fin:!!S.fin};
+};
+const cvResoMet=i=>{const s=cvResoState();return i===0?s.n>=3:i===1?s.b>=4:(s.fish>=5||s.dex>=3)};
+function cvEpiToast(n){
+  const st=CV21.stages[n-1];
+  cvToast(cvFmt(CV21.epiToast,{n:n,t:st.n}),'#ffd86b',3.6);
+  try{if(typeof sfx!=='undefined'){sfx.bell();if(typeof tone==='function')tone(880,.22,.14,'triangle',1760)}}catch(e){}
+}
+function cvEpiCheck(){
+  if(!S.fin)return 0;
+  const c=cv21Fix();let got=0;
+  if(!c.epi[0]&&['seri','doyun','miru'].every(id=>c.crew.indexOf(id)>=0)){c.epi[0]=1;S.gold+=500;S.sh+=80;got++;cvEpiToast(1)}
+  if(!c.epi[1]&&c.builds.length>=4){c.epi[1]=1;S.mat.g1=(S.mat.g1||0)+3;got++;cvEpiToast(2)}
+  if(!c.epi[2]&&((c.catch||0)>=5||Object.keys(c.dex||{}).length>=3)){c.epi[2]=1;got++;cvEpiToast(3)}
+  if(got){
+    try{save()}catch(e){}
+    cv21Fix();
+    if(CV.on){try{cvRhud()}catch(e){};if(CV.panelKind==='reso')cvResoPanel()}
+  }
+  return got;
+}
+function cv21Catch(fish,n){const c=cv21Fix();c.fishbag[fish.id]=(c.fishbag[fish.id]||0)+Math.max(1,n|0);c.epi=c.epi||[0,0,0];try{save()}catch(e){};cvEpiCheck()}
+
+/* ---------- cavern panel (modal inside #cav) ---------- */
+function cvPanelOpen(kind,html){
+  const p=$('cavpanel');if(!p)return;
+  const box=p.querySelector('.cvpbox');if(box){box.innerHTML=html;box.scrollTop=0}
+  CV.panelKind=kind;CV.panelOpen=true;p.hidden=false;
+}
+function cvPanelClose(){
+  CV.panelKind='';CV.panelOpen=false;const p=$('cavpanel');if(p)p.hidden=true;
+}
+function cvResoPanel(){
+  const s=cvResoState();const k=s.epi.filter(x=>x===1).length;
+  let h=`<div class="cvph"><h2>${CV21.resoTitle}</h2><small>${CV21.resoSub}</small></div>`;
+  if(!s.fin)h+=`<div class="cvplock"><b>${CV21.resoLocked}</b><p>${CV21.resoLockedDesc}</p></div>`;
+  else h+=`<p class="cvpst">${cvFmt(CV21.resoStage,{k:k})}${s.epi[2]?` · <b style="color:var(--gold)">🏅 ${CV21.titleName}</b>`:''}</p>`;
+  for(let i=0;i<3;i++){
+    const st=CV21.stages[i],done=s.epi[i]===1;
+    const cond=i===0?cvFmt(CV21.cond1,{n:s.n}):i===1?cvFmt(CV21.cond2,{n:s.b}):cvFmt(CV21.cond3,{n:s.fish,d:s.dex});
+    h+=`<div class="cvpstage${done?' done':''}"><div class="cvpsthead"><b>${st.n}</b><span>${done?'✅ '+CV21.resoDone:CV21.resoNo}</span></div>`;
+    h+=`<small>${CV21.condLabel}${cond}</small>`;
+    if(done)h+=`<div class="cvpstory">${st.html}</div>`;
+    else h+=`<p class="cvpneed">${s.fin?CV21.stageLockMsg:CV21.resoLocked}</p>`;
+    h+=`<p class="cvpbonus">${CV21.rewardPrefix}${st.b}</p></div>`;
+  }
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('reso',h);
+  const c=$('cvpclose');if(c)c.onclick=cvPanelClose;
+}
+function cvCrewTalk(cr){
+  if(!cvEpiAll())return;
+  const id=cr.id,lines=CV21.crewLines[id]||[];
+  let h=`<div class="cvph"><h2>${CVT.name[id]}</h2><small>🏅 ${CV21.titleName}</small></div>`;
+  h+=lines.map(l=>`<p class="cvphline">“${l}”</p>`).join('');
+  h+=`<p class="cvpbonus">${cvFmt(CV21.crewBuffLine,{n:CVT.name[id],b:CV21.crewBuff[id]||''})}</p>`;
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('crew',h);
+  const c=$('cvpclose');if(c)c.onclick=cvPanelClose;
+}
+
+/* ---------- cooking panel (물고기 요리) ---------- */
+function cvCookPanel(){
+  const c=cv21Fix(),m=c.meal;
+  let h=`<div class="cvph"><h2>${CV21.cookTitle}</h2><small>${CV21.cookDesc}</small></div>`;
+  h+=`<p class="cvpnow">${m?cvFmt(CV21.cookNow,{n:cvMealName(m),b:cvMealBuffTxt(m)}):CV21.cookNone}</p>`;
+  let any=false;
+  for(const f of CVFISH){
+    const cnt=c.fishbag[f.id]|0;if(cnt<=0)continue;any=true;const b=cvMealBuffOf(f.r);
+    h+=`<div class="cvpitem"><span><b style="color:${f.col}">${CVT.fishName[f.id]} ${CV21.dishSuffix}</b><small>${CVT.rar[CVRARN[f.r]]} · ${cvFmt(CV21.cookHave,{n:cnt})} · ${CV21.buffTxt[b.k]}</small></span><button data-cook="${f.id}">${CV21.cookGo}</button></div>`;
+  }
+  if(!any)h+=`<p class="cvpneed">${CV21.cookEmpty}</p>`;
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('cook',h);
+  const cl=$('cvpclose');if(cl)cl.onclick=cvPanelClose;
+  $('cavpanel').querySelectorAll('button[data-cook]').forEach(b=>{b.onclick=()=>cvCook(b.dataset.cook)});
+}
+function cvCook(id){
+  const F=CVFISH.find(f=>f.id===id);if(!F)return;
+  const c=cv21Fix();if((c.fishbag[id]|0)<1)return;
+  c.fishbag[id]--;
+  const b=cvMealBuffOf(F.r);c.meal={id:id,buff:b.k,v:b.v,ts:Date.now()};
+  try{save()}catch(e){}
+  cvToast(cvFmt(CV21.cookDone,{n:cvMealName(c.meal),b:cvMealBuffTxt(c.meal)}),'#ffd86b',2.8);
+  try{if(ac){tone(660,.12,.14,'sine',990);hiss(.14,.18,1600)}}catch(e){}
+  cvCookPanel();try{cvRhud()}catch(e){}
+}
+
+/* ---------- smithy exchange (crystal / herb -> ember gem / shards) ---------- */
+const cvExchCost=()=>{const b=cvBenchN()>0;return{crystal:b?2:3,herb:b?2:3,sh:b?8:6}};
+function cvExchangePanel(){
+  const c=cv21Fix(),k=cvExchCost();
+  let h=`<div class="cvph"><h2>${CV21.exchTitle}</h2><small>${CV21.exchDesc}</small></div>`;
+  h+=`<p class="cvpst">${cvFmt(CV21.exchOwn,{a:c.res.crystal|0,b:c.res.herb|0,g:S.mat.g1|0,s:S.sh|0})}</p>`;
+  h+=`<div class="cvpitem"><span><b>${cvFmt(CV21.exchCrystal,{c:k.crystal})}</b><small>${cvFmt(CV21.exchCrystalDesc,{g:S.mat.g1|0})}</small></span><button data-ex="crystal" class="${(c.res.crystal|0)>=k.crystal?'go':''}">${CV21.exchGo}</button></div>`;
+  h+=`<div class="cvpitem"><span><b>${cvFmt(CV21.exchHerb,{c:k.herb,s:k.sh})}</b><small>${CV21.exchHerbDesc}</small></span><button data-ex="herb" class="${(c.res.herb|0)>=k.herb?'go':''}">${CV21.exchGo}</button></div>`;
+  h+=`<p class="cvpbonus">${cvBenchN()>0?CV21.exchBench:CV21.exchNoBench}</p>`;
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('exch',h);
+  const cl=$('cvpclose');if(cl)cl.onclick=cvPanelClose;
+  $('cavpanel').querySelectorAll('button[data-ex]').forEach(b=>{b.onclick=()=>cvExchange(b.dataset.ex)});
+}
+function cvExchange(kind){
+  const c=cv21Fix(),k=cvExchCost();
+  if(kind==='crystal'){
+    if((c.res.crystal|0)<k.crystal){cvToast(CV21.exchFail,'#ff9a78',1.4);try{sfx.no()}catch(e){}return}
+    c.res.crystal-=k.crystal;S.mat.g1=(S.mat.g1||0)+1;try{save()}catch(e){}
+    cvToast(CV21.exchOkC,'#ffd86b',1.8);try{tone(880,.14,.16,'triangle',1320)}catch(e){}
+  }else{
+    if((c.res.herb|0)<k.herb){cvToast(CV21.exchFail,'#ff9a78',1.4);try{sfx.no()}catch(e){}return}
+    c.res.herb-=k.herb;S.sh+=k.sh;try{save()}catch(e){}
+    cvToast(cvFmt(CV21.exchOkH,{s:k.sh}),'#ffd86b',1.8);try{sfx.pick()}catch(e){}
+  }
+  cvExchangePanel();try{cvRhud()}catch(e){}
+}
+
+/* ---------- main-game HUD / hub integration ---------- */
+function cvGuideHTML(){
+  const c=cv21Fix();const k=cvEpiCount();
+  const msg=S.fin?CV21.guideFin:CV21.guidePre;
+  let extra=S.fin?`<p style="margin:0 0 6px;color:var(--patina)">${cvFmt(CV21.guideProg,{k:k})}${c.epi[2]===1?' · 🏅 '+CV21.titleName:''}</p>`:'';
+  return `<div class="st" id="cvguide" style="outline:2px solid var(--patina)"><p style="color:var(--gold);font-size:18px;margin:0 0 4px">${CV21.guideTitle}</p><p style="margin:0 0 6px">${msg}</p>${extra}<button class="go" data-cvg="1">${CV21.guideBtn}</button></div>`;
+}
+function cvModsHTML(){
+  const c=cv21Fix();const p=cvGrowPct();const k=cvEpiCount();const m=c.meal;
+  const crew=['seri','doyun','miru'].filter(id=>c.crew.indexOf(id)>=0).map(id=>CVT.name[id]+' '+CV21.crewBuff[id]).join(' · ');
+  let h=`<div class="st" id="cvmods"><h3>${CV21.modsTitle}</h3>`;
+  h+=`<p style="margin:0 0 4px">${cvFmt(CV21.modsGrow,{p:p,n:c.builds.length,h:cvHutN(),b:cvBenchN()})}</p>`;
+  h+=`<p style="margin:0 0 4px">${crew?CV21.modsCrew+crew:CV21.modsCrewOff}</p>`;
+  h+=`<p style="margin:0 0 4px">${cvFmt(CV21.modsReso,{k:k})}${c.epi[2]===1?' · 🏅 '+CV21.titleName:''}</p>`;
+  h+=`<p style="margin:0">${m?cvFmt(CV21.modsMeal,{n:cvMealName(m),b:cvMealBuffTxt(m)}):CV21.modsMealNone}</p></div>`;
+  return h;
+}
+function cvVilBadge(){
+  if(typeof CV21==='undefined'||!CV21)return;/* boot() runs before the cavern modules are initialised */
+  const vg=$('vg');if(!vg)return;
+  const c=cv21Fix();let e=$('vgrow');
+  if(!e||e.parentNode!==vg){e=document.createElement('div');e.id='vgrow';vg.appendChild(e)}
+  let t=cvFmt(CV21.vgrow,{p:cvGrowPct()});if(c.epi[2]===1)t+=' · 🏅 '+CV21.titleName;
+  if(e.textContent!==t)e.textContent=t;
+}
+function cvEndingOverlay(){
+  ov(CV21.endOv);
+  const g=$('cvgo');if(g)g.onclick=()=>{try{initAudio()}catch(e){};$('ov').hidden=true;enterCav()};
+  const c=$('cl');if(c)c.onclick=()=>{$('ov').hidden=true};
+}
+
+/* ---------- init ---------- */
+CVS.reso=()=>cvSpr('reso',48,78,(r,el,ln)=>{
+  el(24,72,20,5,'#1a1628');r(8,68,32,4,'#2a2440');r(4,74,40,2,'#141020');
+  r(12,30,24,40,'#3a3350');r(14,30,20,40,'#4a4368');r(14,30,20,3,'#6a608e');
+  for(let i=0;i<4;i++)r(17,38+i*7,14,1,'#2a2440');
+  r(20,44,8,1,'#4ee8b8');r(20,52,8,1,'#5cc4ff');r(20,60,8,1,'#d08cff');
+  el(24,22,13,11,'#1d8a78');el(24,22,9,8,'#2fc49c');el(24,21,5,5,'#ffd86b');el(24,20,2.4,2.4,'#fff6cf');
+  el(24,8,4,6,'#ffb05c');el(24,7,2.2,4,'#ffe07a');el(24,8,1.2,2,'#fff6cf');
+  r(6,34,3,10,'#2fa894');r(39,34,3,10,'#2fa894');
+});
+function cv21Init(){
+  const ck=$('cavcook'),ex=$('cavex');
+  if(ck){ck.textContent=CV21.btnCook;ck.onclick=()=>{try{initAudio()}catch(e){};cvCookPanel()}}
+  if(ex){ex.textContent=CV21.btnExch;ex.onclick=()=>{try{initAudio()}catch(e){};cvExchangePanel()}}
+  const host=$('cav');
+  if(host&&!$('cavpanel')){
+    const d=document.createElement('div');d.id='cavpanel';d.hidden=true;
+    d.innerHTML='<div class="cvpbox" role="dialog" aria-modal="true"></div>';
+    host.appendChild(d);
+    d.addEventListener('pointerdown',e=>{if(e.target===d)cvPanelClose()});
+  }
+  cv21Fix();
+  try{cvVilBadge()}catch(e){}
+}
+cv21Init();
 
 
 
@@ -2325,6 +2576,44 @@ requestAnimationFrame(frame);
 @media(max-width:1120px){#cfinfo{top:auto;bottom:94px;width:min(430px,calc(100% - 28px))}}
 @media(max-width:600px){#cavban{top:16%;font-size:22px}#cfj{font-size:26px}#cavsay{bottom:140px;font-size:13px}#cavpal button{min-height:48px;padding:2px 4px}#cavpal button canvas{width:24px;height:24px}#cavbtns{flex-direction:column;align-items:flex-end}#cavleft{max-width:calc(100% - 122px)}}
 @media(max-height:560px){#cavpal{bottom:60px}#cavsay{bottom:118px}#cavact{bottom:66px}}
+
+</style>
+<style id="cav21style">
+#mealbadge{position:absolute;left:12px;top:46px;max-width:calc(100% - 24px);background:#241730ee;border:2px solid var(--gold);padding:2px 8px;font:700 12px/1.4 Galmuri11,sans-serif;color:#ffe9a0;text-shadow:1px 1px 0 var(--abyss);pointer-events:none}
+.touch #mealbadge{top:142px}
+#vgrow{color:var(--patina);font-size:13px;line-height:1.35;text-shadow:2px 2px 0 var(--abyss)}
+#cavpanel{position:fixed;inset:0;background:#1c1020cc;display:grid;place-items:center;padding:14px;pointer-events:auto;z-index:6}
+#cavpanel .cvpbox{width:min(620px,100%);max-height:92vh;overflow-y:auto;background:var(--panel);border:4px solid var(--line);padding:14px 16px;color:var(--bone);box-shadow:0 0 0 2px #0006}
+#cavpanel .cvph{text-align:center;margin-bottom:8px}
+#cavpanel .cvph h2{font-size:24px;color:var(--gold);margin:0 0 2px}
+#cavpanel .cvph small{display:block;color:var(--dim);font-size:13px;line-height:1.4}
+#cavpanel .cvpst{color:var(--patina);font-size:14px;margin:4px 0 8px;text-align:center}
+#cavpanel .cvpnow{background:#3a2339;border:2px solid var(--line);padding:6px 10px;margin:0 0 8px;font-size:14px;color:#ffe9a0}
+#cavpanel .cvplock{background:#3a2339;border:2px solid var(--gold);padding:8px 12px;margin:0 0 10px;text-align:center}
+#cavpanel .cvplock b{display:block;color:var(--gold);font:700 16px/1.4 Galmuri11,sans-serif}
+#cavpanel .cvplock p{margin:4px 0 0;color:var(--dim);font-size:13px;line-height:1.5}
+#cavpanel .cvpstage{background:#3a2339;border:2px solid var(--line);padding:8px 12px;margin-bottom:10px}
+#cavpanel .cvpstage.done{border-color:var(--gold);background:#4a2e26}
+#cavpanel .cvpsthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#cavpanel .cvpsthead b{font:700 16px/1.4 Galmuri11,sans-serif;color:var(--bone)}
+#cavpanel .cvpsthead span{font-size:12px;color:var(--dim)}
+#cavpanel .cvpstage.done .cvpsthead span{color:#ffe9a0}
+#cavpanel .cvpstage>small{display:block;color:var(--patina);font-size:12px;margin:2px 0 4px;line-height:1.4}
+#cavpanel .cvpstory{margin:6px 0 4px;font-size:14px;line-height:1.65;color:var(--bone)}
+#cavpanel .cvpstory p{margin:0 0 8px}
+#cavpanel .cvpstory b{font-family:Galmuri11,sans-serif}
+#cavpanel .cvphline{font-size:15px;line-height:1.7;margin:6px 0;color:#ffe9a0}
+#cavpanel .cvpneed{margin:4px 0;color:#ff9a78;font-size:13px;line-height:1.4}
+#cavpanel .cvpbonus{margin:4px 0 0;color:#8fd8ff;font-size:12px;line-height:1.45}
+#cavpanel .cvpitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:2px solid #452b44}
+#cavpanel .cvpitem b{display:block;font:700 15px/1.35 Galmuri11,sans-serif}
+#cavpanel .cvpitem small{display:block;font-size:12px;color:var(--dim);line-height:1.4}
+#cavpanel .cvpitem button{min-height:44px;min-width:64px;padding:4px 12px;font-weight:700;background:#241730;border:2px solid var(--gold);color:var(--gold)}
+#cavpanel .cvpitem button.go{background:var(--gold);color:var(--abyss);border-color:#fff6d8}
+#cavpanel .row{margin-top:10px;display:flex;gap:8px}
+#cavpanel .row button{min-height:46px;flex:1;font-weight:700}
+#cavcook,#cavex{white-space:nowrap}
+@media(max-width:600px){#cavpanel{padding:8px}#cavpanel .cvpbox{padding:10px 12px}#cavpanel .cvph h2{font-size:20px}#cavpanel .cvpstory{font-size:13px}}
 
 </style>
 </body></html>

@@ -288,7 +288,7 @@ let touch=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle(
 /* ---------- 저장 ---------- */
 const KEY='abyss-bell-1',fresh=()=>({cls:-1,gold:300,sh:40,gear:[0,1,2].map(()=>({b:100,r:0,o:[]})),up:[0,0,0],pity:[0,0,0],bag:[],depth:0,max:0,clr:{},mute:false,seenIntro:false,sv:3,lv:1,xp:0,sp:0,rk:1,sk:{},nt:{},fb:{},q:{},tr:{},old:{},hi:0,gi:0,hm:0,fin:0,intro:0,mat:{g1:0,g2:0,g3:0,oil:0,ward:0},seal:0,al:{},pt:[],pull:0,cav:{res:{wood:0,stone:0,crystal:0,fish:0,herb:0},builds:[],crew:[],dex:{},combo:0,catch:0,seen:0}});
 let S=fresh();
-const load=d=>{if(d&&d.gear){S={...fresh(),...d};if(d.sv!==3){S.sv=3;S.clr={};S.gold+=(d.sv===2?0:d.seal||0)*300;S.seal=0;S.old={...d.al};S.al={};S.pt=[];S.intro=0;S.depth=0}if(d.lv===undefined){const n=Object.keys(d.q||{}).length;S.lv=1+Math.floor(n*1.4);S.rk=9}S.mat={...fresh().mat,...d.mat};if(S.intro)S.seenIntro=true}};
+const load=d=>{if(d&&d.gear){S={...fresh(),...d};if(d.sv!==3){S.sv=3;S.clr={};S.gold+=(d.sv===2?0:d.seal||0)*300;S.seal=0;S.old={...d.al};S.al={};S.pt=[];S.intro=0;S.depth=0}if(d.lv===undefined){const n=Object.keys(d.q||{}).length;S.lv=1+Math.floor(n*1.4);S.rk=9}S.mat={...fresh().mat,...d.mat};if(S.intro)S.seenIntro=true}if(S.cav)cv21Fix();};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 load(window.claude?.hot?.data);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -580,8 +580,8 @@ const opt=k=>S.gear.reduce((a,g)=>a+g.o.reduce((q,o)=>q+(o[0]===k?o[1]:0),0),0);
 const RANK=[[1,"The Faint","Your body shows through, and you cast no shadow",.5],[3,"One Who Leaves Footprints","Where you walk, marks remain",.66],[5,"One Who Casts a Shadow","A shadow follows at your heels",.82],[8,"One Whose Eyes Meet Yours","You no longer show through. The bell tower's door is in sight",1],[12,"One Who Is Called by Name","Light lingers behind every step",1]];
 const rank=()=>RANK.filter(x=>S.lv>=x[0]).length,need=l=>40+l*18;
 const skl=i=>(S.sk[S.cls]||[])[i]||0,evo=i=>(S.sk[S.cls+'e']||[])[i]||0,pts=()=>S.lv-1+S.sp-(S.sk[S.cls]||[]).reduce((a,n)=>a+(n>2?4:n),0);
-function gain(n){S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);const k=rank();S.lv++;if(mode==='play'&&P){sfx.ok();pillar(P.x,P.y,'#ffe9a0','#fff',14,120);ringFx(P.x,P.y,3,'#ffe9a0aa',.5);ban(rank()>k?RANK[rank()-1][1]:"Being "+S.lv+". A little more vivid now",'#ffe9a0',2.2)}}}
-const stats=()=>{const M=1+mem()*.04+(S.lv-1)*.02;return{atk:(gs(0)*.75+gs(2)*.25)*(1+opt('atk')/100)*M,hp:Math.round((gs(1)*8.5+gs(2)*1.5)*(1+opt('hp')/100)*M),crit:.18+opt('crit')/100+(tr('golem',1)?.12:0),cdr:(1-Math.min(40,opt('cdr'))/100)*(tr('well',0)?.85:1),bk:1.25+opt('bk')/100}};
+function gain(n){S.xp+=n*(mode==='play'?cvGrow().x:1);while(S.xp>=need(S.lv)){S.xp-=need(S.lv);const k=rank();S.lv++;if(mode==='play'&&P){sfx.ok();pillar(P.x,P.y,'#ffe9a0','#fff',14,120);ringFx(P.x,P.y,3,'#ffe9a0aa',.5);ban(rank()>k?RANK[rank()-1][1]:"Being "+S.lv+". A little more vivid now",'#ffe9a0',2.2)}}}
+const stats=()=>{const M=1+mem()*.04+(S.lv-1)*.02;const B=cvStatMods();return{atk:(gs(0)*.75+gs(2)*.25)*(1+opt('atk')/100)*M*B.atk,hp:Math.round((gs(1)*8.5+gs(2)*1.5)*(1+opt('hp')/100)*M*B.hp),crit:(.18+opt('crit')/100+(tr('golem',1)?.12:0))*B.crit,cdr:(1-Math.min(40,opt('cdr'))/100)*(tr('well',0)?.85:1)*B.cdr,bk:(1.25+opt('bk')/100)*B.bk,boss:B.boss}};
 const itemName=(g,i)=>["Worn","Tempered","Frostlit","Bellkeeper's","Abyssal"][g.r]+' '+SLOT[i][Math.max(0,S.cls)];
 function rollItem(pw,luck){const x=rnd()+luck,r=x>1.12?4:x>.93?3:x>.65?2:x>.3?1:0,ks=Object.keys(OPT).sort(()=>rnd()-.5).slice(0,r);return{s:rnd()*3|0,b:Math.round(pw+rnd(2,14)+r*6),r,o:ks.map(k=>[k,Math.round(OPT[k][1]*rnd(.8,1.6))])}}
 
@@ -628,7 +628,7 @@ const lunge=(p,a,v,t)=>{if(CTX&&CTX.echo)return;p.dash={x:Math.cos(a)*v,y:Math.s
 function leap(p,t,d){if(CTX&&CTX.echo)return;let x=t.x,y=t.y;for(let i=0;i<30&&!walk(x,y);i++){x+=(p.x-x)*.1;y+=(p.y-y)*.1}if(!walk(x,y)){x=p.x;y=p.y}p.leap={x0:p.x,y0:p.y,x,y,t:0,d};p.inv=d}
 const shk=v=>{if(!calm)shake=Math.max(shake,v)};
 function hit(s,m,o={}){if(CTX&&CTX.r!==1){s={...s};if(s.r)s.r*=CTX.r;if(s.len){s.len*=CTX.r;s.w*=CTX.r}}let n=0;for(const e of[...W.es])if(!e.dead&&inS(s,e.x,e.y,e.r)){hurtE(e,m,o,s);n++}return n}
-function hurtE(e,m,o,src){if(CTX&&!o.al)m*=CTX.m;if(!o.al&&!o.cl){if(tr('mirror',1)&&P.hp<P.max*.3)m*=1.5;if(W.cl>W.time)later(.09,()=>hurtE(e,m*.4,{st:(o.st||.5)*.3,cl:1}))}if(e.dead||e.spawn>0||e.air)return;const st=P.st,al=o.al,F=al||P;let d=st.atk*m*rnd(.92,1.08)*(P.buf>0?1+P.bv:1),cr=rnd()<(al?.15:st.crit),bk=false;
+function hurtE(e,m,o,src){if(CTX&&!o.al)m*=CTX.m;if(!o.al&&!o.cl){if(tr('mirror',1)&&P.hp<P.max*.3)m*=1.5;if(W.cl>W.time)later(.09,()=>hurtE(e,m*.4,{st:(o.st||.5)*.3,cl:1}))}if(e.dead||e.spawn>0||e.air)return;const st=P.st,al=o.al,F=al||P;let d=st.atk*m*rnd(.92,1.08)*(P.buf>0?1+P.bv:1),cr=rnd()<(al?.15:st.crit),bk=false;if(e.boss&&st.boss)d*=st.boss;
   const pa=Math.atan2(F.y-e.y,F.x-e.x);if(e.boss){if(adiff(pa,e.a+Math.PI)<.95){d*=al?1.25:st.bk;bk=!al}
     if(e.blue>0&&o.ctr&&(al||adiff(pa,e.a)<1.25)){d*=2;stunB(e,3.6,"Counter success!");sfx.ctr()}
     if(e.stun>0)d*=1.25;if(e.chk)e.chk.v+=(o.st||.5)*(e.stun>0?0:1)}
@@ -821,7 +821,7 @@ const ST=[
  {k:'run',th:'mirror',n:"The Mirror Forest",add:54,d:'',rw:[950,115],pz:{k:'beam',room:1,c:[48,32,5.8]},rooms:[[31,51,7.5],[31,32,8.5],[31,11,10]]}];
 const DEEP=95,pwOf=s=>100+ST[s].add+S.depth*DEEP;let cur=0;
 function makeP(cl){return{cl:CL[cl],ci:cl,x:32,y:35,a:Math.PI/4,f:0,hp:1,max:1,lock:0,can:0,dg:0,cb:0,combo:0,inv:0,gg:0,cds:[0,0,0,0,0],dcd:0,pcd:0,pot:4,fl:0,z:0,hits:0,st:stats(),sw:0}}
-function start(s,rid){cur=s;SCN=rid?(typeof rid==='string'?[...RUM,...SIDE].find(q=>q.id===rid):rid):null;if(SCN)S.depth=0;initAudio();const Q=ST[s];if(s===5)S.depth=0;panel=false;bgm.tempEnding=false;inp.q=[];if(ac&&bgm.paused)audioResume();$('vil').hidden=true;newWorld(Q.k,s===6?Math.round(ilv()*.8):pwOf(s),Q.th,Q.rooms,Q.pz);P=makeP(S.cls);P.max=P.hp=Math.round(P.st.hp*P.cl.hp);P.x=W.rooms[0].x;P.y=W.rooms[0].y+(Q.k==='run'?4:6);joinAl();mode='play';paused=false;inp.go=null;inp.atk=false;
+function start(s,rid){cur=s;SCN=rid?(typeof rid==='string'?[...RUM,...SIDE].find(q=>q.id===rid):rid):null;if(SCN)S.depth=0;initAudio();const Q=ST[s];if(s===5)S.depth=0;panel=false;bgm.tempEnding=false;inp.q=[];if(ac&&bgm.paused)audioResume();$('vil').hidden=true;newWorld(Q.k,s===6?Math.round(ilv()*.8):pwOf(s),Q.th,Q.rooms,Q.pz);P=makeP(S.cls);cvApplyMeal(P);P.max=P.hp=Math.round(P.st.hp*P.cl.hp);P.x=W.rooms[0].x;P.y=W.rooms[0].y+(Q.k==='run'?4:6);joinAl();mode='play';paused=false;inp.go=null;inp.atk=false;
   $('hub').hidden=$('menu').hidden=$('ov').hidden=true;$('hud').hidden=false;buildSk();snapCam();syncExitBtn();syncBellBar();
   const go=()=>{if(Q.k==='run'){ban(Q.n,'#f3e6cf',2.4);W.wave=0;later(1,nextWave)}else{spawn(Q.k,32,29);W.boss.wait=1.8;ban(MOB[Q.k].n,'#ffab45',2.4);sfx.bell()}};
   tell('in',go)}
@@ -879,7 +879,7 @@ const EXIT_TXT={left:n=>`Leave (${n} left)`,all:'All looted · Leave!',boss:'Vic
 function clearLoot(boss){W.cleared=1;W.over=1;W.lootDone=0;ban(boss?EXIT_TXT.boss:EXIT_TXT.run(ST[cur].n),'#ffab45',6)}
 function exitLoot(){if(mode!=='play'||!W.cleared)return;if(paused){paused=false;$('ov').hidden=true;audioResume()}finish(true)}
 function syncExitBtn(){const b=$('btnExitLoot');if(!b)return;const show=mode==='play'&&!!W.cleared&&!paused&&!talk&&$('dlg').hidden;if(!show){b.hidden=true;return}b.hidden=false;const n=W.drops.length;if(b._n!==n){b._n=n;b.textContent=n?EXIT_TXT.left(n):EXIT_TXT.all;b.classList.toggle('done',!n)}if(!W.lootDone&&n===0){W.lootDone=1;ban(EXIT_TXT.done,'#ffd86b',3);sfx.ok()}const r=$('ban').getBoundingClientRect();b.style.top=Math.round((r.height?r.bottom:innerHeight*.21)+10)+'px'}
-function finish(ok){if(mode!=='play')return;mode='result';syncExitBtn();syncBellBar();for(const d of W.drops)take(d,1);const r=ST[cur].rw,m=ok?1:.3,sc=1+S.depth*.45;W.gold+=Math.round(r[0]*m*sc);W.sh+=Math.round(r[1]*m*sc);S.gold+=W.gold;S.sh+=W.sh;S.bag.push(...W.loot);if(ok){const n=ST[cur].k==='run'?1:2;for(let i=0;i<n;i++)take({k:'mat',v:rollMat(.1)})}for(const k in W.mats)S.mat[k]+=W.mats[k];let un='';
+function finish(ok){if(mode!=='play')return;mode='result';syncExitBtn();syncBellBar();for(const d of W.drops)take(d,1);const r=ST[cur].rw,m=ok?1:.3,sc=1+S.depth*.45;W.gold+=Math.round(r[0]*m*sc);W.sh+=Math.round(r[1]*m*sc);W.gold=Math.round(W.gold*cvGoldMul());W.sh=Math.round(W.sh*cvGoldMul());S.gold+=W.gold;S.sh+=W.sh;cvConsumeMeal();S.bag.push(...W.loot);if(ok){const n=ST[cur].k==='run'?1:2;for(let i=0;i<n;i++)take({k:'mat',v:rollMat(.1)})}for(const k in W.mats)S.mat[k]+=W.mats[k];let un='';
   const scn=ok&&(cur===5?(S.intro?null:ROAD):SCN&&!has(SCN.id)?SCN:null);let bd='';if(ok&&cur!==5){const l=W.al.filter(a=>nAl(a.id)&&S.pt.includes(a.id));const up=l.filter(a=>bond(a.id));if(l.length)bd=`<p style="color:var(--patina)">Bond with your companions +1${up.length?'. '+up.map(a=>a.c.n+' '+GR[grd(a.id)]+' promoted!').join(' '):''}</p>`}if(ok){S.clr[cur]=1;if(cur===4&&S.fin&&S.depth===S.max){S.max++;un=`<p style="color:var(--gold)">Abyss Depth ${S.max+1} is now open. Ask Dallae to raise your depth.</p>`}sfx.ok()}else sfx.no();save();
   const show=()=>{const t=W.time|0,best=ok?`<p>Time ${t/60|0}m ${t%60}s, hits taken ${P.hits}</p><p style="color:var(--gold)">Best combo ${W.cbm}, perfect dodges ${W.pd}, knocked off ${W.falls}</p>`:`<p>${W.boss?`Boss HP ${Math.ceil(W.boss.hp/W.boss.max*100)}% remaining. `:''}Stronger gear will make the next try far easier.</p>`;
   ov(`<h2 style="color:${ok?'var(--gold)':'var(--red)'}">${ok?'Victory':'Defeat'}</h2>${best}<p>Gold +${W.gold}, Shards +${W.sh}</p>${Object.keys(W.mats).length?`<div class="mts">${Object.keys(W.mats).map(k=>`<span><canvas width="14" height="14" data-m="${k}"></canvas>${MAT[k][0]} ×${W.mats[k]}</span>`).join('')}</div>`:''}${W.loot.map(g=>`<div class="item"><span style="color:${RC[g.r]}">${itemName(g,g.s)}<small>${RAR[g.r]}, Power ${g.b}${optS(g)}</small></span><span>${g.b>S.gear[g.s].b?'▲ '+(g.b-S.gear[g.s].b):''}</span></div>`).join('')}${bd}${un}<div class="row"><button id="again">Try Again</button><button class="go" id="home">To the Campfire</button></div>`);paintC($('ovb'));
@@ -972,7 +972,7 @@ const TRN={ash:["Fire","Wind"],well:["Fast Tune","Slow Tune"],mine:["Powder Pouc
 const tr=(k,v)=>S.tr[k]===v;
 const opp=()=>['fire','sword','sword','bow'][Math.max(0,S.cls)];
 const main=()=>RUM.filter(r=>!has(r.id)&&mem()>=r.t),side=()=>SIDE.find(x=>!has(x.id)&&has(x.need));
-const stp=()=>!S.hi?{who:'dallae',g:"Hear rumors from Dallae"}:has('ash')&&!S.gi?{who:'goran',g:"Speak with Goran by the forge"}:S.hm<mem()?{who:'',home:1,g:"Visit the House in Memory"}:S.fin?{who:'dallae',g:`Go deeper to Abyss Depth ${S.max+1}`}:{who:'dallae',g:has('jail')&&has('golem')&&!has('mirror')?"Follow the rumor of the Mirror Forest":has('mirror')?(S.lv<8?`Grow your Being to 8 so the bell tower's door appears (now ${S.lv})`:"Follow the rumor of the bell tower"):"Choose a rumor and follow it"};
+const stp=()=>!S.hi?{who:'dallae',g:"Hear rumors from Dallae"}:has('ash')&&!S.gi?{who:'goran',g:"Speak with Goran by the forge"}:S.hm<mem()?{who:'',home:1,g:"Visit the House in Memory"}:S.fin?(cvEpiAll()?{who:'dallae',g:`Go deeper to Abyss Depth ${S.max+1}`}:{who:'cav',g:'🪨 Gemstone Cavern — Follow the traces of home and master'}):{who:'dallae',g:has('jail')&&has('golem')&&!has('mirror')?"Follow the rumor of the Mirror Forest":has('mirror')?(S.lv<8?`Grow your Being to 8 so the bell tower's door appears (now ${S.lv})`:"Follow the rumor of the bell tower"):"Choose a rumor and follow it"};
 let SCN=null;
 const ENT=(id,x,y)=>{if(W.al.some(a=>a.id===id))return;W.al.push(mkA(id,x??P.x+1,y??P.y+1));alBar();ban(AL[id].n+(((AL[id].n.charCodeAt(1)-44032)%28)?"":"")+" joins the fight",AL[id].col,2)};
 function tell(k,cb){const q=cur===5?ROAD:SCN,go=()=>{if(q&&q.mid&&q.mid[0]===k)ENT(q.mid[1]);cb()};q&&q[k]?say(q[k],go):go()}
@@ -987,7 +987,7 @@ function choose(w,t,o,cb){const n=w?(NPC.find(n=>n.k===w)||AL[+w.slice(1)]).n:''
 function ending(){home(1);bgm.tempEnding=true;bgmUpdate();say([['',"The house in memory is sharp again now. Its door, its windows, the three seats at the table."],['',"You returned to the place where that house once stood. It was an empty lot. So you built it again with your companions."],['',"When evening came, a new rumor found its way to you. Someone holding a child's hand had gone south."]],endAsk)}
 function endAsk(){choose('',"What will you do?",[["Follow the rumor out","If you run now, you might catch up"],["Keep the lights on and wait","One of the two has to stop"]],i=>i?endWait():say([['',"By the time you reached the southern village, the two had already left. Looking for you, once again."],['',"You return home. Evening falls. Another rumor arrives."]],endAsk))}
 function endWait(){bgm.tempEnding=true;bgmUpdate();say([['',"You lit every window. Set the pot on the fire. Tasted it, and added one more spoonful."],['',"You sang. You stopped before the last phrase."],['bom',"That's the part where we sing it together."]],()=>{S.fin=1;S.max=Math.max(1,S.max);S.hm=mem();save();home(1);sfx.bell();burst(32,31,60,['#ffd86b','#fff'],6);
-  say([['haein',"The lights were on. Just in case."],['me',"You're late."],['haein',"Is that what you say to me?"],['bom',"What's for dinner? Is there carrot in it?"],['me',"Took it out."],['mst',"Is there one more seat? I came because of a rumor about my student."],['',"That evening there were not enough chairs at the table. Everyone met on the road had to sit down, too."]],()=>{ov("<h2>Bell of Abyss</h2><p>Thank you for coming all this way. There are more rumors still. Speak with Dallae to descend into a deeper abyss.</p><div class=\"row\"><button class=\"go\" id=\"cl\">Sit a While Longer</button></div>");$('cl').onclick=()=>{$('ov').hidden=true}})})}
+  say([['haein',"The lights were on. Just in case."],['me',"You're late."],['haein',"Is that what you say to me?"],['bom',"What's for dinner? Is there carrot in it?"],['me',"Took it out."],['mst',"Is there one more seat? I came because of a rumor about my student."],['',"That evening there were not enough chairs at the table. Everyone met on the road had to sit down, too."]],()=>{cvEndingOverlay()})})}
 const HL={mst:()=>["I said I had no such student. I lied, and then wept alone for a long while.","You're not late. Well done.","Do you remember counting to ten thousand? It was really thirteen thousand."],
  bom:()=>S.fin?["What are we doing tomorrow?","Tie my shoelaces. Twice.","Can I share a room with Daon?"]:has('golem')?["(Smiling. Covering the gap of a missing tooth with her tongue.)","(Mouths move. Seems to say, \"Where are you?\")"]:has('mine')?["(No face can be seen. Only one shoe.)"]:["(A small shadow stands there. You do not know who it is.)"],
  haein:()=>S.fin?["Not late today.","Did you add another spoonful? It's salty.","Next time, we look together. Whatever it is."]:has('jail')?["(It seems to call my name, but I cannot hear it.)"]:has('ash')?["(Someone stands by the pot. Their face is blurred.)"]:["(It is someone's back. They do not turn around.)"]};
@@ -1010,7 +1010,7 @@ function camp(hm){mode=S.cls<0?'title':'hub';paused=false;bgm.tempEnding=false;i
   snapCam()}
 const home=e=>{const u=unseen()[0];if(u&&!e)return flash(u,()=>home(1));camp(1);if(S.hm<mem()){S.hm=mem();save();const l=RUM.filter(r=>has(r.id)).map(r=>r.pc[0]);ban3(l)}quest()};
 function ban3(l){sfx.bell();fx(1.4,k=>{for(const n of W.npcs)glow(X(n.x,n.y),Y(n.x,n.y)-14,40+k*40,'#ffd86b',1-k)})}
-function quest(){const q=stp(),hm=W.th==='home';$('qst').innerHTML=hm?`<b>The House in Memory</b>Memories found ${mem()} / ${RUM.length}${RUM.filter(r=>has(r.id)).map(r=>'<br>'+r.pc[0]).join('')}`:`<b>${S.fin?'An Unfinished Rumor':'In Search of Home'}</b>${q.g}`;$('vg').innerHTML=`<b>${S.gold.toLocaleString()}</b> Gold<br><b>${S.sh.toLocaleString()}</b> Shards<br>Gear ${ilv()}<br>Being <b>${S.lv}</b>${pts()>0?`, Skill Points <b>${pts()}</b>`:''}`;applyMute();$('vhome').textContent=hm?"Return to the Campfire":"The House in Memory";$('vhome').className=hm||S.hm<mem()?'go':'';for(const b of $('vm').children)if(b!==$('vhome')&&b!==$('vmu')&&b!==$('vnote')&&b!==$('vfb')&&b.id!=='vcav')b.hidden=hm;$('vfb').hidden=!hm||!Object.keys(S.fb).length;$('vnote').hidden=!hm||!Object.keys(S.nt).length}
+function quest(){const q=stp(),hm=W.th==='home';$('qst').innerHTML=hm?`<b>The House in Memory</b>Memories found ${mem()} / ${RUM.length}${RUM.filter(r=>has(r.id)).map(r=>'<br>'+r.pc[0]).join('')}`:`<b>${S.fin?'An Unfinished Rumor':'In Search of Home'}</b>${q.g}`;$('vg').innerHTML=`<b>${S.gold.toLocaleString()}</b> Gold<br><b>${S.sh.toLocaleString()}</b> Shards<br>Gear ${ilv()}<br>Being <b>${S.lv}</b>${pts()>0?`, Skill Points <b>${pts()}</b>`:''}`;applyMute();$('vhome').textContent=hm?"Return to the Campfire":"The House in Memory";$('vhome').className=hm||S.hm<mem()?'go':'';for(const b of $('vm').children)if(b!==$('vhome')&&b!==$('vmu')&&b!==$('vnote')&&b!==$('vfb')&&b.id!=='vcav')b.hidden=hm;$('vfb').hidden=!hm||!Object.keys(S.fb).length;$('vnote').hidden=!hm||!Object.keys(S.nt).length;cvVilBadge()}
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s+/g,'')))));
 function saveUI(){ov(`<h2 style="font-size:24px">Transfer Save</h2><p>Copy this code and paste it into the game on another device to continue right where you left off.</p><textarea id="svt" aria-label="Save code" spellcheck="false"></textarea><p id="svm" aria-live="polite" style="min-height:24px;margin:6px 0;color:var(--gold)"></p><div class="row"><button id="svc">Copy Code</button><button id="svl">Load Pasted Code</button></div><div class="row"><button class="go" id="cl">Close</button></div>`);const t=$('svt'),m=x=>$('svm').textContent=x;t.value=enc(S);
   $('svc').onclick=async()=>{t.value=enc(S);t.select();try{await navigator.clipboard.writeText(t.value);m("Copied.")}catch(e){m("The code is selected. Please copy it yourself.")}};
@@ -1022,14 +1022,14 @@ function hubUp(dt){if(panel||talk||!$('ov').hidden){P.mov=false;return}if(inp.ho
   const v=moveDir(),p=P;p.mov=false;if(v){const x=p.x,y=p.y,s=5.4*dt;mvE(p,v.x*s,v.y*s);p.mov=true;p.a=Math.atan2(v.y,v.x);if(p.x===x&&p.y===y)inp.go=null}
   let b=null,d=2.1;for(const n of[...W.npcs,...W.al]){const q=dist(n,p)+(n.k?0:.5);if(q<d){d=q;b=n}}if(b!==near){near=b;$('vt').hidden=!b;if(b)$('vt').textContent=(b.c.gh&&b.c.gh()?"Approach":b.c.n+" — talk")+(touch?'':' (F)')}
   if(inp.npc&&dist(inp.npc,p)<1.75){const n=inp.npc;inp.npc=null;inp.go=null;meet(n)}}
-function meet(n){n.a=Math.atan2(P.y-n.y,P.x-n.x);P.a=n.a+Math.PI;sfx.pick();if(!n.k)return say([['a'+n.id,pick(TALK[n.id])]]);if(HL[n.k])return say([[n.k,pick(HL[n.k]())]]);const open=()=>openP(n.c.tab,n);
+function meet(n){n.a=Math.atan2(P.y-n.y,P.x-n.x);P.a=n.a+Math.PI;sfx.pick();if(!n.k)return say([['a'+n.id,pick(TALK[n.id])]]);if(HL[n.k])return say([[n.k,pick(HL[n.k]())]]);const open=()=>openP(n.c.tab,n);if((n.k==='dallae'||n.k==='goran')&&cvEpiUnlocked())return say(CV21.hubTalk[n.k],open);
   if(n.k==='dallae'&&!S.hi)return say(HI,()=>{S.hi=1;save();open()});
   if(n.k==='dallae'&&rank()>S.rk){S.rk=rank();save();return say([['dallae',RKL[S.rk]]],open)}
   if(n.k==='goran'&&!S.gi)return say(GI,()=>{S.gi=1;S.gold+=300;S.sh+=60;S.mat.g1+=3;save();sfx.ok();open()});open()}
 function openP(t,n=null){panel=true;tab=t;who=n;inp.go=null;$('hub').hidden=false;$('vil').hidden=true;$('vt').hidden=true;near=null;FG.msg='';hub();$('body').scrollTop=0}
 function closeP(){if(FG.busy)return;panel=false;$('hub').hidden=true;$('vil').hidden=false;quest()}
 $('hx').onclick=closeP;$('vt').onclick=()=>{initAudio();near&&meet(near)};
-$('qst').onclick=()=>{initAudio();if(W.th==='home')return;if(stp().home)return home();const k=stp().who,n=W.npcs.find(n=>n.k===k);n&&goNpc(n)};
+$('qst').onclick=()=>{initAudio();if(W.th==='home')return;if(stp().home)return home();if(stp().who==='cav')return enterCav();const k=stp().who,n=W.npcs.find(n=>n.k===k);n&&goNpc(n)};
 $('vm').onclick=e=>{const b=e.target.closest('button');if(!b)return;initAudio();if(b.dataset.o)return openP(+b.dataset.o);if(b.id==='vfb'){ov(`<h2 style="font-size:24px">Flashbacks</h2>${Object.keys(FB).filter(k=>S.fb[k]).map(k=>`<button class="chs" data-k="${k}"><b>${FB[k].n}</b></button>`).join('')}<div class="row"><button id="cl">Close</button></div>`);$('ovb').querySelectorAll('.chs').forEach(x=>x.onclick=()=>flash(x.dataset.k,()=>{}));$('cl').onclick=()=>{$('ov').hidden=true};return}if(b.id==='vnote'){ov(`<h2 style="font-size:24px">The Mended Note</h2>${['bells','lamps','stones','beam','names'].map(k=>`<p style="color:${S.nt[k]?'var(--bone)':'var(--dim)'}">${S.nt[k]?NOTE[k]:'(A torn place. Not yet found.)'}</p>`).join('')}<div class="row"><button class="go" id="cl">Fold It Away</button></div>`);$('cl').onclick=()=>{$('ov').hidden=true};return}if(b.id==='vhome')return W.th==='home'?camp():home();if(b.id==='vmu'){toggleMute();quest();return}if(b.id==='vsv')return saveUI();if(b.id==='vcc'){S.cls=-1;save();camp()}};
 $('pick').innerHTML=CL.map((k,i)=>`<button data-c="${i}"><b>${k.n}</b><span>${k.d}</span></button>`).join('');
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;initAudio();S.cls=+b.dataset.c;save();sfx.ok();camp()};
@@ -1054,14 +1054,14 @@ function hub(keep){const k=CL[S.cls],n=who&&who.c;$('hname').textContent=n?n.n:k
   $('purse').innerHTML=`Gold <b>${S.gold.toLocaleString()}</b>, Shards <b>${S.sh.toLocaleString()}</b>${n?`, Gear <b>${ilv()}</b>`:''}`;
   $('tabs').hidden=!!n;$('tabs').innerHTML=[[1,"Gear"],[5,"Allies"],[4,"Skills"]].map(([i,n])=>`<button role="tab" data-t="${i}" aria-selected="${i===tab}">${n}${i===1&&S.bag.some(g=>g.b>S.gear[g.s].b)||i===4&&pts()>0?' ▲':''}</button>`).join('');
   const st=stats();let h='';
-  if(tab===0)h=map();if(tab===2)h=forge();
+  if(tab===0)h=cvGuideHTML()+map();if(tab===2)h=forge();
   if(tab===5)h=Object.keys(S.al).length?alHub():"<p>No allies yet. Follow the rumors and you will meet someone on the road, one at a time.</p>";
   if(tab===1)h=`<p style="margin:0 0 6px;color:var(--dim)">Attack ${Math.round(st.atk)}, Health ${Math.round(st.hp*k.hp).toLocaleString()}, Crit ${Math.round(st.crit*100)}%</p>`+S.gear.map((g,i)=>`<div class="item"><span style="color:${RC[g.r]}">${itemName(g,i)}${S.up[i]?' +'+S.up[i]:''}<small>${RAR[g.r]}, Power ${g.b}${optS(g)}</small></span><span>Equipped</span></div>`).join('')+`<div class="row" style="margin:16px 0 4px"><h3 style="font-size:18px">Bag ${S.bag.length}</h3><button id="sal" ${S.bag.length?'':'disabled'}>Salvage All</button></div>`+(S.bag.length?S.bag.map((g,i)=>({g,i})).sort((a,b)=>b.g.b-a.g.b).map(({g,i})=>`<div class="item"><span style="color:${RC[g.r]}">${itemName(g,g.s)} ${g.b>S.gear[g.s].b?'▲':''}<small>${RAR[g.r]}, Power ${g.b}${optS(g)}</small></span><button data-e="${i}">Equip</button></div>`).join(''):"<p style=\"color:var(--dim)\">Empty. Pick up glowing chests in the dungeons.</p>")+`<h3 style="font-size:18px;margin-top:16px">Upgrade Materials</h3>`+Object.keys(MAT).map(k=>`<div class="mt">${mtc(k)}<span>${MAT[k][0]}<small>${MAT[k][1]}</small></span><b>${S.mat[k]}</b></div>`).join('')+"<p style=\"color:var(--dim)\">Used at Goran's forge when upgrading.</p>";
-  if(tab===4){const R=rank(),nx=RANK[R],p=pts();h=`<div class="st"><h3>Being ${S.lv}. ${RANK[R-1][1]}</h3><p>${RANK[R-1][2]}.</p><div class="bar"><i style="width:${S.xp/need(S.lv)*100}%"></i></div><div class="row"><span>${S.xp} / ${need(S.lv)}</span><span>Skill Points <b style="color:var(--gold)">${p}</b></span></div>${nx?`<p style="margin:8px 0 0">At Being ${nx[0]}: ${nx[2]}</p>`:''}</div><p style="color:var(--dim)">Defeat enemies, unravel rumors, and answer riddles, and you grow more vivid. While you stay faint, your family will not know you.</p>`+k.sk.map((s,i)=>{const l=skl(i),e=evo(i);return`<div class="item" style="grid-template-columns:52px minmax(0,1fr)"><canvas width="24" height="24" data-i="${s.i}" style="width:48px;height:48px"></canvas><span><b style="color:${e?'#d9a8ff':l?'var(--gold)':'inherit'}">${'QWERV'[i]} ${s.n}${e?[,' · Echo',' · Greater'][e]:l?' +'+l:''}</b><small>${s.d} ${i<4?`Cooldown ${s.cd}s.`:'Usable when the gauge is full.'}</small></span><span style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap">${e?`<button data-ev="${i}">Change Evolution</button>`:l<2?`<button data-sk="${i}" class="${p>0?'go':''}" ${p>0?'':'disabled'}>${l?'Power +30%, Cooldown -15%':'Power +30%'} (1 pt)</button>`:`<button data-e1="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>Echo: strikes once more (2 pts)</button><button data-e2="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>Greater: 1.4× area (2 pts)</button>`}</span></div>`}).join('')+`<p style="color:var(--dim)">Striking a boss from behind deals more damage, and the red arrow at its feet shows which way it faces. Potion is 1, pause is Esc.</p>`+(Object.keys(S.tr).length?`<h3 style="font-size:18px">Chosen on the Road</h3>${RUM.filter(q=>q.id in S.tr).map(q=>`<div class="item"><span>${TRN[q.id][S.tr[q.id]]}<small>${q.ch[2+S.tr[q.id]][1]}</small></span></div>`).join('')}`:'');}
-  $('body').innerHTML=h;paintC($('body'))}
+  if(tab===4){const R=rank(),nx=RANK[R],p=pts();h=`<div class="st"><h3>Being ${S.lv}. ${RANK[R-1][1]}</h3><p>${RANK[R-1][2]}.</p><div class="bar"><i style="width:${S.xp/need(S.lv)*100}%"></i></div><div class="row"><span>${Math.floor(S.xp)} / ${need(S.lv)}</span><span>Skill Points <b style="color:var(--gold)">${p}</b></span></div>${nx?`<p style="margin:8px 0 0">At Being ${nx[0]}: ${nx[2]}</p>`:''}</div><p style="color:var(--dim)">Defeat enemies, unravel rumors, and answer riddles, and you grow more vivid. While you stay faint, your family will not know you.</p>`+k.sk.map((s,i)=>{const l=skl(i),e=evo(i);return`<div class="item" style="grid-template-columns:52px minmax(0,1fr)"><canvas width="24" height="24" data-i="${s.i}" style="width:48px;height:48px"></canvas><span><b style="color:${e?'#d9a8ff':l?'var(--gold)':'inherit'}">${'QWERV'[i]} ${s.n}${e?[,' · Echo',' · Greater'][e]:l?' +'+l:''}</b><small>${s.d} ${i<4?`Cooldown ${s.cd}s.`:'Usable when the gauge is full.'}</small></span><span style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap">${e?`<button data-ev="${i}">Change Evolution</button>`:l<2?`<button data-sk="${i}" class="${p>0?'go':''}" ${p>0?'':'disabled'}>${l?'Power +30%, Cooldown -15%':'Power +30%'} (1 pt)</button>`:`<button data-e1="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>Echo: strikes once more (2 pts)</button><button data-e2="${i}" class="${p>1?'go':''}" ${p>1?'':'disabled'}>Greater: 1.4× area (2 pts)</button>`}</span></div>`}).join('')+`<p style="color:var(--dim)">Striking a boss from behind deals more damage, and the red arrow at its feet shows which way it faces. Potion is 1, pause is Esc.</p>`+(Object.keys(S.tr).length?`<h3 style="font-size:18px">Chosen on the Road</h3>${RUM.filter(q=>q.id in S.tr).map(q=>`<div class="item"><span>${TRN[q.id][S.tr[q.id]]}<small>${q.ch[2+S.tr[q.id]][1]}</small></span></div>`).join('')}`:'');}
+  if(tab===1||tab===4)h+=cvModsHTML();$('body').innerHTML=h;paintC($('body'))}
 const paintC=r=>r.querySelectorAll('canvas').forEach(q=>{const d=q.dataset;if(d.al||d.i||d.m)q.getContext('2d').drawImage(d.al?allyS(+d.al,0,0,'idle').c:d.m?PROP[d.m]().c:ico(d.i).c,0,0)});
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.t;hub();$('body').scrollTop=0}};
-$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;initAudio();
+$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;initAudio();if(d.cvg)return enterCav();
   if(d.s)return start(+d.s,d.r);if(d.gf&&S.gold>=400){S.gold-=400;bond(+d.gf);sfx.ok();save();campAl()}if(d.d)S.depth=clamp(S.depth+ +d.d,0,S.max);
   if(d.e){const g=S.bag[d.e],o=S.gear[g.s];S.gear[g.s]={b:g.b,r:g.r,o:g.o};S.bag[d.e]={...o,s:g.s};sfx.pick()}
   if(b.id==='sal'){let n=0;S.bag.forEach(g=>n+=8+g.r*8+(g.b/40|0));S.sh+=n;S.bag=[];sfx.pick()}
@@ -1206,7 +1206,7 @@ function draw(dt){const t=camT(),k=1-Math.exp(-dt*9);cam.x+=(t[0]-cam.x)*k;cam.y
     if(P.hp<P.max*.3&&!P.dead){const a=.25+.12*Math.sin(T*7);c.fillStyle=`rgba(200,40,40,${a})`;c.fillRect(0,0,VW,5);c.fillRect(0,VH-5,VW,5);c.fillRect(0,0,5,VH);c.fillRect(VW-5,0,5,VH)}}
   if(mode==='play')hudUp(dt)}
 const BC=['#c8322f','#d9772f','#4a9c84','#6d5aa8','#b8456f'];
-let cbL=0;function hudUp(dt){const C=$('cmb');C.hidden=W.cb<3;if(W.cb!==cbL){cbL=W.cb;const b=C.firstChild;b.textContent=W.cb;b.style.color=W.cb>=60?'#ff6a3c':W.cb>=25?'#ffab45':'#f2c14e';if(!calm&&b.animate)b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:110})}W.al.forEach((a,i)=>{const q=$('als').children[i];if(!q)return;q.lastChild.style.width=Math.max(0,a.down>0?(1-a.down/12)*100:a.hp/a.max*100)+'%';q.className=a.down>0?'dn':''});if(banT>0&&(banT-=dt)<=0&&!W.cleared)$('ban').textContent='';$('hp').style.width=P.hp/P.max*100+'%';$('hpt').textContent=`${P.hp.toLocaleString()} / ${P.max.toLocaleString()}`;$('gg').style.width=P.gg+'%';
+let cbL=0;function hudUp(dt){cvHudTick();const C=$('cmb');C.hidden=W.cb<3;if(W.cb!==cbL){cbL=W.cb;const b=C.firstChild;b.textContent=W.cb;b.style.color=W.cb>=60?'#ff6a3c':W.cb>=25?'#ffab45':'#f2c14e';if(!calm&&b.animate)b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:110})}W.al.forEach((a,i)=>{const q=$('als').children[i];if(!q)return;q.lastChild.style.width=Math.max(0,a.down>0?(1-a.down/12)*100:a.hp/a.max*100)+'%';q.className=a.down>0?'dn':''});if(banT>0&&(banT-=dt)<=0&&!W.cleared)$('ban').textContent='';$('hp').style.width=P.hp/P.max*100+'%';$('hpt').textContent=`${P.hp.toLocaleString()} / ${P.max.toLocaleString()}`;$('gg').style.width=P.gg+'%';
   slots.forEach((s,i)=>{let v=0,m=1;if(i<4){v=P.cds[i];m=P.cl.sk[i].cd*P.st.cdr}else if(i===4){v=100-P.gg;m=100;s.b.classList.toggle('rdy',P.gg>=100)}else if(i===5){v=P.dcd;m=1.3}else if(i===6){v=P.pot?P.pcd:1;m=P.pot?6:1}s.u.style.height=clamp(v/m*100,0,100)+'%';const t=i===6?P.pot:i<4&&v>0?Math.ceil(v):'';if(s.t.textContent!==String(t))s.t.textContent=t});
   const e=W.boss;$('boss').hidden=!e||e.dead;if(e&&!e.dead){const n=e.bars,h=Math.max(0,e.hp/e.max*n),i=Math.ceil(h);$('bn').textContent=e.n;$('bx').textContent='x'+i;$('b1').style.cssText=`width:${(h-(i-1))*100*(i>0)}%;background:${BC[i%5]}`;$('b0').style.background=i>1?BC[(i-1)%5]+'88':'#0000';$('sg').hidden=!e.chk;if(e.chk)$('sg').firstChild.style.width=100-clamp(e.chk.v/e.chk.max*100,0,100)+'%'}
   const t=W.time|0;$('obj').innerHTML=W.kind==='run'?`Area ${W.room+1} / ${W.rooms.length}<br>Enemies left ${foes()}`:`${t/60|0}:${String(t%60).padStart(2,'0')}`;syncExitBtn();syncBellBar()}
@@ -1563,6 +1563,9 @@ function cvPopulate(){
   for(const[x,y]of CV_PILLARS){if(D[y*N+x]===4){CV.props.push({t:'pillarC',x:x+.5,y:y+.5});}}
   // exit crack (the tunnel mouth we came from)
   CV.props.push({t:'exit',x:CV_ENT.x-.6,y:CV_ENT.y+.6});
+  const [rsx,rsy]=cvPickCell(31,34,(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&D[j*N+i]===1&&!cvBldAt(i,j)&&Math.hypot(i+.5-CV_VIL.x,j+.5-CV_VIL.y)>1.6);
+  CV.reso={cx:rsx,cy:rsy,x:rsx+.5,y:rsy+.5};
+  CV.props.push({t:'reso',x:rsx+.5,y:rsy+.5,cx:rsx,cy:rsy});
   // fishing spot signs
   for(const[x,y]of CV_SPOTS)CV.props.push({t:'spot',x:x+.5,y:y+.5});
   // rim decorations
@@ -1573,10 +1576,10 @@ function cvPopulate(){
     else CV.props.push({t:'stalag',x:x+.5,y:y+.5,h,q:Math.floor(hash(x+2,y)*4)})}
   // nodes
   const cand=[];const except=(x,y)=>{if(Math.hypot(x+.5-CV_VIL.x,y+.5-CV_VIL.y)<3.2)return true;for(const fd of CV_FRIENDDEF)if(Math.hypot(x-fd.x,y-fd.y)<1.8)return true;for(const q of CV_SPOTS)if(Math.hypot(x-q[0],y-q[1])<1.2)return true;for(const id in CV_CREWPOS){const q=CV_CREWPOS[id];if(Math.hypot(x-q[0],y-q[1])<1.2)return true}if(Math.hypot(x-CV_ENT.x,y-CV_ENT.y)<2)return true;return false};
-  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){if(D[y*N+x]!==1)continue;if(except(x,y))continue;if(cvBldAt(x,y))continue;const h=hash(x*5+2,y*3+7);if(h<.955)continue;cand.push([x,y])}
+  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){if(D[y*N+x]!==1)continue;if(except(x,y))continue;if(cvBldAt(x,y))continue;if(CV.reso&&CV.reso.cx===x&&CV.reso.cy===y)continue;const h=hash(x*5+2,y*3+7);if(h<.955)continue;cand.push([x,y])}
   const kinds=['wood','stone','crystal','herb'];cand.forEach(([x,y],i)=>{const k=kinds[i%4];CV.nodes.push({k,x:x+.5,y:y+.5,cx:x,cy:y,hp:3,rt:0,sh:0,ph:hash(i,3)*6})});
   // friends
-  for(const fd of CV_FRIENDDEF){const[x,y]=cvPickCell(fd.x,fd.y,(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&D[j*N+i]===1);const saved=cvCrew(fd.id);CV.friends.push({id:fd.id,x:x+.5,y:y+.5,cx:x,cy:y,saved,ph:hash(x,y)*6})}
+  for(const fd of CV_FRIENDDEF){const[x,y]=cvPickCell(fd.x,fd.y,(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&D[j*N+i]===1&&!(CV.reso&&CV.reso.cx===i&&CV.reso.cy===j));const saved=cvCrew(fd.id);CV.friends.push({id:fd.id,x:x+.5,y:y+.5,cx:x,cy:y,saved,ph:hash(x,y)*6})}
   // crew at work
   for(const id in CV_CREWPOS){if(!cvCrew(id))continue;const q=CV_CREWPOS[id];CV.crew.push({id,x:q[0]+.5,y:q[1]+.5,hx:q[0]+.5,hy:q[1]+.5,a:q[0]<CV_VIL.x?2.4:.4,f:hash(q[0],q[1])*5,sw:0,t:rnd(3)})}
   // critters
@@ -1595,7 +1598,7 @@ function cvResetCrew(){CV.crew=[];for(const id in CV_CREWPOS){if(!cvCrew(id))con
 function cvUI(){
   const d=document.createElement('div');d.id='cav';d.hidden=true;
   d.innerHTML=`<div id="cavleft"><div id="cavchips"></div><div id="cavobj"></div></div>
-  <div id="cavbtns"><button id="cavmute" type="button"></button><button id="cavcamp" type="button">${CVT.btnCamp}</button></div>
+  <div id="cavbtns"><button id="cavcook" type="button"></button><button id="cavex" type="button"></button><button id="cavmute" type="button"></button><button id="cavcamp" type="button">${CVT.btnCamp}</button></div>
   <div id="cavban" aria-live="polite"></div><div id="cavsay" aria-live="polite"></div>
   <button id="cavact" type="button" hidden></button>
   <div id="cavpal" hidden></div>
@@ -1632,11 +1635,11 @@ function cvRhud(){
   const ch=$('cavchips');if(!ch)return;
   const key=CVRESK.map(k=>S.cav.res[k]).join(',');
   if(CV.hudc!==key){CV.hudc=key;ch.innerHTML=CVRESK.map(k=>`<span class="cchip" aria-label="${CVT.res[k]} ${S.cav.res[k]}">${CVT.ico[k]}<b>${S.cav.res[k]}</b></span>`).join('')}
-  const n=CV.friends.filter(f=>f.saved).length,ob=CV.zone==='tunnel'?CVT.zoneT+' — '+CVT.hintT:CVT.zoneD+' · '+cvFmt(CVT.hintD,{n:n,m:cvHuts()});
+  const n=CV.friends.filter(f=>f.saved).length,ob=(CV.zone==='tunnel'?CVT.zoneT+' — '+CVT.hintT:CVT.zoneD+' · '+cvFmt(CVT.hintD,{n:n,m:cvHuts()}))+' · '+cvFmt(CV21.growHud,{p:cvGrowPct()})+(cvEpiUnlocked()?' · 🏅 '+CV21.titleName:'');
   if(CV.hudo!==ob){CV.hudo=ob;$('cavobj').textContent=ob}
   const fb=$('cavfishbtn');if(fb){const ok=CV.zone==='dome'&&cvNearWater()&&!CV.tr&&!CV.fish;if(!CV.fish){fb.disabled=!ok;fb.title=ok?'':CVT.fishHint}}
   const bb=$('cavbuildbtn');if(bb){bb.setAttribute('aria-pressed',CV.build?'true':'false');bb.disabled=CV.zone!=='dome'||!!CV.fish||!!CV.tr}
-  const ab=$('cavact');if(ab){let t='';if(CV.nt&&!CV.fish&&!CV.tr){if(CV.ntq==='n')t=cvFmt(CVT.promptGather,{k:CVT.res[CV.nt.k]});else if(CV.ntq==='f')t=cvFmt(CVT.promptRescue,{n:CVT.name[CV.nt.id]});else t=CVT.promptGarden}
+  const ab=$('cavact');if(ab){let t='';if(CV.nt&&!CV.fish&&!CV.tr){if(CV.ntq==='n')t=cvFmt(CVT.promptGather,{k:CVT.res[CV.nt.k]});else if(CV.ntq==='f')t=cvFmt(CVT.promptRescue,{n:CVT.name[CV.nt.id]});else if(CV.ntq==='r')t=CV21.resoPrompt;else if(CV.ntq==='c')t=cvFmt(CV21.crewPrompt,{n:CVT.name[CV.nt.id]});else t=CVT.promptGarden}
     if(CV.actT!==t){CV.actT=t;ab.textContent=t;ab.hidden=!t}}
   $('cavbar').hidden=!!CV.fish||CV.zone!=='dome';
   cvMuteLabel();
@@ -1669,13 +1672,13 @@ function enterCav(){
   panel=false;near=null;
   $('hub').hidden=true;$('vil').hidden=true;$('ov').hidden=true;$('hud').hidden=true;$('cav').hidden=false;
   mode='cav';paused=false;CV.on=true;CV.fish=null;CV.build=false;CV.dem=false;$('cavpal').hidden=true;
-  $('cavfishui').hidden=true;
+  $('cavfishui').hidden=true;cvPanelClose();cv21Fix();
   CV.zone='tunnel';CV.g=CV.tg;
   CV.p.x=8.5;CV.p.y=cvCy(8)+.5;CV.p.a=0;CV.p.mov=false;CV.p.f=0;CV.go=null;CV.keys={};CV.st=null;
   CV.parts=[];CV.txts=[];CV.fxq=[];CV.tr=null;CV.nt=null;
   CV.cx=px(CV.p.x,CV.p.y);CV.cy=py(CV.p.x,CV.p.y)-14;ox=Math.round(CV.cx-VW/2);oy=Math.round(CV.cy-VH/2);
   CV.hudc='';CV.hudo='';CV.actT='';CV.zoneT=0;
-  cvToast(CVT.zoneT,'#b8c4d0',2.2);
+  cvToast(CVT.zoneT,'#b8c4d0',2.2);if(!S.fin)cvSay(CV21.preFin,'#b8f0e0',4.8);
   if(ac&&bgm.paused)audioResume();
   bgmUpdate();
   cvRhud();
@@ -1697,7 +1700,7 @@ function cvGotoDome(){
   CV.p.x=CV_ENT.x+.5;CV.p.y=CV_ENT.y+.5;CV.p.a=.9;CV.p.mov=false;CV.go=null;
   CV.cx=px(32,32);CV.cy=py(32,32)-18;
   CV.tr={ph:'reveal',t:0};
-  CV.zoneT=0;S.cav.seen=(S.cav.seen||0)+1;save();
+  CV.zoneT=0;S.cav.seen=(S.cav.seen||0)+1;save();cvEpiCheck();
   cvToast(CVT.cavName,'#ffd86b',2.8);cvSay(CVT.cavSub,'#b8f0e0',3.4);
   sfx.ok();sfx.bell();
   const p=CV.p;for(let i=0;i<40;i++)cvBurst(p.x+rnd(-3,3),p.y+rnd(-3,3),1,CVGEM,3,14);
@@ -1717,6 +1720,8 @@ function cvNear(){
   for(const n of CV.nodes){if(n.hp<=0)continue;const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){bd=d;b=n;q='n'}}
   for(const f of CV.friends){if(f.saved)continue;const d=Math.hypot(f.x-p.x,f.y-p.y);if(d<bd){bd=d;b=f;q='f'}}
   for(const g of cvGardens()){if(!cvGardenRipe(g))continue;const d=Math.hypot(g.x+.5-p.x,g.y+.5-p.y);if(d<bd){bd=d;b=g;q='g'}}
+  if(CV.reso){const d=Math.hypot(CV.reso.x-p.x,CV.reso.y-p.y);if(d<bd){bd=d;b=CV.reso;q='r'}}
+  if(cvEpiAll())for(const cr of CV.crew){const d=Math.hypot(cr.x-p.x,cr.y-p.y);if(d<bd){bd=d;b=cr;q='c'}}
   CV.nt=b;CV.ntq=b?q:'';
 }
 function cvMove(dt){
@@ -1747,7 +1752,7 @@ function cvRescue(f){
   if(!f||f.saved)return;
   f.saved=true;
   if(!cvCrew(f.id))S.cav.crew.push(f.id);
-  save();cvResetCrew();
+  save();cvResetCrew();cvEpiCheck();
   const L=CVT.name[f.id];
   cvToast(cvFmt(CVT.joined,{n:L}),'#ffd86b',2.4);
   const line=pick(CVT.friend[f.id].lines);cvSay(L+': '+line,'#ffe9a0',4.2);
@@ -1769,7 +1774,7 @@ function cvInteract(){
   if(CV.fish||CV.tr||!CV.nt)return;
   initAudio();
   const b=CV.nt;
-  if(CV.ntq==='n')cvgGather(b);else if(CV.ntq==='f')cvRescue(b);else cvHarvest(b);
+  if(CV.ntq==='n')cvgGather(b);else if(CV.ntq==='f')cvRescue(b);else if(CV.ntq==='r')cvResoPanel();else if(CV.ntq==='c')cvCrewTalk(b);else cvHarvest(b);
 }
 function cvCanPlace(bd,cx,cy){
   if(cx<0||cy<0||cx>=N||cy>=N)return false;const t=CV.dg[cy*N+cx];
@@ -1777,7 +1782,7 @@ function cvCanPlace(bd,cx,cy){
   if(bd.t==='bridge')return t===2;
   if(t!==1)return false;
   for(const n of CV.nodes)if(n.cx===cx&&n.cy===cy)return false;
-  for(const f of CV.friends)if(f.cx===cx&&f.cy===cy)return false;
+  for(const f of CV.friends)if(f.cx===cx&&f.cy===cy)return false;if(CV.reso&&CV.reso.cx===cx&&CV.reso.cy===cy)return false;
   return true;
 }
 function cvBuildClick(w){
@@ -1789,7 +1794,7 @@ function cvBuildClick(w){
   if(!cvCanPlace(bd,cx,cy)){cvToast(CVT.occupied,'#ff9a78',1.3);sfx.no();return}
   const c0=cvCost(bd.t);if(!cvAfford(c0)){cvToast(CVT.noRes,'#ff9a78',1.4);sfx.no();return}
   for(const k in c0)S.cav.res[k]-=c0[k];
-  S.cav.builds.push({t:bd.t,x:cx,y:cy,ts:Date.now()});save();
+  S.cav.builds.push({t:bd.t,x:cx,y:cy,ts:Date.now()});save();cvEpiCheck();
   cvDust(cx,cy);cvThud(0);cvToast(cvFmt(CVT.placed,{n:CVT.bld[bd.t].n}),'#ffd86b',1.2);
   cvFx(.34,k=>{const q=wp(cx+.5,cy+.5);c.globalAlpha=.5*(1-k);c.fillStyle='#c9b8a8';c.beginPath();c.ellipse(q[0],q[1],16+k*12,8+k*6,0,0,TAU);c.fill();c.globalAlpha=1});
   cvPalRefresh();cvRhud();CV.glk=CV.sel==='bridge'?'water':'land';
@@ -1809,7 +1814,7 @@ function cavUp(dt){
   // nodes
   for(const n of CV.nodes){if(n.sh>0)n.sh-=dt;if(n.hp<=0&&n.rt>0){n.rt-=dt;if(n.rt<=0){n.hp=3;cvBurst(n.x,n.y,8,cvNodeColors(n.k),1.6,8)}}}
   // crew work
-  for(const cr of CV.crew){cr.f+=dt;cr.t-=dt;if(cr.t<=0){cr.t=1.2+rnd(1.6);cr.sw=.3;const kind=cr.id==='doyun'?'wood':cr.id==='seri'?'crystal':'fish';cvBurst(cr.hx+rnd(-.3,.3),cr.hy+rnd(-.3,.3)-.1,3,cvNodeColors(kind),1.6,12);}
+  for(const cr of CV.crew){cr.f+=dt;cr.t-=dt;if(cr.t<=0){cr.t=1.2+rnd(1.6);cr.sw=.3;const kind=cr.id==='doyun'?'wood':cr.id==='seri'?'crystal':'fish';cvBurst(cr.hx+rnd(-.3,.3),cr.hy+rnd(-.3,.3)-.1,3,cvNodeColors(kind)||['#8fd8ff','#bff0ff','#4ee8b8'],1.6,12);}
     if(cr.sw>0)cr.sw-=dt}
   // critters
   for(const a of CV.crit){a.t-=dt;a.ph+=dt;if(a.t<=0){a.t=1.5+rnd(2.5);if(Math.random()<.45){a.vx=0;a.vy=0}else{const ang=rnd(TAU),s=a.k==='bird'?rnd(1.2,2.2):a.k==='deer'?.6:1.3;a.vx=Math.cos(ang)*s;a.vy=Math.sin(ang)*s;a.a=ang}}
@@ -1885,6 +1890,7 @@ function cvDrawAll(){
       else if(q.t==='crys')push(q.x,q.y,()=>{shadow(q.x,q.y,.8,.3);dspr(CVS.crys(q.q),q.x,q.y,0,q.h<.2);glow(X(q.x,q.y),Y(q.x,q.y)-22,36,CVGEM[q.q%4],.5+.15*Math.sin(T*3+q.h*9))});
       else if(q.t==='stalag')push(q.x,q.y,()=>{dspr(CVS.stalag(q.q),q.x,q.y,0,0);glow(X(q.x,q.y),Y(q.x,q.y)-40,18,CVGEM[q.q%4],.45+.2*Math.sin(T*4+q.h*7))});
       else if(q.t==='exit')push(q.x,q.y,()=>{const sx=X(q.x,q.y),sy=Y(q.x,q.y);glow(sx,sy-18,44,'#ffd86b',.45+.15*Math.sin(T*3));c.fillStyle='#180f1c';c.beginPath();c.ellipse(sx,sy-8,16,20,0,0,TAU);c.fill();c.fillStyle='#3a2c40';c.beginPath();c.ellipse(sx,sy-8,13,17,0,0,TAU);c.fill();c.fillStyle='#ffd86b';c.fillRect(sx-2,sy-16,4,14);c.fillStyle='#fff6cf';c.fillRect(sx-1,sy-14,2,10)});
+      else if(q.t==='reso')push(q.x,q.y,()=>{shadow(q.x,q.y,.9,.35);dspr(CVS.reso(),q.x,q.y,0,0);glow(X(q.x,q.y),Y(q.x,q.y)-52,42,'#ffd86b',.6+.15*Math.sin(T*4));glow(X(q.x,q.y),Y(q.x,q.y)-66,24,'#4ee8b8',.55+.15*Math.sin(T*3))});
       else if(q.t==='spot')push(q.x,q.y,()=>{dspr(CVS.sign(),q.x,q.y,0,0);const sx=X(q.x,q.y),sy=Y(q.x,q.y);for(let i=0;i<2;i++){const r0=8+((T*14+i*16)%18);c.globalAlpha=Math.max(0,1-r0/26);c.strokeStyle='#9fe8ff';c.lineWidth=1;c.beginPath();c.ellipse(sx,sy+2,r0,r0*.5,0,0,TAU);c.stroke();c.globalAlpha=1}glow(sx,sy-14,16,'#8fd8ff',.5)})}
     // buildings
     for(const b of S.cav.builds){const bx=b.x+.5,by=b.y+.5;
@@ -1933,7 +1939,7 @@ function cvLight(){
     const hole=(x,y,r,a)=>{const gr=g.createRadialGradient(x,y,r*.1,x,y,r);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(.6,'rgba(0,0,0,'+(a*.7)+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
     hole(X(CV.p.x,CV.p.y),Y(CV.p.x,CV.p.y)-8,92+Math.sin(T*3)*2,1);
     let n=0;for(const b of S.cav.builds){if(n>=10)break;if(b.t==='torch'||b.t==='hut'){const sx=X(b.x+.5,b.y+.5),sy=Y(b.x+.5,b.y+.5);if(sx<-90||sx>VW+90||sy<-90||sy>VH+90)continue;hole(sx,sy-26,b.t==='hut'?92:80,.85);n++}}
-    if(CV.zone==='dome')for(const q of CV.props){if(q.t!=='crys'&&q.t!=='pillarC')continue;const sx=X(q.x,q.y),sy=Y(q.x,q.y);if(sx<-50||sx>VW+50||sy<-80||sy>VH+50)continue;hole(sx,sy-24,44,.6)}
+    if(CV.zone==='dome')for(const q of CV.props){if(q.t!=='crys'&&q.t!=='pillarC'&&q.t!=='reso')continue;const sx=X(q.x,q.y),sy=Y(q.x,q.y);if(sx<-50||sx>VW+50||sy<-80||sy>VH+50)continue;hole(sx,sy-24,44,.6)}
     g.globalCompositeOperation='source-over';c.drawImage(CV.dk,0,0);
   }
 }
@@ -1983,6 +1989,7 @@ function cvHudSync(){/* DOM text sync handled in cvRhud() */}
 /* ---------- input ---------- */
 function cvSetStick(x,y){const s=$('cstick');if(!s)return;s.style.display='block';s.style.left=(x-56)+'px';s.style.top=(y-56)+'px';s.firstChild.style.transform=''}
 function cavKey(e){
+  if(CV.panelOpen){if(e.code==='Escape'){e.preventDefault();cvPanelClose()}return}
   if(CV.fish){if(e.code==='Space'||e.code==='Enter'||e.code==='KeyF'){e.preventDefault();if(!e.repeat)cavTapBeat()}else if(e.code==='Escape'){if(CV.fish.done)cvFishClose()}return}
   if(e.code==='Space'||e.code==='KeyF'||e.code==='KeyE'){e.preventDefault();if(!e.repeat){initAudio();cvInteract()}}
   else if(e.code==='KeyB'){if(!e.repeat)cvBuildToggle(!CV.build)}
@@ -2014,6 +2021,8 @@ function cavClick(clientX,clientY){
   for(const n of CV.nodes){if(n.hp<=0)continue;const d=Math.hypot(n.x-w.x,n.y-w.y);if(d<bd){bd=d;best={e:n}}}
   for(const f of CV.friends){if(f.saved)continue;const d=Math.hypot(f.x-w.x,f.y-w.y);if(d<bd){bd=d;best={e:f}}}
   for(const g of cvGardens()){const d=Math.hypot(g.x+.5-w.x,g.y+.5-w.y);if(d<bd){bd=d;best={e:g}}}
+  if(CV.reso&&Math.hypot(CV.reso.x-w.x,CV.reso.y-w.y)<1.15){cvResoPanel();return}
+  if(cvEpiAll())for(const cr of CV.crew){if(Math.hypot(cr.x-w.x,cr.y-w.y)<1.15){cvCrewTalk(cr);return}}
   if(best){const e=best.e;if(e.k)cvgGather(e);else if(e.saved===false)cvRescue(e);else cvHarvest(e);return}
   // build under click? allow interacting with garden etc handled above
   if(cvWalk(w.x,w.y))CV.go={x:w.x,y:w.y};
@@ -2101,7 +2110,7 @@ function cvFishEnd(){
   const crys=fish?(fish.r===2?2:fish.r===1?1:0):0;
   const fishN=fish?(1+(miru?1:0)+(brdg?1:0)):0;
   S.gold+=gold;S.sh+=shards;S.cav.res.crystal+=crys;S.cav.res.fish+=fishN;
-  if(fish){S.cav.dex[fish.id]=(S.cav.dex[fish.id]||0)+1;S.cav.catch=(S.cav.catch||0)+1}
+  if(fish){S.cav.dex[fish.id]=(S.cav.dex[fish.id]||0)+1;S.cav.catch=(S.cav.catch||0)+1;cv21Catch(fish,fishN)}
   S.cav.combo=Math.max(S.cav.combo||0,F.maxc);save();
   F.res={acc,fish,gold,shards,crys,fishN,miru,brdg,tier};
   cvStopFishSound();duckBgm(false);
@@ -2162,6 +2171,248 @@ function cavInit(){
   CV.dg=cvMakeDome();CV.tg=cvMakeTunnel();
 }
 cavInit();
+
+
+
+/* ================= v2.1 보석 종유동 ↔ 본편 · 엔드 콘텐츠 (Gemstone Cavern x Main / Endgame) ================= */
+var CV21={"btnCook": "🍲 Cook Fish", "btnExch": "⚒️ Forge Exchange", "close": "Close", "preFin": "A strangely familiar breeze and lamp warmth. I could have come here from the very start... yet I still can't remember why.", "endOv": "<h2>Bell of Abyss</h2><p>Thank you for coming all this way. There are more rumors still. Speak with Dallae to descend into a deeper abyss.</p><p style=\"color:var(--gold)\">The last toll of the bell tower seeped deep into the earth below.</p><p>The place where the <b>lit home</b> you sought for so long stood — and where your <b>master</b> waited for you and left a lamp burning — was <b style=\"color:var(--gold)\">the Gemstone Cavern</b> all along.</p><p>The lit home we searched so far for had been right beside us from the very beginning. We could always go there — we simply didn't know.</p><div class=\"row\"><button class=\"go\" id=\"cvgo\">🪨 Gemstone Cavern — Traces of Home and Master</button></div><div class=\"row\"><button id=\"cl\">Sit a While Longer</button></div>", "guideTitle": "🪨 Rumors of the Gemstone Cavern", "guidePre": "Beyond the narrow passage beneath the village lies a dome of stalactites shining like gems. From Being 1 onward you can enter anytime with the [🪨 Gemstone Cavern] button at the campfire.", "guideFin": "The toll of the bell tower woke the deep earth. The lit home you sought — where your master left a lamp burning — is the Gemstone Cavern.", "guideProg": "Gem Resonance Stone {k}/3 unlocked", "guideBtn": "🪨 Head to the Gemstone Cavern", "modsTitle": "Blessings of the Gemstone Cavern", "modsGrow": "Village growth <b style=\"color:var(--gold)\">+{p}%</b> — Gold, Shards, Being XP (buildings {n} · huts {h} · workbenches {b}, max +30%)", "modsCrew": "Old allies rescued: ", "modsCrewOff": "No old allies rescued yet — rescue Seri, Doyun, and Miru in the Gemstone Cavern to gain their passives.", "modsReso": "Gem Resonance Stone {k}/3", "modsMeal": "Next dungeon meal: {n} — {b}", "modsMealNone": "Next dungeon meal: none", "vgrow": "Cavern growth +{p}%", "growHud": "Growth +{p}%", "titleName": "Cavern Warden", "crewBuff": {"seri": "Max HP +10%", "doyun": "Attack +10%", "miru": "Gold & Shards +15%"}, "crewPrompt": "Talk to {n} (F)", "crewBuffLine": "{n} passive: {b} (always active in the main game)", "crewLines": {"seri": ["The pickaxe sounds, the smell of cooking smoke… so this is where our master lived. Now we protect it. It's our home!", "The crystal I mine here now keeps our home's fire burning. I love it!"], "doyun": ["I'll raise the fallen beams, and you set the roof. This house was not built by one person.", "The lamp our master left behind — now we carry it on. I'll handle the timber."], "miru": ["Listen — the sound of the water. It's the melody our master loved.", "Tonight we all sing together. Fishing comes after!"]}, "hubTalk": {"dallae": [["dallae", "So the Gemstone Cavern is where our master's home was. ...I was the one who said no one had ever seen such a home. Back then I didn't know either."], ["dallae", "Now that place is our home. Mind if I drop by now and then? I'll bring snacks instead of rumors."]], "goran": [["goran", "My forge was lit from the master's embers. It has never gone out."], ["goran", "Iron grows harder the more you hammer it, and a home grows warmer the more lamps you keep. Now we protect that home together."]]}, "cookTitle": "Cook Fish", "cookDesc": "Grill a cave fish you caught to gain a buff for your next dungeon run. The buff is used up when the dungeon ends.", "cookNow": "Ready dish: {n} — next dungeon {b}", "cookNone": "No dish prepared.", "cookGo": "Grill", "cookDone": "{n} is ready! Next dungeon: {b}", "cookEmpty": "No fish to grill. Catch some with rhythm fishing in the underground stream.", "cookHave": "x{n}", "dishSuffix": "Grill", "buffTxt": {"atk": "Attack +15%", "hp": "Max HP +20%", "crit": "Crit +15%p"}, "exchTitle": "Forge Exchange", "exchDesc": "Trade the cavern's crystal and herb for Ember Gems and Shards used at Goran's forge.", "exchOwn": "Held: Crystal {a} · Herb {b} · Small Ember Gem {g} · Shards {s}", "exchCrystal": "💎 Crystal {c} → Small Ember Gem 1", "exchCrystalDesc": "Goran's forge success rate +5%p · held {g}", "exchHerb": "🌿 Herb {c} → Shards {s}", "exchHerbDesc": "Shards are used to upgrade gear.", "exchGo": "Exchange", "exchBench": "Workbench built — cost -1, better shard yield", "exchNoBench": "Build a Workbench to reduce cost by 1 and improve shard yield", "exchOkC": "One Small Ember Gem crafted!", "exchOkH": "Shards +{s}!", "exchFail": "Not enough resources", "resoTitle": "Gem Resonance Stone", "resoSub": "A stele carved with your master's lamp", "resoPrompt": "Examine the Resonance Stone (F)", "resoLocked": "🔒 Sealed until after the Bell Tower", "resoLockedDesc": "Your master's memories awaken only after the last bell of the bell tower tolls. For now, only a faint lamp can be seen.", "resoStage": "Gem Resonance Stone {k}/3 unlocked", "stageLockMsg": "Your master's memory has not awakened yet — meet the condition below to unlock it.", "resoDone": "Unlocked", "resoNo": "Locked", "condLabel": "Condition: ", "rewardPrefix": "Reward: ", "epiToast": "Resonance Stone Stage {n} unlocked — {t}!", "cond1": "Rescue all three: Seri, Doyun, Miru ({n}/3)", "cond2": "Build 4 or more structures in the cavern ({n}/4)", "cond3": "Catch 5+ fish or register 3+ species ({n}/5 · species {d}/3)", "stages": [{"n": "Stage 1 · Return of Old Bonds", "b": "Permanent Attack +8% · Max HP +8% · Gold +500 · Shards +80", "html": "<p>As you touch the stone, your master's handwriting rises to mind.</p><p style=\"color:var(--gold)\">‘Seri, Doyun, Miru. Even if you scatter, let not your names be forgotten — I write them here. May you gather again beneath this lamp one day.’</p><p>The three names shimmer softly on the resonance stone. Your master wrote the names of the scattered disciples here, left a lamp burning, and waited for the day they would return.</p>"}, {"n": "Stage 2 · Lamps of the Underground Village", "b": "Permanent Boss Damage +12% · Small Ember Gem ×3", "html": "<p>The second face of the stone brightens like firelight. It is your master's second memory.</p><p style=\"color:var(--gold)\">‘Lights come on in this cave one by one. The place I lived alone is becoming a lit home again. Cooking smoke, lamps at the windows, the sound of mending the floor. I loved those sounds.’</p><p>Now the hut windows glow, and the laughter of allies wanders through the dome. The cave you lived in alone is becoming a lit home again.</p>"}, {"n": "Stage 3 · Melody of the Deep Water", "b": "Permanent All Stats +10% · Title 「Cavern Warden」 · True Ending Epilogue", "html": "<p>The last pattern of the stone opens with the sound of deep water. It is the final letter your master left.</p><p style=\"color:var(--gold)\">‘To you who read this letter.<br>A home is not walls and a roof — it is a heart that keeps a lamp lit.<br>Memories may still waver, and danger still lurks out in the abyss.<br>Yet if you build a house here, catch fish, and tend the herb beds, one day — before you know it — this place will be a very cozy home.<br>The lit home our master guarded to the end — now we stay to protect it.’</p><p>Even the master's habit you saw in the Mirror Forest — tasting the stew and always adding one more spoonful — was our master's own. The rumors of the Mirror Forest, the toll of the bell tower, the home you sought so long... it had been here, right beside you, from the very start.</p><p><b style=\"color:var(--patina)\">Dallae</b> “I said no one had ever seen such a home. Back then I didn't know. It was here all along — right beside us from the very start.”</p><p><b style=\"color:var(--patina)\">Goran</b> “My forge was lit from the master's embers. It has never gone out. Iron grows harder the more you hammer it, and a home grows warmer the more lamps you keep.”</p><p><b style=\"color:var(--patina)\">Seri</b> “The pickaxe sounds, the smell of cooking smoke… so this is where our master lived. Now we protect it. It's our home!”</p><p><b style=\"color:var(--patina)\">Doyun</b> “I'll raise the fallen beams, and you set the roof. This house was not built by one person.”</p><p><b style=\"color:var(--patina)\">Miru</b> “Listen — the sound of the water. It's the melody our master loved. Tonight we all sing together. Fishing comes after!”</p><p>The lit home we searched so far for had been right beside us from the very beginning. We could always go there — we simply didn't know.</p><p style=\"color:var(--gold)\">Memories still waver, and danger still lurks out in the abyss. Still, here we build houses, fish, and tend the herb beds. Like the lamp our master left burning, it is a very cozy place.</p><p>The lit home our master guarded to the end — now we stay to protect it.</p><p style=\"color:var(--patina)\">From now on, guard this home's flame and hold back the threats that rise from the deeper abyss.</p><p><b style=\"color:var(--gold)\">Title earned: Cavern Warden</b></p>"}]};
+
+/* ---------- save / normalize (backwards compatible) ---------- */
+function cv21Fix(){
+  var c=(S&&S.cav&&typeof S.cav==='object')?S.cav:(S.cav={});
+  if(!c.res||typeof c.res!=='object')c.res={wood:0,stone:0,crystal:0,fish:0,herb:0};
+  if(!Array.isArray(c.builds))c.builds=[];
+  if(!Array.isArray(c.crew))c.crew=[];
+  if(!c.dex||typeof c.dex!=='object')c.dex={};
+  if(!Array.isArray(c.epi))c.epi=[0,0,0];
+  while(c.epi.length<3)c.epi.push(0);
+  for(var i=0;i<3;i++)c.epi[i]=c.epi[i]?1:0;
+  if(!c.fishbag||typeof c.fishbag!=='object')c.fishbag={};
+  for(var k in c.fishbag)if(!isFinite(c.fishbag[k])||c.fishbag[k]<0)c.fishbag[k]=0;
+  if(!c.fbMig){c.fbMig=1;if((+c.res.fish||0)>0)c.fishbag.silver=(c.fishbag.silver||0)+(+c.res.fish);}
+  if(c.meal!==null&&(typeof c.meal!=='object'||!c.meal.id||!c.meal.buff||!isFinite(c.meal.v)))c.meal=null;
+  if(!c.meal&&c.meal!==null)c.meal=null;
+  if(c.catch===undefined)c.catch=0;if(!isFinite(c.catch))c.catch=0;
+  return c;
+}
+function cvCrewHas(id){return cv21Fix().crew.indexOf(id)>=0}
+function cvEpiUnlocked(){const e=cv21Fix().epi;return e[0]===1&&e[1]===1&&e[2]===1}
+function cvEpiAll(){return !!S.fin&&cvEpiUnlocked()}
+function cvEpiCount(){return cv21Fix().epi.filter(x=>x===1).length}
+function cvMeal(){return cv21Fix().meal}
+function cvHutN(){return cv21Fix().builds.filter(b=>b.t==='hut').length}
+function cvBenchN(){return cv21Fix().builds.filter(b=>b.t==='bench').length}
+function cvGrowPct(){const c=cv21Fix();return Math.min(30,c.builds.length*3+cvHutN()*2+cvBenchN()*2)}
+function cvGoldMul(){return (1+cvGrowPct()/100)*(cvCrewHas('miru')?1.15:1)}
+function cvGrow(){const p=cvGrowPct();return{pct:p,x:1+p/100,gold:(1+p/100)*(cvCrewHas('miru')?1.15:1)}}
+function cvStatMods(){
+  const c=cv21Fix();let atk=1,hp=1,crit=1,cdr=1,bk=1,boss=1;
+  if(c.crew.indexOf('doyun')>=0)atk*=1.10;
+  if(c.crew.indexOf('seri')>=0)hp*=1.10;
+  if(c.epi[0]===1){atk*=1.08;hp*=1.08}
+  if(c.epi[1]===1)boss*=1.12;
+  if(c.epi[2]===1){atk*=1.10;hp*=1.10;crit*=1.10;bk*=1.10;cdr*=.90}
+  return{atk:atk,hp:hp,crit:crit,cdr:cdr,bk:bk,boss:boss};
+}
+
+/* ---------- fish cooking -> next dungeon buff ---------- */
+const cvMealBuffOf=r=>r>=2?{k:'crit',v:15}:r===1?{k:'hp',v:20}:{k:'atk',v:15};
+const cvMealName=m=>m?(CVT.fishName[m.id]+' '+CV21.dishSuffix):'';
+const cvMealBuffTxt=m=>m&&CV21.buffTxt[m.buff]?CV21.buffTxt[m.buff]:'';
+const cvMealLabel=m=>m?(cvMealName(m)+' · '+cvMealBuffTxt(m)):'';
+function cvApplyMeal(P){
+  const m=cvMeal();P.meal=m;if(!m)return;
+  if(m.buff==='atk')P.st.atk*=1+m.v/100;
+  else if(m.buff==='hp')P.st.hp=Math.round(P.st.hp*(1+m.v/100));
+  else if(m.buff==='crit')P.st.crit+=(+m.v)/100;
+}
+function cvConsumeMeal(){const c=cv21Fix();if(c.meal){c.meal=null;try{save()}catch(e){}}}
+let cvBadgeEl=null,cvBadgeTxt='';
+function cvHudTick(){
+  const m=(typeof mode!=='undefined'&&mode==='play'&&P&&P.meal)?P.meal:null;
+  const hd=$('hud');
+  if(!cvBadgeEl){cvBadgeEl=document.createElement('div');cvBadgeEl.id='mealbadge';if(hd)hd.appendChild(cvBadgeEl)}
+  const t=m?('🍲 '+cvMealLabel(m)):'';
+  if(t!==cvBadgeTxt){cvBadgeTxt=t;cvBadgeEl.textContent=t;cvBadgeEl.hidden=!t}
+}
+
+/* ---------- resonance stone (보석 공명석, end content 3 stages) ---------- */
+const cvResoState=()=>{
+  const c=cv21Fix();
+  const n=['seri','doyun','miru'].filter(id=>c.crew.indexOf(id)>=0).length;
+  const dex=Object.keys(c.dex||{}).filter(k=>c.dex[k]>0).length;
+  return{n:n,b:c.builds.length,fish:c.catch||0,dex:dex,epi:c.epi,fin:!!S.fin};
+};
+const cvResoMet=i=>{const s=cvResoState();return i===0?s.n>=3:i===1?s.b>=4:(s.fish>=5||s.dex>=3)};
+function cvEpiToast(n){
+  const st=CV21.stages[n-1];
+  cvToast(cvFmt(CV21.epiToast,{n:n,t:st.n}),'#ffd86b',3.6);
+  try{if(typeof sfx!=='undefined'){sfx.bell();if(typeof tone==='function')tone(880,.22,.14,'triangle',1760)}}catch(e){}
+}
+function cvEpiCheck(){
+  if(!S.fin)return 0;
+  const c=cv21Fix();let got=0;
+  if(!c.epi[0]&&['seri','doyun','miru'].every(id=>c.crew.indexOf(id)>=0)){c.epi[0]=1;S.gold+=500;S.sh+=80;got++;cvEpiToast(1)}
+  if(!c.epi[1]&&c.builds.length>=4){c.epi[1]=1;S.mat.g1=(S.mat.g1||0)+3;got++;cvEpiToast(2)}
+  if(!c.epi[2]&&((c.catch||0)>=5||Object.keys(c.dex||{}).length>=3)){c.epi[2]=1;got++;cvEpiToast(3)}
+  if(got){
+    try{save()}catch(e){}
+    cv21Fix();
+    if(CV.on){try{cvRhud()}catch(e){};if(CV.panelKind==='reso')cvResoPanel()}
+  }
+  return got;
+}
+function cv21Catch(fish,n){const c=cv21Fix();c.fishbag[fish.id]=(c.fishbag[fish.id]||0)+Math.max(1,n|0);c.epi=c.epi||[0,0,0];try{save()}catch(e){};cvEpiCheck()}
+
+/* ---------- cavern panel (modal inside #cav) ---------- */
+function cvPanelOpen(kind,html){
+  const p=$('cavpanel');if(!p)return;
+  const box=p.querySelector('.cvpbox');if(box){box.innerHTML=html;box.scrollTop=0}
+  CV.panelKind=kind;CV.panelOpen=true;p.hidden=false;
+}
+function cvPanelClose(){
+  CV.panelKind='';CV.panelOpen=false;const p=$('cavpanel');if(p)p.hidden=true;
+}
+function cvResoPanel(){
+  const s=cvResoState();const k=s.epi.filter(x=>x===1).length;
+  let h=`<div class="cvph"><h2>${CV21.resoTitle}</h2><small>${CV21.resoSub}</small></div>`;
+  if(!s.fin)h+=`<div class="cvplock"><b>${CV21.resoLocked}</b><p>${CV21.resoLockedDesc}</p></div>`;
+  else h+=`<p class="cvpst">${cvFmt(CV21.resoStage,{k:k})}${s.epi[2]?` · <b style="color:var(--gold)">🏅 ${CV21.titleName}</b>`:''}</p>`;
+  for(let i=0;i<3;i++){
+    const st=CV21.stages[i],done=s.epi[i]===1;
+    const cond=i===0?cvFmt(CV21.cond1,{n:s.n}):i===1?cvFmt(CV21.cond2,{n:s.b}):cvFmt(CV21.cond3,{n:s.fish,d:s.dex});
+    h+=`<div class="cvpstage${done?' done':''}"><div class="cvpsthead"><b>${st.n}</b><span>${done?'✅ '+CV21.resoDone:CV21.resoNo}</span></div>`;
+    h+=`<small>${CV21.condLabel}${cond}</small>`;
+    if(done)h+=`<div class="cvpstory">${st.html}</div>`;
+    else h+=`<p class="cvpneed">${s.fin?CV21.stageLockMsg:CV21.resoLocked}</p>`;
+    h+=`<p class="cvpbonus">${CV21.rewardPrefix}${st.b}</p></div>`;
+  }
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('reso',h);
+  const c=$('cvpclose');if(c)c.onclick=cvPanelClose;
+}
+function cvCrewTalk(cr){
+  if(!cvEpiAll())return;
+  const id=cr.id,lines=CV21.crewLines[id]||[];
+  let h=`<div class="cvph"><h2>${CVT.name[id]}</h2><small>🏅 ${CV21.titleName}</small></div>`;
+  h+=lines.map(l=>`<p class="cvphline">“${l}”</p>`).join('');
+  h+=`<p class="cvpbonus">${cvFmt(CV21.crewBuffLine,{n:CVT.name[id],b:CV21.crewBuff[id]||''})}</p>`;
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('crew',h);
+  const c=$('cvpclose');if(c)c.onclick=cvPanelClose;
+}
+
+/* ---------- cooking panel (물고기 요리) ---------- */
+function cvCookPanel(){
+  const c=cv21Fix(),m=c.meal;
+  let h=`<div class="cvph"><h2>${CV21.cookTitle}</h2><small>${CV21.cookDesc}</small></div>`;
+  h+=`<p class="cvpnow">${m?cvFmt(CV21.cookNow,{n:cvMealName(m),b:cvMealBuffTxt(m)}):CV21.cookNone}</p>`;
+  let any=false;
+  for(const f of CVFISH){
+    const cnt=c.fishbag[f.id]|0;if(cnt<=0)continue;any=true;const b=cvMealBuffOf(f.r);
+    h+=`<div class="cvpitem"><span><b style="color:${f.col}">${CVT.fishName[f.id]} ${CV21.dishSuffix}</b><small>${CVT.rar[CVRARN[f.r]]} · ${cvFmt(CV21.cookHave,{n:cnt})} · ${CV21.buffTxt[b.k]}</small></span><button data-cook="${f.id}">${CV21.cookGo}</button></div>`;
+  }
+  if(!any)h+=`<p class="cvpneed">${CV21.cookEmpty}</p>`;
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('cook',h);
+  const cl=$('cvpclose');if(cl)cl.onclick=cvPanelClose;
+  $('cavpanel').querySelectorAll('button[data-cook]').forEach(b=>{b.onclick=()=>cvCook(b.dataset.cook)});
+}
+function cvCook(id){
+  const F=CVFISH.find(f=>f.id===id);if(!F)return;
+  const c=cv21Fix();if((c.fishbag[id]|0)<1)return;
+  c.fishbag[id]--;
+  const b=cvMealBuffOf(F.r);c.meal={id:id,buff:b.k,v:b.v,ts:Date.now()};
+  try{save()}catch(e){}
+  cvToast(cvFmt(CV21.cookDone,{n:cvMealName(c.meal),b:cvMealBuffTxt(c.meal)}),'#ffd86b',2.8);
+  try{if(ac){tone(660,.12,.14,'sine',990);hiss(.14,.18,1600)}}catch(e){}
+  cvCookPanel();try{cvRhud()}catch(e){}
+}
+
+/* ---------- smithy exchange (crystal / herb -> ember gem / shards) ---------- */
+const cvExchCost=()=>{const b=cvBenchN()>0;return{crystal:b?2:3,herb:b?2:3,sh:b?8:6}};
+function cvExchangePanel(){
+  const c=cv21Fix(),k=cvExchCost();
+  let h=`<div class="cvph"><h2>${CV21.exchTitle}</h2><small>${CV21.exchDesc}</small></div>`;
+  h+=`<p class="cvpst">${cvFmt(CV21.exchOwn,{a:c.res.crystal|0,b:c.res.herb|0,g:S.mat.g1|0,s:S.sh|0})}</p>`;
+  h+=`<div class="cvpitem"><span><b>${cvFmt(CV21.exchCrystal,{c:k.crystal})}</b><small>${cvFmt(CV21.exchCrystalDesc,{g:S.mat.g1|0})}</small></span><button data-ex="crystal" class="${(c.res.crystal|0)>=k.crystal?'go':''}">${CV21.exchGo}</button></div>`;
+  h+=`<div class="cvpitem"><span><b>${cvFmt(CV21.exchHerb,{c:k.herb,s:k.sh})}</b><small>${CV21.exchHerbDesc}</small></span><button data-ex="herb" class="${(c.res.herb|0)>=k.herb?'go':''}">${CV21.exchGo}</button></div>`;
+  h+=`<p class="cvpbonus">${cvBenchN()>0?CV21.exchBench:CV21.exchNoBench}</p>`;
+  h+=`<div class="row"><button class="go" id="cvpclose">${CV21.close}</button></div>`;
+  cvPanelOpen('exch',h);
+  const cl=$('cvpclose');if(cl)cl.onclick=cvPanelClose;
+  $('cavpanel').querySelectorAll('button[data-ex]').forEach(b=>{b.onclick=()=>cvExchange(b.dataset.ex)});
+}
+function cvExchange(kind){
+  const c=cv21Fix(),k=cvExchCost();
+  if(kind==='crystal'){
+    if((c.res.crystal|0)<k.crystal){cvToast(CV21.exchFail,'#ff9a78',1.4);try{sfx.no()}catch(e){}return}
+    c.res.crystal-=k.crystal;S.mat.g1=(S.mat.g1||0)+1;try{save()}catch(e){}
+    cvToast(CV21.exchOkC,'#ffd86b',1.8);try{tone(880,.14,.16,'triangle',1320)}catch(e){}
+  }else{
+    if((c.res.herb|0)<k.herb){cvToast(CV21.exchFail,'#ff9a78',1.4);try{sfx.no()}catch(e){}return}
+    c.res.herb-=k.herb;S.sh+=k.sh;try{save()}catch(e){}
+    cvToast(cvFmt(CV21.exchOkH,{s:k.sh}),'#ffd86b',1.8);try{sfx.pick()}catch(e){}
+  }
+  cvExchangePanel();try{cvRhud()}catch(e){}
+}
+
+/* ---------- main-game HUD / hub integration ---------- */
+function cvGuideHTML(){
+  const c=cv21Fix();const k=cvEpiCount();
+  const msg=S.fin?CV21.guideFin:CV21.guidePre;
+  let extra=S.fin?`<p style="margin:0 0 6px;color:var(--patina)">${cvFmt(CV21.guideProg,{k:k})}${c.epi[2]===1?' · 🏅 '+CV21.titleName:''}</p>`:'';
+  return `<div class="st" id="cvguide" style="outline:2px solid var(--patina)"><p style="color:var(--gold);font-size:18px;margin:0 0 4px">${CV21.guideTitle}</p><p style="margin:0 0 6px">${msg}</p>${extra}<button class="go" data-cvg="1">${CV21.guideBtn}</button></div>`;
+}
+function cvModsHTML(){
+  const c=cv21Fix();const p=cvGrowPct();const k=cvEpiCount();const m=c.meal;
+  const crew=['seri','doyun','miru'].filter(id=>c.crew.indexOf(id)>=0).map(id=>CVT.name[id]+' '+CV21.crewBuff[id]).join(' · ');
+  let h=`<div class="st" id="cvmods"><h3>${CV21.modsTitle}</h3>`;
+  h+=`<p style="margin:0 0 4px">${cvFmt(CV21.modsGrow,{p:p,n:c.builds.length,h:cvHutN(),b:cvBenchN()})}</p>`;
+  h+=`<p style="margin:0 0 4px">${crew?CV21.modsCrew+crew:CV21.modsCrewOff}</p>`;
+  h+=`<p style="margin:0 0 4px">${cvFmt(CV21.modsReso,{k:k})}${c.epi[2]===1?' · 🏅 '+CV21.titleName:''}</p>`;
+  h+=`<p style="margin:0">${m?cvFmt(CV21.modsMeal,{n:cvMealName(m),b:cvMealBuffTxt(m)}):CV21.modsMealNone}</p></div>`;
+  return h;
+}
+function cvVilBadge(){
+  if(typeof CV21==='undefined'||!CV21)return;/* boot() runs before the cavern modules are initialised */
+  const vg=$('vg');if(!vg)return;
+  const c=cv21Fix();let e=$('vgrow');
+  if(!e||e.parentNode!==vg){e=document.createElement('div');e.id='vgrow';vg.appendChild(e)}
+  let t=cvFmt(CV21.vgrow,{p:cvGrowPct()});if(c.epi[2]===1)t+=' · 🏅 '+CV21.titleName;
+  if(e.textContent!==t)e.textContent=t;
+}
+function cvEndingOverlay(){
+  ov(CV21.endOv);
+  const g=$('cvgo');if(g)g.onclick=()=>{try{initAudio()}catch(e){};$('ov').hidden=true;enterCav()};
+  const c=$('cl');if(c)c.onclick=()=>{$('ov').hidden=true};
+}
+
+/* ---------- init ---------- */
+CVS.reso=()=>cvSpr('reso',48,78,(r,el,ln)=>{
+  el(24,72,20,5,'#1a1628');r(8,68,32,4,'#2a2440');r(4,74,40,2,'#141020');
+  r(12,30,24,40,'#3a3350');r(14,30,20,40,'#4a4368');r(14,30,20,3,'#6a608e');
+  for(let i=0;i<4;i++)r(17,38+i*7,14,1,'#2a2440');
+  r(20,44,8,1,'#4ee8b8');r(20,52,8,1,'#5cc4ff');r(20,60,8,1,'#d08cff');
+  el(24,22,13,11,'#1d8a78');el(24,22,9,8,'#2fc49c');el(24,21,5,5,'#ffd86b');el(24,20,2.4,2.4,'#fff6cf');
+  el(24,8,4,6,'#ffb05c');el(24,7,2.2,4,'#ffe07a');el(24,8,1.2,2,'#fff6cf');
+  r(6,34,3,10,'#2fa894');r(39,34,3,10,'#2fa894');
+});
+function cv21Init(){
+  const ck=$('cavcook'),ex=$('cavex');
+  if(ck){ck.textContent=CV21.btnCook;ck.onclick=()=>{try{initAudio()}catch(e){};cvCookPanel()}}
+  if(ex){ex.textContent=CV21.btnExch;ex.onclick=()=>{try{initAudio()}catch(e){};cvExchangePanel()}}
+  const host=$('cav');
+  if(host&&!$('cavpanel')){
+    const d=document.createElement('div');d.id='cavpanel';d.hidden=true;
+    d.innerHTML='<div class="cvpbox" role="dialog" aria-modal="true"></div>';
+    host.appendChild(d);
+    d.addEventListener('pointerdown',e=>{if(e.target===d)cvPanelClose()});
+  }
+  cv21Fix();
+  try{cvVilBadge()}catch(e){}
+}
+cv21Init();
 
 
 
@@ -2233,6 +2484,44 @@ requestAnimationFrame(frame);
 @media(max-width:1120px){#cfinfo{top:auto;bottom:94px;width:min(430px,calc(100% - 28px))}}
 @media(max-width:600px){#cavban{top:16%;font-size:22px}#cfj{font-size:26px}#cavsay{bottom:140px;font-size:13px}#cavpal button{min-height:48px;padding:2px 4px}#cavpal button canvas{width:24px;height:24px}#cavbtns{flex-direction:column;align-items:flex-end}#cavleft{max-width:calc(100% - 122px)}}
 @media(max-height:560px){#cavpal{bottom:60px}#cavsay{bottom:118px}#cavact{bottom:66px}}
+
+</style>
+<style id="cav21style">
+#mealbadge{position:absolute;left:12px;top:46px;max-width:calc(100% - 24px);background:#241730ee;border:2px solid var(--gold);padding:2px 8px;font:700 12px/1.4 Galmuri11,sans-serif;color:#ffe9a0;text-shadow:1px 1px 0 var(--abyss);pointer-events:none}
+.touch #mealbadge{top:142px}
+#vgrow{color:var(--patina);font-size:13px;line-height:1.35;text-shadow:2px 2px 0 var(--abyss)}
+#cavpanel{position:fixed;inset:0;background:#1c1020cc;display:grid;place-items:center;padding:14px;pointer-events:auto;z-index:6}
+#cavpanel .cvpbox{width:min(620px,100%);max-height:92vh;overflow-y:auto;background:var(--panel);border:4px solid var(--line);padding:14px 16px;color:var(--bone);box-shadow:0 0 0 2px #0006}
+#cavpanel .cvph{text-align:center;margin-bottom:8px}
+#cavpanel .cvph h2{font-size:24px;color:var(--gold);margin:0 0 2px}
+#cavpanel .cvph small{display:block;color:var(--dim);font-size:13px;line-height:1.4}
+#cavpanel .cvpst{color:var(--patina);font-size:14px;margin:4px 0 8px;text-align:center}
+#cavpanel .cvpnow{background:#3a2339;border:2px solid var(--line);padding:6px 10px;margin:0 0 8px;font-size:14px;color:#ffe9a0}
+#cavpanel .cvplock{background:#3a2339;border:2px solid var(--gold);padding:8px 12px;margin:0 0 10px;text-align:center}
+#cavpanel .cvplock b{display:block;color:var(--gold);font:700 16px/1.4 Galmuri11,sans-serif}
+#cavpanel .cvplock p{margin:4px 0 0;color:var(--dim);font-size:13px;line-height:1.5}
+#cavpanel .cvpstage{background:#3a2339;border:2px solid var(--line);padding:8px 12px;margin-bottom:10px}
+#cavpanel .cvpstage.done{border-color:var(--gold);background:#4a2e26}
+#cavpanel .cvpsthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#cavpanel .cvpsthead b{font:700 16px/1.4 Galmuri11,sans-serif;color:var(--bone)}
+#cavpanel .cvpsthead span{font-size:12px;color:var(--dim)}
+#cavpanel .cvpstage.done .cvpsthead span{color:#ffe9a0}
+#cavpanel .cvpstage>small{display:block;color:var(--patina);font-size:12px;margin:2px 0 4px;line-height:1.4}
+#cavpanel .cvpstory{margin:6px 0 4px;font-size:14px;line-height:1.65;color:var(--bone)}
+#cavpanel .cvpstory p{margin:0 0 8px}
+#cavpanel .cvpstory b{font-family:Galmuri11,sans-serif}
+#cavpanel .cvphline{font-size:15px;line-height:1.7;margin:6px 0;color:#ffe9a0}
+#cavpanel .cvpneed{margin:4px 0;color:#ff9a78;font-size:13px;line-height:1.4}
+#cavpanel .cvpbonus{margin:4px 0 0;color:#8fd8ff;font-size:12px;line-height:1.45}
+#cavpanel .cvpitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:2px solid #452b44}
+#cavpanel .cvpitem b{display:block;font:700 15px/1.35 Galmuri11,sans-serif}
+#cavpanel .cvpitem small{display:block;font-size:12px;color:var(--dim);line-height:1.4}
+#cavpanel .cvpitem button{min-height:44px;min-width:64px;padding:4px 12px;font-weight:700;background:#241730;border:2px solid var(--gold);color:var(--gold)}
+#cavpanel .cvpitem button.go{background:var(--gold);color:var(--abyss);border-color:#fff6d8}
+#cavpanel .row{margin-top:10px;display:flex;gap:8px}
+#cavpanel .row button{min-height:46px;flex:1;font-weight:700}
+#cavcook,#cavex{white-space:nowrap}
+@media(max-width:600px){#cavpanel{padding:8px}#cavpanel .cvpbox{padding:10px 12px}#cavpanel .cvph h2{font-size:20px}#cavpanel .cvpstory{font-size:13px}}
 
 </style>
 </body></html>
