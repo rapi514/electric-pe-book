@@ -300,8 +300,8 @@ function show(n,push){L=DATA.find(x=>x.no===n)||DATA[0];stop();au.pause();au.cur
  $('hwt').textContent=L.hw;draw();
  const i=DATA.indexOf(L);$('prev').hidden=i===0;$('next').hidden=i===DATA.length-1;
  $('home').hidden=true;$('lesson').hidden=false;
- last=L.no;try{localStorage.setItem('en-last',L.no)}catch(e){}
- if(push){try{history.replaceState(null,'','#lesson-'+L.no)}catch(e){}}
+ last=L.no;
+ if(push){try{localStorage.setItem('en-last',L.no)}catch(e){};try{history.replaceState(null,'','#lesson-'+L.no)}catch(e){}}
  window.scrollTo(0,0);
 }
 $('vid').addEventListener('loadedmetadata',()=>{clearTimeout(vTimer);$('vfall').hidden=true;$('vid').hidden=false});
