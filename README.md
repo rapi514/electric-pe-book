@@ -9,3 +9,9 @@
 - v1 파일: 커밋 862301c의 `index.html`
 
 배포 URL: https://rapi514.github.io/electric-pe-book/
+
+## 영어로 말하기 (회의 영어 말하기 학습 앱)
+
+- 설치 파일 다운로드 페이지: https://rapi514.github.io/electric-pe-book/english-speaking/
+- 릴리스 v1.0: https://github.com/rapi514/electric-pe-book/releases/tag/english-speaking-v1.0
+- 안드로이드 APK 1편(1~9강)·2편(11~21강), Windows EXE 1편·2편
