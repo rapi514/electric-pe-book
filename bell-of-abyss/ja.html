@@ -115,7 +115,7 @@ var prefs=null;try{prefs=JSON.parse(localStorage.getItem('abyss-bell-prefs')||'n
 var target='';
 if(qt&&files[qt]&&qt!==page)target=files[qt];
 else if(page==='ko'&&!location.search&&prefs&&files[prefs.text]&&prefs.text!=='ko')target=files[prefs.text];
-if(target){var v=q.get('voice');location.replace(target+(v?'?voice='+encodeURIComponent(v):''));}
+if(target){var v=q.get('voice'),sv=q.get('stove'),ex=[];if(v)ex.push('voice='+encodeURIComponent(v));if(sv)ex.push('stove='+encodeURIComponent(sv));location.replace(target+(ex.length?'?'+ex.join('&'):''));}
 }catch(e){}})();
 </script>
 <style>
@@ -6499,4 +6499,104 @@ requestAnimationFrame(frame);
 }
 
 </style>
+<style id="stovecss">
+/* STOVE 웹플레이어(상단 64px 컨트롤러) 안에서만 적용. 일반 브라우저·PLAYINIT·itch.io에서는 html.stove-player 클래스가 없어 기존 레이아웃 그대로. */
+html.stove-player #title{padding-top:calc(5vh + 64px)}
+html.stove-player #langBadge{top:74px}
+html.stove-player #hud{top:64px}
+html.stove-player #vil{top:64px}
+html.stove-player #hub{top:64px}
+html.stove-player #cav,
+html.stove-player #cavfishui,
+html.stove-player #cavpanel{top:64px}
+html.stove-player #v30prog{top:138px}
+html.stove-player #v33card{top:196px}
+html.stove-player #v30skip{top:76px}
+@media(max-width:600px){
+ html.stove-player #title{padding-top:calc(5vh + 78px)}
+ html.stove-player #langBadge{top:70px}
+}
+@media(max-width:640px){
+ html.stove-player #v33card{top:182px}
+ html.stove-player #v30prog{top:122px}
+}
+@media(max-height:500px){
+ html.stove-player #v33card{top:160px}
+}
+@media(max-width:700px){
+ html.stove-player #hub{top:calc(32% + 64px)}
+}
+</style>
+<script id="stove-auth">
+/* STOVE 웹플레이어 대응: (1) STOVE 안에서만 상단 64px 컨트롤러 영역 safe margin, (2) game-player 인증 모듈(postMessage).
+   - iframe 안 + document.referrer가 STOVE 허용 Origin일 때만 초기화. 일반 브라우저·PLAYINIT·itch.io에서는 외부 요청/오류 0건.
+   - accessToken은 메모리(window.__STOVE_TOKEN)에만 보관하며 localStorage 등에 저장하지 않음. 로그에 토큰 원문을 남기지 않음. */
+(function () {
+  'use strict';
+  var ALLOWED_ORIGINS = [
+    'https://store.onstove.com',
+    'https://studio.onstove.com',
+    'https://store.gate8.com',
+    'https://static-resource.onstove.com',
+    'https://static-resource.gate8.com'
+  ];
+  var TOP_MARGIN = 64;
+  if (typeof window.__STOVE_TOKEN === 'undefined') window.__STOVE_TOKEN = null;
+
+  var inIframe = false;
+  try { inIframe = (window.self !== window.top); } catch (e) { inIframe = true; }
+
+  var refOrigin = '', refHost = '';
+  try {
+    if (document.referrer) {
+      var ru = new URL(document.referrer);
+      refOrigin = ru.origin;
+      refHost = (ru.hostname || '').toLowerCase();
+    }
+  } catch (e) {}
+
+  function isStoveHost(host) {
+    return host === 'onstove.com' || host === 'gate8.com' ||
+      /(^|\.)onstove\.com$/.test(host) || /(^|\.)gate8\.com$/.test(host);
+  }
+  function isAllowedOrigin(o) { return ALLOWED_ORIGINS.indexOf(o) >= 0; }
+
+  var forced = false;
+  try { forced = new URLSearchParams(location.search).get('stove') === '1'; } catch (e) {}
+
+  var envOn = false;
+  function enableTopMargin() {
+    if (envOn) return;
+    envOn = true;
+    try {
+      document.documentElement.classList.add('stove-player');
+      if (document.body) document.body.classList.add('stove-player');
+      document.documentElement.style.setProperty('--stove-top', TOP_MARGIN + 'px');
+    } catch (e) {}
+  }
+
+  /* (1) STOVE 웹플레이어 iframe(document.referrer가 onstove.com/gate8.com) 또는 ?stove=1 쿼리 */
+  if ((inIframe && isStoveHost(refHost)) || forced) enableTopMargin();
+
+  /* (2) 인증 모듈: iframe 안 + referrer Origin이 허용 목록에 정확히 속할 때만 초기화 */
+  if (inIframe && isAllowedOrigin(refOrigin)) {
+    var parentOrigin = refOrigin; /* referrer로 확인된 부모 origin */
+    window.addEventListener('message', function (ev) {
+      if (ev.source !== window.parent) return;
+      if (ev.origin !== parentOrigin || !isAllowedOrigin(ev.origin)) return; /* origin 엄격 검증 */
+      var d = ev.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type !== 'STOVE_ACCESS_TOKEN' && d.type !== 'STOVE_ACCESS_TOKEN_UPDATED') return;
+      if (typeof d.accessToken !== 'string') return;
+      window.__STOVE_TOKEN = d.accessToken; /* 메모리 전용 */
+      if (d.type === 'STOVE_ACCESS_TOKEN_UPDATED') enableTopMargin();
+      try { console.info('[STOVE] ' + d.type + ' received (token length=' + d.accessToken.length + ')'); } catch (e) {}
+    });
+    try {
+      window.parent.postMessage({ type: 'STOVE_GET_ACCESS_TOKEN' }, parentOrigin);
+      console.info('[STOVE] auth module initialized; STOVE_GET_ACCESS_TOKEN requested');
+    } catch (e) {}
+  }
+})();
+</script>
 </body></html>
