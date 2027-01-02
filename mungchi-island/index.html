@@ -3,6 +3,10 @@
 <title>뭉치섬</title>
 <meta name="claude:search" content="네모난 블록으로 된 3D 섬에서 집을 짓고 농사를 짓고 낚시하는 생활 게임. 귀여운 생물 '뭉치'에게 좋아하는 먹이를 주어 친구가 되면 물 주기, 수확, 나무 베기, 돌 캐기를 도와준다. 낚시는 물고기마다 곡이 다른 리듬게임이다. Voxel island building, farming, rhythm fishing and creature friends.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8fd8e0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <!-- Galmuri font license
 Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
 
@@ -1963,6 +1967,30 @@ html.stove-player .touch #jt{top:134px!important}
       console.info('[STOVE] auth module initialized; STOVE_GET_ACCESS_TOKEN requested');
     } catch (e) {}
   }
+})();
+</script>
+
+<script>
+/* PWA 서비스워커: https(또는 localhost) 일반 브라우저에서만 등록. STOVE 웹플레이어 iframe(?stove=1 포함)에서는 등록하지 않는다. */
+(function () {
+  try {
+    var proto = location.protocol;
+    var local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!(proto === 'https:' || local)) return;
+    if (!('serviceWorker' in navigator)) return;
+    var inIframe = false;
+    try { inIframe = (window.self !== window.top); } catch (e) { inIframe = true; }
+    var refHost = '';
+    try { if (document.referrer) refHost = new URL(document.referrer).hostname.toLowerCase(); } catch (e) {}
+    var stoveHost = refHost === 'onstove.com' || refHost === 'gate8.com' ||
+      /(^|\.)onstove\.com$/.test(refHost) || /(^|\.)gate8\.com$/.test(refHost);
+    var forced = false;
+    try { forced = new URLSearchParams(location.search).get('stove') === '1'; } catch (e) {}
+    if ((inIframe && stoveHost) || forced || window.__STOVE_TOKEN) return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+  } catch (e) {}
 })();
 </script>
 </body></html>

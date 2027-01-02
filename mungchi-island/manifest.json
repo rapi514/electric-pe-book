@@ -1,0 +1,18 @@
+{
+  "name": "뭉치섬 (Mungchi Isle)",
+  "short_name": "뭉치섬",
+  "description": "등대가 꺼진 섬. 블록으로 집을 짓고 밭을 일구고, 리듬 낚시로 물고기를 낚으며 뭉치 친구들과 다시 불을 켜는 생활 게임.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#8fd8e0",
+  "theme_color": "#8fd8e0",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
