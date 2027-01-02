@@ -2,7 +2,7 @@
 // 앱 셸(HTML·매니페스트·아이콘)을 설치 시 캐시한다.
 // 화면(index.html)은 network-first라 온라인일 때 새 버전이 즉시 반영되고,
 // 그 밖의 정적 파일은 stale-while-revalidate로 캐시를 바로 주면서 뒤에서 갱신한다.
-const CACHE = 'mungchi-island-pwa-v3';
+const CACHE = 'mungchi-island-pwa-v4';
 const SHELL = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png'
 ];

@@ -773,7 +773,7 @@ function dropLoot(e,items,luck,n){const D=(k,v)=>{const a=rnd(TAU),r=rnd(.4,1.6)
   for(let i=0;i<Math.min(n,24);i++)D(rnd()<.45?'gem':'coin',n>24?n/24:1);for(let i=0;i<items;i++)D('gear',rollItem(W.pw,luck));
   for(let i=0,k=e.boss?4:e.elite?2:rnd()<.09?1:0;i<k;i++)D('mat',rollMat(e.boss||e.elite?.18:0))}
 const rollMat=q=>{const x=rnd()+q;return x>1.1?'g3':x>.86?'g2':x>.72?'ward':x>.55?'oil':'g1'};
-function perfect(){if(W.pc>W.time){P.dg=0;return}W.pc=W.time+3;P.dg=0;W.bt=tr('well',1)?2.3:1.15;if(tr('mirror',0))W.cl=W.time+4;P.cb=2.6;P.dcd=0;W.pd++;for(let i=0;i<4;i++)P.cds[i]=Math.max(0,P.cds[i]-2.5);P.gg=Math.min(100,P.gg+12);txt(P.x,P.y,'완벽 회피!','#8cc8ff',1);tone(1400,.5,.12,'triangle',300);hiss(.35,.2,5000);ringFx(P.x,P.y,3.5,'#8cc8ffaa',.4);buzz(25)}
+function perfect(){if(W.pc>W.time){P.dg=0;return}W.pc=W.time+3;P.dg=0;W.bt=tr('well',1)?2.3:1.15;try{if(window.__gpVibe)__gpVibe('perfect');}catch(e){}if(tr('mirror',0))W.cl=W.time+4;P.cb=2.6;P.dcd=0;W.pd++;for(let i=0;i<4;i++)P.cds[i]=Math.max(0,P.cds[i]-2.5);P.gg=Math.min(100,P.gg+12);txt(P.x,P.y,'완벽 회피!','#8cc8ff',1);tone(1400,.5,.12,'triangle',300);hiss(.35,.2,5000);ringFx(P.x,P.y,3.5,'#8cc8ffaa',.4);buzz(25)}
 function hurtP(d,big){if(P.dg>0&&!P.dead&&mode==='play'){perfect();return false}if(P.inv>0||P.dead||mode!=='play'||W.over)return false;d=Math.round(d*P.cl.def*(1-(P.dr||0))*rnd(.94,1.06));if(P.shd>0){const q=Math.min(P.shd,d);P.shd-=q;d-=q;txt(P.x,P.y,'막음','#8cc8ff',1);if(!d){P.inv=.25;sfx.dodge();return true}}P.hp-=d;P.fl=.12;P.hits++;v30OnHurtP(d);txt(P.x,P.y,'-'+d.toLocaleString(),'#ff7a5c',1);sfx.hurt();shk(big?7:3);P.inv=.25;
   if(P.hp<=0&&W.rev){W.rev=0;P.hp=Math.round(P.max*.5);P.inv=2;ban('소리의 기도가 당신을 일으킵니다','#ffe9a0',2.4);sfx.ok();pillar(P.x,P.y,'#ffe9a0','#fff',16,130);burst(P.x,P.y,50,['#ffe9a0','#fff'],5);return true}
   if(P.hp<=0){P.hp=0;P.dead=true;W.over=true;W.slow=1;ban('쓰러졌습니다','#ff7a5c',3);later(1.6,()=>finish(false))}return true}
@@ -959,7 +959,7 @@ function mkPz(k,x,y,room){if(k==='beam')return mkBeam({k,x,y,room,pads:[],open:0
 function scram(p){do{p.pads.forEach(q=>q.on=1);for(let i=0;i<5;i++)if(rnd()<.55)tog(p,i)}while(p.pads.every(q=>q.on))}
 const tog=(p,i)=>{for(const j of[i,(i+1)%5,(i+4)%5])p.pads[j].on^=1};
 const nameT=p=>[['','네 방 가운데 한 곳에 상자가 있습니다. 벽에는 이렇게 적혀 있습니다. "네 방의 글 가운데 참말은 하나뿐이다."'],['',p.say.map((t,i)=>`${p.R[i]} 방: "${t}"`).join('  /  ')]];
-function solve(p){p.solved=1;p.play=-1;sfx.ok();sfx.bell();shk(4);ban('수수께끼가 풀렸습니다','#ffe9a0',2);ringFx(p.x,p.y,4,'#ffe9a0aa',.6);burst(p.x,p.y,40,['#ffd86b','#fff'],5)}
+function solve(p){p.solved=1;p.play=-1;sfx.ok();sfx.bell();shk(4);try{if(window.__gpVibe)__gpVibe('solve');}catch(e){}ban('수수께끼가 풀렸습니다','#ffe9a0',2);ringFx(p.x,p.y,4,'#ffe9a0aa',.6);burst(p.x,p.y,40,['#ffd86b','#fff'],5)}
 function updPz(dt){const p=W.pz,d=Math.hypot(P.x-p.x,P.y-p.y);if(d>6.5)return;
   if(!p.seen&&d<5){p.seen=1;const go=()=>{if(p.k==='bells'){p.play=0;p.t=.6}};return say(p.k==='names'?nameT(p):[['',PZT[p.k]]],go)}
   for(const q of p.pads)if(q.l>0)q.l-=dt;const mid=d<.9;
@@ -975,8 +975,8 @@ function updPz(dt){const p=W.pz,d=Math.hypot(P.x-p.x,P.y-p.y);if(d>6.5)return;
 /* ---------- 종 퍼즐: 명시적 선택(버튼/키/클릭) ---------- */
 const BKEY={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3,Digit0:-1,Numpad0:-1};
 function bellInputOn(){const p=W.pz;return mode==='play'&&!paused&&!talk&&!!p&&p.k==='bells'&&p.open&&!p.solved&&Math.hypot(P.x-p.x,P.y-p.y)<7.5}
-function ringBell(i){const p=W.pz;if(!bellInputOn()||!(i>=0&&i<4)||p.play>=0)return;const now=performance.now();if(now-(p.ringT||0)<250)return;p.ringT=now;p.pads[i].l=.35;tone(PN[i],.9,.22,'sine');if(p.seq[p.i]===i){if(++p.i>=p.seq.length)solve(p)}else{p.i=0;sfx.no();ban('다시 들어 보세요','#ff9a78',1);p.play=0;p.t=1}}
-function replayBells(){const p=W.pz;if(!bellInputOn()||p.play>=0)return;const now=performance.now();if(now-(p.ringT||0)<250)return;p.ringT=now;p.i=0;p.play=0;p.t=.3}
+function ringBell(i){const p=W.pz;if(!bellInputOn()||!(i>=0&&i<4)||p.play>=0)return;const now=performance.now();if(now-(p.ringT||0)<250)return;p.ringT=now;p.pads[i].l=.35;tone(PN[i],.9,.22,'sine');try{if(window.__gpVibe)__gpVibe('bell');}catch(e){}if(p.seq[p.i]===i){if(++p.i>=p.seq.length)solve(p)}else{p.i=0;sfx.no();ban('다시 들어 보세요','#ff9a78',1);p.play=0;p.t=1}}
+function replayBells(){const p=W.pz;if(!bellInputOn()||p.play>=0)return;const now=performance.now();if(now-(p.ringT||0)<250)return;p.ringT=now;p.i=0;p.play=0;p.t=.3;try{if(window.__gpVibe)__gpVibe('bellReplay');}catch(e){}}
 function bellHitTest(cx,cy){if(!bellInputOn())return false;const p=W.pz,u=cx/innerWidth*VW,v=cy/innerHeight*VH;for(let i=0;i<4;i++){const q=p.pads[i],bx=px(q.x-.4,q.y-.4)-ox,by=py(q.x-.4,q.y-.4)-oy;if(u>=bx-24&&u<=bx+24&&v>=by-56&&v<=by+6){ringBell(i);return true}}return false}
 function syncBellBar(){const bar=$('bellBar');if(!bar)return;if(!bellInputOn()){bar.hidden=true;return}const p=W.pz;bar.hidden=false;bar.classList.toggle('playing',p.play>=0);let dots='';for(let i=0;i<4;i++)dots+=(i?' ':'')+(i<p.i?'●':'○');const txt=(p.play>=0?'♪ ':'')+dots+'  '+p.i+' / 4';const pr=$('bellProg');if(pr.textContent!==txt)pr.textContent=txt}
 (function initBellUI(){const bar=$('bellBar');if(bar){bar.querySelectorAll('.bellBtn').forEach(b=>{b.onclick=()=>{initAudio();ringBell(+b.dataset.i)}});const rp=$('bellReplay');if(rp)rp.onclick=()=>{initAudio();replayBells()}}const eb=$('btnExitLoot');if(eb)eb.onclick=()=>{initAudio();exitLoot()}})();
@@ -1192,17 +1192,17 @@ $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
 const inp={mx:0,my:0,go:null,atk:false,keys:{},st:null,hold:false,q:[]};
 function pressSk(i){if(!(i>=0&&i<5))return;inp.q.push({i,t:1.3});if(inp.q.length>2)inp.q.shift()}
 const mw=()=>unproj(inp.mx/innerWidth*VW,inp.my/innerHeight*VH+4);
-function aim(){let t;if(touch){let b=null,q=11;for(const e of W.es){const d=dist(e,P)-e.r-(e.boss?1:0);if(!e.dead&&e.k!=='keg'&&d<q){q=d;b=e}}t=b?{x:b.x,y:b.y}:{x:P.x+Math.cos(P.a)*4,y:P.y+Math.sin(P.a)*4}}else{t=mw();if(P.cl.wpn===0){const g=Math.atan2(t.y-P.y,t.x-P.x);let q=3.6,b=null;for(const e of W.es){const d=dist(e,P)-e.r;if(!e.dead&&d<q&&adiff(Math.atan2(e.y-P.y,e.x-P.x),g)<.6){q=d;b=e}}if(b&&Math.hypot(t.x-P.x,t.y-P.y)<9)t={x:b.x,y:b.y}}}return{t,a:Math.atan2(t.y-P.y,t.x-P.x)}}
-function useSk(i){if(mode!=='play'||paused||P.dead||P.lock>0&&!P.can||P.leap)return;const s=P.cl.sk[i];if(i===4?P.gg<100:P.cds[i]>0)return;const{t,a}=aim();P.a=a;const d=Math.hypot(t.x-P.x,t.y-P.y);if(s.tgt&&d>s.tgt){t.x=P.x+Math.cos(a)*s.tgt;t.y=P.y+Math.sin(a)*s.tgt}
+function aim(){let t;if(touch||window.__gpAim){let b=null,q=11;for(const e of W.es){const d=dist(e,P)-e.r-(e.boss?1:0);if(!e.dead&&e.k!=='keg'&&d<q){q=d;b=e}}t=b?{x:b.x,y:b.y}:{x:P.x+Math.cos(P.a)*4,y:P.y+Math.sin(P.a)*4}}else{t=mw();if(P.cl.wpn===0){const g=Math.atan2(t.y-P.y,t.x-P.x);let q=3.6,b=null;for(const e of W.es){const d=dist(e,P)-e.r;if(!e.dead&&d<q&&adiff(Math.atan2(e.y-P.y,e.x-P.x),g)<.6){q=d;b=e}}if(b&&Math.hypot(t.x-P.x,t.y-P.y)<9)t={x:b.x,y:b.y}}}return{t,a:Math.atan2(t.y-P.y,t.x-P.x)}}
+function useSk(i){if(mode!=='play'||paused||P.dead||P.lock>0&&!P.can||P.leap)return;const s=P.cl.sk[i];if(i===4?P.gg<100:P.cds[i]>0)return;try{if(window.__gpVibe)__gpVibe(i===4?'ult':'skill'+i);}catch(e){}const{t,a}=aim();P.a=a;const d=Math.hypot(t.x-P.x,t.y-P.y);if(s.tgt&&d>s.tgt){t.x=P.x+Math.cos(a)*s.tgt;t.y=P.y+Math.sin(a)*s.tgt}
   if(i===4){P.gg=0;P.inv=1;fx(.5,k=>{c.fillStyle=`rgba(28,16,32,${.6*(1-k)})`;c.fillRect(0,0,VW,VH)},0)}else P.cds[i]=s.cd*P.st.cdr*(skl(i)>1?.85:1);P.can=0;P.dash=null;if(tr('golem',0)){P.shd=Math.max(P.shd||0,Math.round(P.max*.08));P.sht=4}P.lock=s.cast;P.sw=s.cast;P.cast=s.cast;inp.go=null;const lv=skl(i),ev=evo(i),C={m:1+Math.min(lv,2)*.3,r:ev===2?1.4:1};CTX=C;s.f(P,a,t);CTX=null;if(ev===1)later(s.cast+.08,()=>{CTX={...C,m:C.m*.55,echo:1};ban(s.n+' 메아리','#d9a8ff',.7);s.f(P,a,{...t});CTX=null})}
-function dodge(){if(mode!=='play'||paused||P.dead||P.dcd>0||P.leap)return;let a=P.a;const v=moveDir();if(v)a=Math.atan2(v.y,v.x);else if(!touch)a=aim().a;P.a=a;P.lock=.16;P.can=1;P.inv=.42;P.dg=.24;P.dcd=1.3;if(tr('mine',0)&&W.time>(W.kg||0)){W.kg=W.time+3;const k=spawn('keg',P.x,P.y);k.fuse=.75}if(W.tele.some(t=>t.d-t.t<.36&&inS(t.s,P.x,P.y,.1))||W.shots.some(q=>q.en&&Math.hypot(q.x-P.x,q.y-P.y)<1.5))perfect();lunge(P,a,17,.22);sfx.dodge();burst(P.x,P.y,8,['#c9b8a8'],2,2);for(let i=0;i<4;i++)later(i*.05,()=>{const x=P.x,y=P.y,s=heroS(P.ci,isBack(P.a)?1:0,1,'walk'),fl=isFl(P.a);fx(.25,k=>{c.globalAlpha=.4*(1-k);dspr(s,x,y,0,fl);c.globalAlpha=1})})}
+function dodge(){if(mode!=='play'||paused||P.dead||P.dcd>0||P.leap)return;try{if(window.__gpVibe)__gpVibe('dodge');}catch(e){}let a=P.a;const v=moveDir();if(v)a=Math.atan2(v.y,v.x);else if(!touch)a=aim().a;P.a=a;P.lock=.16;P.can=1;P.inv=.42;P.dg=.24;P.dcd=1.3;if(tr('mine',0)&&W.time>(W.kg||0)){W.kg=W.time+3;const k=spawn('keg',P.x,P.y);k.fuse=.75}if(W.tele.some(t=>t.d-t.t<.36&&inS(t.s,P.x,P.y,.1))||W.shots.some(q=>q.en&&Math.hypot(q.x-P.x,q.y-P.y)<1.5))perfect();lunge(P,a,17,.22);sfx.dodge();burst(P.x,P.y,8,['#c9b8a8'],2,2);for(let i=0;i<4;i++)later(i*.05,()=>{const x=P.x,y=P.y,s=heroS(P.ci,isBack(P.a)?1:0,1,'walk'),fl=isFl(P.a);fx(.25,k=>{c.globalAlpha=.4*(1-k);dspr(s,x,y,0,fl);c.globalAlpha=1})})}
 function potion(){if(mode!=='play'||paused||P.dead||P.pot<1||P.pcd>0||P.hp>=P.max)return;P.pot--;P.pcd=6;const h=Math.round(P.max*.45);P.hp=Math.min(P.max,P.hp+h);txt(P.x,P.y,'+'+h,'#8fce5c',1);sfx.pick();burst(P.x,P.y,16,['#8fce5c','#d8ffc0'],2)}
 function moveDir(){const k=inp.keys;let x=(k.ArrowRight?1:0)-(k.ArrowLeft?1:0),y=(k.ArrowDown?1:0)-(k.ArrowUp?1:0);if(inp.st&&Math.hypot(inp.st.dx,inp.st.dy)>8){x=inp.st.dx;y=inp.st.dy}if(x||y){inp.go=null;return s2w(x,y)}if(inp.go){const dx=inp.go.x-P.x,dy=inp.go.y-P.y,d=Math.hypot(dx,dy);if(d<.15){inp.go=null;return null}return{x:dx/d,y:dy/d}}return null}
 const SKK={KeyQ:0,KeyW:1,KeyE:2,KeyR:3,KeyV:4};
 addEventListener('keydown',e=>{if(mode==='cav'){cavKey(e);return}if(talk){if(['Space','Enter','KeyF'].includes(e.code)){e.preventDefault();if(!e.repeat)nextL()}else if(e.code==='Escape')skipL();return}
   if(mode==='hub'){if(panel){if(e.code==='Escape')closeP();return}if(!$('ov').hidden)return;if(e.code.startsWith('Arrow')){e.preventDefault();inp.keys[e.code]=1}if((e.code==='KeyF'||e.code==='Space'||e.code==='Enter')&&near&&!e.repeat){e.preventDefault();initAudio();meet(near)}return}
-  if(mode!=='play')return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.repeat)return;inp.keys[e.code]=1;if(e.code in SKK)pressSk(SKK[e.code]);if(e.code==='Space')dodge();const bk=BKEY[e.code];if(bk!==undefined&&bellInputOn()){e.preventDefault();if(bk<0)replayBells();else ringBell(bk);return}if(e.code==='Digit1')potion();if(e.code==='Escape')pause();if(W.cleared&&(e.code==='Enter'||e.code==='NumpadEnter'))exitLoot()});
-addEventListener('keyup',e=>{inp.keys[e.code]=0});addEventListener('blur',()=>{inp.keys={};inp.atk=inp.hold=false});
+  if(mode!=='play')return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.repeat)return;inp.keys[e.code]=1;if(e.code==='KeyF')inp.atk=true;if(e.code in SKK)pressSk(SKK[e.code]);if(e.code==='Space')dodge();const bk=BKEY[e.code];if(bk!==undefined&&bellInputOn()){e.preventDefault();if(bk<0)replayBells();else ringBell(bk);return}if(e.code==='Digit1')potion();if(e.code==='Escape')pause();if(W.cleared&&(e.code==='Enter'||e.code==='NumpadEnter'))exitLoot()});
+addEventListener('keyup',e=>{inp.keys[e.code]=0;if(e.code==='KeyF')inp.atk=false;});addEventListener('blur',()=>{inp.keys={};inp.atk=inp.hold=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 const setTouch=v=>{if(touch!==v){touch=v;document.body.classList.toggle('touch',v)}};
 cv.addEventListener('pointerdown',e=>{initAudio();inp.mx=e.clientX;inp.my=e.clientY;if(talk)return nextL();if(mode==='cav'){cavPtr(e);return}if(mode==='hub'){if(panel)return closeP();if(e.pointerType!=='touch'){setTouch(false);if(!tapAt(e.clientX,e.clientY))inp.hold=true;return}}else if(mode!=='play')return;
@@ -2169,7 +2169,7 @@ function cvSplash(c,j){
   const p=c===0?.94:c===2?1.1:1;
   hiss(.1,.2,1500*p);tone(520*p,.12,.1,'sine',880*p);
 }
-function cvJudgeHit(j,note){
+function cvJudgeHit(j,note){try{if(window.__gpVibe)__gpVibe(j===0?'notePerfect':j===1?'noteGreat':j===2?'noteGood':'miss');}catch(e){}
   const F=CV.fish;if(!F)return;const col=['#ffd86b','#7fe0ff','#a8e07a','#8a98b0'][j],txt=['PERFECT','GREAT','GOOD',CVT.fishMiss][j];
   F.cnt[j]++;F.jt=.5;cvSetJudge(txt,col);
   if(j<3){
@@ -2183,7 +2183,7 @@ function cvJudgeHit(j,note){
   }else{F.combo=0}
   cvFishInfo();
 }
-function cvFishMiss(c,wrong,note){
+function cvFishMiss(c,wrong,note){try{if(window.__gpVibe)__gpVibe('miss');}catch(e){}
   const F=CV.fish;if(!F)return;
   F.jt=.6;F.combo=0;F.cnt[3]++;
   const mc=note?note.c:(c>=0?c:1);
@@ -3252,6 +3252,16 @@ function cvTipUpdate(){
   cvTipSet(v22Fmt(V22.bldr.okTip,{n:CVT.bld[bd.t].n,cost:cvResTxt(c0)}),'ok');
 }
 function cvHoverSet(cx,cy){CV.hov={cx:cx,cy:cy};cvTipUpdate()}
+window.__gpCav=function(a,b){try{
+  if(a==='cursor'){if(!CV.build)return;var c=CV.hov;var M=(typeof CV.N==='number'?CV.N:64)-1;
+    if(!c)c={cx:Math.floor(CV.p.x),cy:Math.floor(CV.p.y)};
+    else{if(b==='left')c.cx--;else if(b==='right')c.cx++;else if(b==='up')c.cy--;else if(b==='down')c.cy++;}
+    c.cx=Math.max(0,Math.min(M,c.cx));c.cy=Math.max(0,Math.min(M,c.cy));CV.hov={cx:c.cx,cy:c.cy};cvTipUpdate();}
+  else if(a==='place'){if(!CV.build)return;var h=CV.hov;if(!h){h={cx:Math.floor(CV.p.x),cy:Math.floor(CV.p.y)};CV.hov={cx:h.cx,cy:h.cy};}cvBuildClick({x:h.cx+.5,y:h.cy+.5});}
+  else if(a==='palNext'||a==='palPrev'){var pal=$('cavpal');if(!pal)return;var bt=pal.querySelectorAll('button[data-t]');if(!bt.length)return;
+    var cur=-1;for(var i=0;i<bt.length;i++)if(bt[i].getAttribute('aria-pressed')==='true')cur=i;
+    var n=cur<0?0:(cur+(a==='palNext'?1:-1)+bt.length)%bt.length;bt[n].click();}
+}catch(e){}};
 function cvHoverUpdate(clientX,clientY){
   if(mode!=='cav'||!CV.build||CV.fish||CV.tr)return;
   const u=clientX/innerWidth*VW,v=clientY/innerHeight*VH;const w=unproj(u,v);
@@ -3672,6 +3682,7 @@ function v30Pop(x,y,z,text,col,cls,size){
 /* ---------- hit hooks (core hurtE / hurtP / stunB / kill) ---------- */
 function v30OnHit(e,d,inf){
   if(inf.al)return;
+  try{if(window.__gpVibe)__gpVibe(inf.brk?'break':inf.ctr?'counter':inf.cr?'hitCr':inf.hv?'hitHv':'hit');}catch(e){}
   var a=Math.atan2(e.y-P.y,e.x-P.x);
   e.vfl=Math.max(e.vfl||0,.09);
   if(e.vctr){
@@ -3686,9 +3697,11 @@ function v30OnHit(e,d,inf){
   else{v30DirShake(a,1.6)}
 }
 function v30BreakHit(e){
+  try{if(window.__gpVibe)__gpVibe('break');}catch(e){}
   v30DirShake(Math.atan2(e.y-P.y,e.x-P.x),13);
 }
 function v30CounterHit(e){
+  try{if(window.__gpVibe)__gpVibe('counter');}catch(e){}
   try{W.stop=Math.max(W.stop,.07)}catch(x){}
   e.vctr=1;
   v30Banner(V30.kCounter,'#8cc8ff');
@@ -3697,9 +3710,11 @@ function v30CounterHit(e){
   try{ringFx(e.x,e.y,4.6,'#8cc8ffcc',.45);burst(e.x,e.y,42,['#8cc8ff','#fff','#ffd86b'],7,30);glow(X(e.x,e.y),Y(e.x,e.y)-22,90,'#8cc8ff',.9)}catch(x){}
 }
 function v30OnHurtP(d){
+  try{if(window.__gpVibe)__gpVibe('hurt');}catch(e){}
   v30DirShake(rnd(TAU),9);
 }
 function v30BossKill(e){
+  try{if(window.__gpVibe)__gpVibe('bossKill');}catch(e){}
   try{W.stop=Math.max(W.stop,.14)}catch(x){}
   v30DirShake(rnd(TAU),17);
   v30Flash('#fff6cf',.32,520);
@@ -6513,8 +6528,9 @@ html.stove-player #v30skip{top:76px}
 </script>
 <script id="gamepad-bridge">
 /* 🎮 Web Gamepad API 브리지 — 심연의 종 (5개 언어 공통).
-   블루투스 게임패드(JOYTRON MX FLEX 3 등 표준 XInput/HID) 입력을 기존 키보드 키 입력으로 합성한다.
-   기존 키보드·마우스·터치 조작과 게임 본체 코드는 한 줄도 바꾸지 않는다. */
+   블루투스 게임패드(JOYTRON MX FLEX 3 등 표준 XInput/HID) 입력을 기존 키보드 키 입력으로 합성하고,
+   실제 타격·피격·궁극기·종 퍼즐·리듬 낚시에 Dual-Rumble 진동을 연동한다.
+   기존 키보드·마우스·터치 조작과 게임 본체 코드는 한 줄도 바꾸지 않는다(진동·조준 훅만 예외). */
 (function () {
   'use strict';
   if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
@@ -6563,8 +6579,8 @@ html.stove-player #v30skip{top:76px}
     doc.head.appendChild(st);
   } catch (e) {}
 
-/* ---------- 패드 연결 시 버튼 위 버튼명 배지(A/B/X/Y/LB/RB/LT/RT/SELECT) ---------- */
-  var BADGE_BG = { A: '#2f9e44', B: '#d64545', X: '#2f6fd6', Y: '#e0a11b', LB: '#6b4ea8', RB: '#6b4ea8', LT: '#5b4a8a', RT: '#5b4a8a', SELECT: '#44506a', START: '#44506a' };
+/* ---------- 패드 연결 시 버튼 위 버튼명 배지(A/B/X/Y/LB/RB/LT/RT/SELECT/R3) ---------- */
+  var BADGE_BG = { A: '#2f9e44', B: '#d64545', X: '#2f6fd6', Y: '#e0a11b', LB: '#6b4ea8', RB: '#6b4ea8', LT: '#5b4a8a', RT: '#5b4a8a', SELECT: '#44506a', START: '#44506a', L3: '#44506a', R3: '#7a5a2a' };
   function badge(btn, label, pos) {
     if (!btn || !label) return null;
     var reg = btn.__gpb || (btn.__gpb = {});
@@ -6590,13 +6606,12 @@ html.stove-player #v30skip{top:76px}
     return el;
   }
 
-  /* ---------- 표시 상태 ---------- */
+  /* ---------- 표시 상태(패널은 hidden 속성/inline display 만 확인 — getComputedStyle 없음) ---------- */
   function isShown(el) {
-    if (!el || !el.isConnected) return false;
+    if (!el || !el.isConnected || el.hidden) return false;
     for (var p = el; p && p.nodeType === 1; p = p.parentElement) {
       if (p.hidden) return false;
-      var cs = getComputedStyle(p);
-      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      if (p.style && p.style.display === 'none') return false;
     }
     return true;
   }
@@ -6624,7 +6639,7 @@ html.stove-player #v30skip{top:76px}
   function unholdKey(code) { if (!held[code]) return; delete held[code]; fire('keyup', code); }
   function releaseAll() { var ks = Object.keys(held); for (var i = 0; i < ks.length; i++) unholdKey(ks[i]); }
 
-  /* ---------- 메뉴 선택(오버레이·타이틀·패널) ---------- */
+  /* ---------- 메뉴 선택(오버레이·타이틀·패널·마을 메뉴·종유동 메뉴·엔딩) ---------- */
   var selEl = null;
   function setSel(el) {
     if (selEl === el) return;
@@ -6639,7 +6654,10 @@ html.stove-player #v30skip{top:76px}
       var b = all[i];
       if (b.disabled || b.hidden) continue;
       var hid = false;
-      for (var p = b; p && p !== container; p = p.parentElement) { if (p.hidden) { hid = true; break; } }
+      for (var p = b; p && p !== container; p = p.parentElement) {
+        if (p.hidden) { hid = true; break; }
+        if (p.style && p.style.display === 'none') { hid = true; break; }
+      }
       if (hid) continue;
       var cs = getComputedStyle(b);
       if (cs.display === 'none' || cs.visibility === 'hidden') continue;
@@ -6674,33 +6692,35 @@ html.stove-player #v30skip{top:76px}
     }
     return best >= 0 ? best : cur;
   }
-  var groups = {}, dirtyKeys = {};
+  var groups = {}, dirtyKeys = {}, dirtyAny = 0;
   function group(key, container, def) {
     var g = groups[key];
     if (!g) g = groups[key] = { idx: 0, fresh: true };
     var bs = listButtons(container);
     if (g.fresh || dirtyKeys[key]) {
       delete dirtyKeys[key]; g.fresh = false;
-      var d = (typeof def === 'function') ? def(bs) : (def || 0);
-      g.idx = (d >= 0 && d < bs.length) ? d : 0;
+      /* 선택돼 있던 버튼이 아직 보이면 그대로 유지(목록만 갱신된 경우) */
+      var keep = (g.el && g.el.isConnected && bs.indexOf(g.el) >= 0) ? bs.indexOf(g.el) : -1;
+      if (keep >= 0) g.idx = keep;
+      else { var d = (typeof def === 'function') ? def(bs) : (def || 0); g.idx = (d >= 0 && d < bs.length) ? d : 0; }
     }
     if (g.idx >= bs.length) g.idx = Math.max(0, bs.length - 1);
     g.bs = bs; g.el = bs.length ? bs[g.idx] : null;
     setSel(g.el);
     return g;
   }
-  function watch(id, key) {
+  function watch(id) {
     var el = $(id);
     if (!el) return;
-    try { new MutationObserver(function () { dirtyKeys[key] = 1; }).observe(el, { childList: true, subtree: true }); } catch (e) {}
+    try { new MutationObserver(function () { dirtyAny = 1; }).observe(el, { childList: true, subtree: true }); } catch (e) {}
   }
-  watch('ovb', 'ov'); watch('pick', 'pick'); watch('hub', 'hub'); watch('lpbox', 'lp'); watch('cavpanel', 'cavp');
+  ['sks', 'ovb', 'bellBtns', 'cfkeys', 'vt', 'btnExitLoot', 'cavact', 'hub', 'pick', 'lpbox', 'cav', 'vil', 'cavpal', 'vm', 'cavbtns'].forEach(watch);
 
   /* ---------- 버튼 배지 배치 (연결 중일 때만 CSS 로 표시) ---------- */
   function applyBadges() {
     var sks = $('sks');
     if (sks) {
-      var bs = sks.children, map = { Q: 'X', W: 'Y', E: 'LB', R: 'RB', V: 'RT', Sp: 'B' };
+      var bs = sks.children, map = { Q: 'X', W: 'Y', E: 'LB', R: 'RB', V: 'RT', Sp: 'B', '1': 'R3' };
       for (var i = 0; i < bs.length; i++) {
         var kb = bs[i].children[2] ? bs[i].children[2].textContent : '';
         if (map[kb]) badge(bs[i], map[kb]);
@@ -6726,13 +6746,14 @@ html.stove-player #v30skip{top:76px}
       for (var q = 0; q < gb.length; q++) badge(gb[q], 'A', 'out');
     }
   }
-  ['sks', 'ovb', 'bellBtns', 'cfkeys', 'vt', 'btnExitLoot', 'cavact'].forEach(function (id) {
-    try { new MutationObserver(function () { applyBadges(); }).observe($(id) || doc.body, { childList: true, subtree: true }); } catch (e) {}
-  });
 
-  /* ---------- 화면 상태 ---------- */
+  /* ---------- 화면 상태 (입력·모달 변경 때만 호출; 캐시된 값 사용) ---------- */
   function uiState() {
     if (isShown($('lpanel'))) return 'lp';
+    if (doc.getElementById('v30epi')) return 'epi';
+    if (doc.getElementById('v32mem')) return 'v32mem';
+    var c33 = doc.getElementById('v33c');
+    if (c33 && c33.classList && c33.classList.contains('on')) return 'cine';
     if (isShown($('ov'))) return 'ov';
     if (isShown($('menu'))) return 'title';
     if (isShown($('hub'))) return 'hub';
@@ -6745,6 +6766,18 @@ html.stove-player #v30skip{top:76px}
     if (isShown($('vil'))) return 'town';
     return 'other';
   }
+  var curU = '', uiT = 0;
+  function freshUi() {
+    var s = uiState();
+    if (s !== curU) { curU = s; uiT = performance.now(); groups = {}; dirtyKeys = {}; setSel(null); if (navMode && s !== navUi) navOff(); }
+    else uiT = performance.now();
+    return curU;
+  }
+  function curUi() { if (!curU || performance.now() - uiT > 140) freshUi(); return curU; }
+
+  var navMode = '', navUi = '';                      /* '' | 'town' | 'cav' — 패드 메뉴 선택 모드 */
+  function buildOn() { var p = $('cavpal'); return !!(p && !p.hidden && isShown($('cav'))); }
+  function defTown(bs) { for (var i = 0; i < bs.length; i++) if (bs[i].dataset && bs[i].dataset.o === '1') return i; return 0; }
   function defGo(bs) { for (var i = 0; i < bs.length; i++) if (bs[i].classList.contains('go')) return i; return 0; }
   function defPick(bs) { var g = groups['pick']; return (g && g.idx < bs.length) ? g.idx : 0; }
   function defPressed(bs) { for (var i = 0; i < bs.length; i++) if (bs[i].getAttribute('aria-pressed') === 'true') return i; return 0; }
@@ -6754,17 +6787,24 @@ html.stove-player #v30skip{top:76px}
     return 0;
   }
   function activeMenu() {
-    var ui = uiState();
+    var ui = curUi();
     if (ui === 'lp') return { k: 'lp', c: $('lpbox'), d: defPressed };
     if (ui === 'ov') return { k: 'ov', c: $('ovb'), d: defGo };
     if (ui === 'title') return { k: 'pick', c: $('pick'), d: defPick };
     if (ui === 'hub') return { k: 'hub', c: $('hub'), d: defHub };
     if (ui === 'cavp') return { k: 'cavp', c: $('cavpanel'), d: defGo };
+    if (ui === 'epi') { var ep = $('v30epi'); if (ep) return { k: 'epi', c: ep, d: defGo }; }
+    if (ui === 'v32mem') { var vm = $('v32mem'); if (vm) return { k: 'v32mem', c: vm, d: defGo }; }
+    if (ui === 'town' && navMode === 'town') return { k: 'townnav', c: $('vm'), d: defTown };
+    if (ui === 'cav' && navMode === 'cav') return { k: 'cavnav', c: $('cavbtns'), d: 0 };
     return null;
   }
   function onDir(dir) {
     var m = activeMenu();
-    if (!m) return;
+    if (!m) {
+      if (curUi() === 'cav' && buildOn()) cavAct('cursor', dir);
+      return;
+    }
     var g = group(m.k, m.c, m.d);
     if (!g.bs.length) return;
     var ni = spatialMove(g.bs, g.idx, dir);
@@ -6779,34 +6819,143 @@ html.stove-player #v30skip{top:76px}
     var g = group(m.k, m.c, m.d);
     if (g.el) { try { g.el.click(); } catch (e) {} }
   }
+  function cavAct(a, b) {
+    var f = window.__gpCav;
+    if (typeof f !== 'function') return false;
+    try { f(a, b); return true; } catch (e) { return false; }
+  }
+  function navToggle(mode) {
+    navMode = (navMode === mode) ? '' : mode; navUi = curU;
+    if (navMode) { delete dirtyKeys[mode === 'town' ? 'townnav' : 'cavnav']; var m = activeMenu(); if (m) group(m.k, m.c, m.d); }
+    else setSel(null);
+  }
+  function navOff() { navMode = ''; setSel(null); }
+
+  /* ---------- 🎮 럼블 햅틱 ----------
+     게임 본체의 동작 훅이 window.__gpVibe(이벤트) 를 호출하면 패드가 연결돼 있을 때만
+     vibrationActuator.playEffect('dual-rumble', …) 로 진동한다. 미지원 패드는 hapticActuators.pulse →
+     navigator.vibrate 순으로 폴백하며, 이벤트별 쿨다운과 짧은 전역 간격으로 과부하를 막는다. */
+  var HPAT = {
+    skill0: { s: 0.50, w: 0.55, ms: 70, cd: 110, p: 2 },   /* X · Q 스킬1 */
+    skill1: { s: 0.55, w: 0.60, ms: 75, cd: 110, p: 2 },   /* Y · W 스킬2 */
+    skill2: { s: 0.60, w: 0.65, ms: 85, cd: 110, p: 2 },   /* LB · E 스킬3 */
+    skill3: { s: 0.65, w: 0.70, ms: 95, cd: 110, p: 2 },   /* RB · R 스킬4 */
+    ult: { s: 0.95, w: 1.00, ms: 260, cd: 400, p: 5 },     /* RT · V 궁극기 */
+    dodge: { s: 0.30, w: 0.35, ms: 45, cd: 120, p: 2 },    /* B · Space 회피 */
+    perfect: { s: 0.45, w: 0.55, ms: 55, cd: 140, p: 3 },  /* 완벽 회피 */
+    hit: { s: 0.35, w: 0.45, ms: 45, cd: 60, p: 3 },       /* 일반 타격 */
+    hitHv: { s: 0.55, w: 0.65, ms: 70, cd: 70, p: 3 },     /* 강타 */
+    hitCr: { s: 0.65, w: 0.75, ms: 85, cd: 80, p: 4 },     /* 치명타 */
+    counter: { s: 0.80, w: 0.90, ms: 120, cd: 120, p: 4 }, /* COUNTER! */
+    break: { s: 0.90, w: 1.00, ms: 150, cd: 140, p: 5 },   /* BREAK! */
+    hurt: { s: 0.90, w: 0.65, ms: 120, cd: 130, p: 4 },    /* 피격 */
+    bossKill: { s: 0.95, w: 1.00, ms: 300, cd: 800, p: 5 },/* 보스 처치 */
+    bell: { s: 0.45, w: 0.50, ms: 45, cd: 90, p: 3 },      /* 종 퍼즐 입력 */
+    bellReplay: { s: 0.25, w: 0.30, ms: 35, cd: 110, p: 2 },/* 종 순서 다시 듣기 */
+    solve: { s: 0.70, w: 0.80, ms: 140, cd: 300, p: 4 },   /* 수수께끼 풀림 */
+    notePerfect: { s: 0.55, w: 0.60, ms: 50, cd: 55, p: 3 },/* 리듬 PERFECT */
+    noteGreat: { s: 0.45, w: 0.50, ms: 42, cd: 55, p: 3 }, /* 리듬 GREAT */
+    noteGood: { s: 0.35, w: 0.40, ms: 35, cd: 55, p: 3 },  /* 리듬 GOOD */
+    miss: { s: 0.50, w: 0.05, ms: 60, cd: 110, p: 2 }      /* 리듬/종 실패 */
+  };
+  var hpLast = {}, hpAny = 0, hpPrio = 0, hpVibT = 0;
+  function hpLegacy(p, strong, ms) {
+    try { if (p && p.hapticActuators && p.hapticActuators[0] && typeof p.hapticActuators[0].pulse === 'function') { p.hapticActuators[0].pulse(strong, ms); return true; } } catch (e) {}
+    try { if (p && p.vibrationActuator && typeof p.vibrationActuator.pulse === 'function') { p.vibrationActuator.pulse(strong, ms); return true; } } catch (e) {}
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        var n = performance.now();
+        if (n - hpVibT < 90) return false;              /* 폴백 과부하 방지 */
+        hpVibT = n;
+        return !!navigator.vibrate(ms);
+      }
+    } catch (e) {}
+    return false;
+  }
+  function hpPlay(strong, weak, ms, kind) {
+    if (!connected) return false;
+    var pat = HPAT[kind] || null;
+    var now = performance.now();
+    var cd = pat ? pat.cd : 30, prio = pat ? pat.p : 1;
+    if (hpLast[kind] && now - hpLast[kind] < cd) return false;
+    if (now - hpAny < 24 && prio <= hpPrio) return false;      /* 같은 순간의 중복 진동 방지 */
+    hpLast[kind] = now; hpAny = now; hpPrio = prio;
+    var p = activePad;
+    if (!p) { try { var a = navigator.getGamepads ? navigator.getGamepads() : null; if (a) for (var i = 0; i < a.length; i++) if (a[i] && a[i].connected !== false) { p = a[i]; break; } } catch (e) {} }
+    var va = p && p.vibrationActuator;
+    if (va && typeof va.playEffect === 'function') {
+      try {
+        var r = va.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: weak, strongMagnitude: strong });
+        if (r && typeof r.then === 'function') r.then(function (ok) { if (ok === false) hpLegacy(p, strong, ms); }, function () { hpLegacy(p, strong, ms); });
+        return true;
+      } catch (e) { /* 아래 폴백 */ }
+    }
+    return hpLegacy(p, strong, ms);
+  }
+  window.__gpVibe = function (kind) { try { var pat = HPAT[kind]; if (!pat) return false; return hpPlay(pat.s, pat.w, pat.ms, kind); } catch (e) { return false; } };
+  window.__gpHaptic = { patterns: HPAT, play: hpPlay, kind: function () { return connected ? 'pad' : 'none'; } };
+  window.__gpInfo = function () { try { var m = activeMenu(); return { ui: curU, nav: navMode, connected: connected, menu: m ? m.k : null, built: buildOn() }; } catch (e) { return { err: String(e) }; } };
 
   /* ---------- 버튼 → 키/동작 ---------- */
   var DIRKEY = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' };
   var pressedCode = {};
   function press(name) {
-    var ui = uiState();
+    window.__gpLast = name;
+    var ui = freshUi();
     var m = activeMenu();
     if (name === 'A') {
-      if (ui === 'lp' || ui === 'ov' || ui === 'title' || ui === 'hub' || ui === 'cavp') { clickIn(m); return null; }
-      if (ui === 'fish') return 'Digit2';            /* 종유동 리듬낚시 · 가운데 라인 */
+      if (ui === 'lp' || ui === 'ov' || ui === 'title' || ui === 'hub' || ui === 'cavp' || ui === 'epi' || ui === 'v32mem' || navMode) { clickIn(m); return null; }
+      if (ui === 'cine') return 'Space';               /* 막간 컷신 넘기기 */
+      if (ui === 'fish') return 'Digit2';              /* 종유동 리듬낚시 · 가운데 라인 */
       if (ui === 'play') {
         var ex = $('btnExitLoot');
         if (isShown(ex)) { try { ex.click(); } catch (e) {} return null; }  /* 승리 후 나가기 버튼 */
       }
-      return 'KeyF';                                  /* 대화 넘기기 · 상호작용 · 확인 */
+      if (ui === 'cav' && buildOn()) { cavAct('place'); return null; }     /* 건설: 커서 자리에 짓기 */
+      return 'KeyF';                                   /* 기본 공격(플레이) · 대화 넘기기 · 상호작용 */
     }
     if (name === 'B') {
-      if (ui === 'lp' || ui === 'ov' || ui === 'hub' || ui === 'cavp' || ui === 'dlg' || ui === 'fish' || ui === 'cav') return 'Escape';
+      if (navMode) { navOff(); return null; }
+      if (ui === 'epi') { var sk = $('v30skip'); if (sk) { try { sk.click(); } catch (e) {} } return null; }
+      if (ui === 'v32mem') { var vsk = $('v32mskip'); if (vsk) { try { vsk.click(); } catch (e) {} } return null; }
+      if (ui === 'lp' || ui === 'ov' || ui === 'hub' || ui === 'cavp' || ui === 'dlg' || ui === 'fish' || ui === 'cav' || ui === 'cine') return 'Escape';
       if (ui === 'play' || ui === 'bells' || ui === 'town') return 'Space';  /* 회피 */
       return null;
     }
-    if (name === 'START') return 'Escape';            /* 일시정지/메뉴 토글 · 모달 닫기 */
+    if (name === 'START') {
+      if (ui === 'town') { navToggle('town'); return null; }                 /* 마을 메뉴 선택(장비/보석 종유동/언어/설정…) */
+      if (ui === 'cav') { navToggle('cav'); return null; }                   /* 종유동 메뉴(난이도/요리/거래/소리/캠프) */
+      return 'Escape';                                                       /* 일시정지/메뉴 토글 · 모달 닫기 */
+    }
     if (name === 'SELECT') {
+      if (navMode) { navOff(); return null; }
+      if (ui === 'title') { var lb = $('langBadge'); if (lb && !lb.hidden) { try { lb.click(); } catch (e) {} return null; } }
       if (ui === 'hub') { var hx = $('hx'); if (hx) hx.click(); return null; }
       if (ui === 'town') { var eb = doc.querySelector('#vm button[data-o="1"]'); if (eb) eb.click(); return null; }
       return null;
     }
-    if (m) return null;                               /* 메뉴 열림 중에는 스킬 키 무시 */
+    if (m) return null;                                /* 메뉴 열림 중에는 플레이 키 무시 */
+    if (ui === 'cav') {
+      if (buildOn()) {                                 /* 건설 모드: D-pad 커서 · A 짓기 · LB/RB 종류 · LT 철거 · B 종료 */
+        if (name === 'LB') { cavAct('palPrev'); return null; }
+        if (name === 'RB') { cavAct('palNext'); return null; }
+        if (name === 'LT') { var dm = $('cavdem'); if (dm) { try { dm.click(); } catch (e) {} } return null; }
+        if (name === 'Y') return 'KeyB';
+        return null;
+      }
+      if (name === 'Y') return 'KeyB';                 /* 건설 모드 열기 */
+      if (name === 'RT') { var fb = $('cavfishbtn'); if (fb && isShown(fb)) { try { fb.click(); } catch (e) {} } return null; }
+      if (name === 'X') return 'KeyF';                 /* 상호작용(채집·공명석·대화) */
+      return null;
+    }
+    if (name === 'L3') {                               /* 소리 끄기/켜기 */
+      if (ui === 'play') { var mz = $('mz'); if (mz && isShown(mz)) { try { mz.click(); } catch (e) {} } return null; }
+      return null;
+    }
+    if (name === 'R3') {                               /* 물약 */
+      if (ui === 'play') return 'Digit1';
+      return null;
+    }
     if (name === 'X') { if (ui === 'fish' || ui === 'bells') return 'Digit1'; return 'KeyQ'; }
     if (name === 'Y') { if (ui === 'bells') return 'Digit2'; if (ui === 'fish') return 'Digit3'; return 'KeyW'; }
     if (name === 'LB') { if (ui === 'bells') return 'Digit3'; return 'KeyE'; }
@@ -6820,11 +6969,28 @@ html.stove-player #v30skip{top:76px}
     if (c) { delete pressedCode[name]; unholdKey(c); }
   }
 
-  /* ---------- 매 프레임 폴링 ---------- */
-  var NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'SELECT', 'START'];
-  var IDX = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, SELECT: 8, START: 9 };
+  /* ---------- 매 프레임 폴링 (입력만 읽고, DOM 은 입력·상태 변화·180ms 상태 확인 때만) ---------- */
+  var NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'SELECT', 'START', 'L3', 'R3'];
+  var IDX = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, SELECT: 8, START: 9, L3: 10, R3: 11 };
   var prevBtn = {}, prevDir = { left: false, right: false, up: false, down: false };
-  var connected = false, lastHi = 0;
+  var connected = false, lastHi = 0, activePad = null, lastBadgeT = 0;
+
+  function onStateChange() {
+    navMode = '';
+    groups = {}; dirtyKeys = {};
+    applyBadges(); lastBadgeT = performance.now();
+    var m = activeMenu();
+    if (m) group(m.k, m.c, m.d); else setSel(null);
+  }
+  function onDirty() {
+    dirtyAny = 0;
+    var now = performance.now();
+    if (now - lastBadgeT < 120) { dirtyAny = 1; return; }   /* 연속 변이 폭주 방지 */
+    lastBadgeT = now;
+    applyBadges();
+    var m = activeMenu();
+    if (m) { dirtyKeys[m.k] = 1; group(m.k, m.c, m.d); }
+  }
 
   function tick() {
     var pads = null;
@@ -6832,14 +6998,16 @@ html.stove-player #v30skip{top:76px}
     var p = null;
     if (pads) for (var i = 0; i < pads.length; i++) { var q = pads[i]; if (q && q.connected !== false && q.buttons && q.axes) { p = q; break; } }
     if (!p) {
-      if (connected) { connected = false; releaseAll(); prevBtn = {}; doc.body.classList.remove('gp-on'); toast(TXT[1]); }
+      if (connected) { connected = false; activePad = null; releaseAll(); prevBtn = {}; doc.body.classList.remove('gp-on'); try { window.__gpAim = false; } catch (e) {} toast(TXT[1]); }
       return;
     }
-    if (!connected) { connected = true; doc.body.classList.add('gp-on'); applyBadges(); toast(TXT[0]); }
+    if (!connected) { connected = true; activePad = p; doc.body.classList.add('gp-on'); try { window.__gpAim = true; } catch (e) {} dirtyAny = 1; onStateChange(); toast(TXT[0]); }
+    activePad = p;
 
     var ax = p.axes || [];
     var lx = ax[0] || 0, ly = ax[1] || 0, DZ = 0.18;
-    function btn(i) { var x = p.buttons[i]; if (!x) return false; if (typeof x === 'object') return !!x.pressed || (x.value || 0) > 0.5; return !!x; }
+    var b = p.buttons;
+    function btn(i) { var x = b[i]; if (!x) return false; if (typeof x === 'object') return !!x.pressed || (x.value || 0) > 0.5; return !!x; }
 
     var up = ly < -DZ || btn(12), dn = ly > DZ || btn(13), lf = lx < -DZ || btn(14), rt = lx > DZ || btn(15);
     if (ax.length > 6 && Math.abs(ax[6] || 0) > 0.5) { if (ax[6] < 0) lf = true; else rt = true; }
@@ -6849,7 +7017,8 @@ html.stove-player #v30skip{top:76px}
     for (var d in dirNow) {
       if (dirNow[d] !== prevDir[d]) {
         prevDir[d] = dirNow[d];
-        if (dirNow[d]) { onDir(d); holdKey(DIRKEY[d]); } else unholdKey(DIRKEY[d]);
+        if (dirNow[d]) { onDir(d); if (!activeMenu() && !(curUi() === 'cav' && buildOn())) holdKey(DIRKEY[d]); }
+        else unholdKey(DIRKEY[d]);
       }
     }
     for (var n = 0; n < NAMES.length; n++) {
@@ -6861,7 +7030,12 @@ html.stove-player #v30skip{top:76px}
       prevBtn[nm] = on;
     }
     var now = performance.now();
-    if (now - lastHi > 150) { lastHi = now; var m = activeMenu(); if (m) group(m.k, m.c, m.d); applyBadges(); }
+    if (now - lastHi > 180) {
+      lastHi = now;
+      var s = uiState();
+      if (s !== curU) { curU = s; uiT = now; onStateChange(); }
+      else if (dirtyAny) onDirty();
+    }
   }
 
   var __gplast = 0, __gpgap = 0;
