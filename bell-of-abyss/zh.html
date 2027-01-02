@@ -6514,4 +6514,363 @@ html.stove-player #v30skip{top:76px}
   }
 })();
 </script>
+<script id="gamepad-bridge">
+/* 🎮 Web Gamepad API 브리지 — 심연의 종 (5개 언어 공통).
+   블루투스 게임패드(JOYTRON MX FLEX 3 등 표준 XInput/HID) 입력을 기존 키보드 키 입력으로 합성한다.
+   기존 키보드·마우스·터치 조작과 게임 본체 코드는 한 줄도 바꾸지 않는다. */
+(function () {
+  'use strict';
+  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
+  var doc = document;
+  function $(id) { return doc.getElementById(id); }
+
+  var LANG = (doc.documentElement.lang || 'ko').toLowerCase();
+  function langKey() {
+    if (LANG === 'zht' || /^zh-(hant|tw|hk)/.test(LANG)) return 'zht';
+    if (LANG.indexOf('zh') === 0) return 'zh';
+    if (LANG.indexOf('ja') === 0) return 'ja';
+    if (LANG.indexOf('en') === 0) return 'en';
+    return 'ko';
+  }
+  var TXT = {
+    ko: ['🎮 게임패드 연결됨', '🎮 게임패드 연결 해제됨'],
+    en: ['🎮 Gamepad connected', '🎮 Gamepad disconnected'],
+    ja: ['🎮 ゲームパッド接続', '🎮 ゲームパッド切断'],
+    zh: ['🎮 手柄已连接', '🎮 手柄已断开'],
+    zht: ['🎮 手把已連線', '🎮 手把已斷線']
+  }[langKey()];
+
+  /* ---------- 연결 토스트 ---------- */
+  var toastEl = null, toastT = 0;
+  function toast(msg) {
+    try {
+      if (!toastEl) {
+        toastEl = doc.createElement('div');
+        toastEl.id = 'gpToast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.style.cssText = 'position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:99999;background:rgba(28,16,32,.94);color:#ffe38a;border:2px solid #ffd86b;border-radius:10px;padding:8px 16px;font:700 16px/1.35 Galmuri11,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;text-shadow:none;letter-spacing:0';
+        doc.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+      clearTimeout(toastT);
+      toastT = setTimeout(function () { toastEl.style.opacity = '0'; }, 2400);
+    } catch (e) {}
+  }
+
+  /* ---------- 선택 표시 스타일 ---------- */
+  try {
+    var st = doc.createElement('style');
+    st.id = 'gp-style';
+    st.textContent = '.gp-sel{outline:3px solid #ffd86b !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(255,216,107,.38) !important;filter:brightness(1.08) !important}body:not(.gp-on) .gp-badge{display:none !important}';
+    doc.head.appendChild(st);
+  } catch (e) {}
+
+/* ---------- 패드 연결 시 버튼 위 버튼명 배지(A/B/X/Y/LB/RB/LT/RT/SELECT) ---------- */
+  var BADGE_BG = { A: '#2f9e44', B: '#d64545', X: '#2f6fd6', Y: '#e0a11b', LB: '#6b4ea8', RB: '#6b4ea8', LT: '#5b4a8a', RT: '#5b4a8a', SELECT: '#44506a', START: '#44506a' };
+  function badge(btn, label, pos) {
+    if (!btn || !label) return null;
+    var reg = btn.__gpb || (btn.__gpb = {});
+    var el = reg[label];
+    if (el && el.isConnected) return el;
+    el = doc.createElement('span');
+    el.className = 'gp-badge';
+    el.textContent = label;
+    var multi = label.length > 1;
+    el.style.cssText = 'position:absolute;z-index:30;pointer-events:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;'
+      + 'font:800 ' + (multi ? '9px' : '12px') + '/1 Galmuri11,system-ui,sans-serif;letter-spacing:0;'
+      + 'color:' + (label === 'Y' ? '#1c1020' : '#fff') + ';background:' + (BADGE_BG[label] || '#444') + ';'
+      + 'border:2px solid #fff;border-radius:' + (multi ? '8px' : '50%') + ';'
+      + 'min-width:' + (multi ? '18px' : '19px') + ';height:' + (multi ? '15px' : '19px') + ';padding:0 2px;'
+      + 'text-shadow:' + (label === 'Y' ? 'none' : '0 1px 0 rgba(0,0,0,.45)') + ';box-shadow:0 1px 3px rgba(0,0,0,.55);white-space:nowrap';
+    var cs = getComputedStyle(btn);
+    if (cs.position === 'static') btn.style.position = 'relative';
+    if (pos === 'out') { el.style.right = '-9px'; el.style.top = '-9px'; }
+    else if (pos === 'tl') { el.style.left = '1px'; el.style.top = '1px'; }
+    else { el.style.right = '1px'; el.style.top = '1px'; }
+    btn.appendChild(el);
+    reg[label] = el;
+    return el;
+  }
+
+  /* ---------- 표시 상태 ---------- */
+  function isShown(el) {
+    if (!el || !el.isConnected) return false;
+    for (var p = el; p && p.nodeType === 1; p = p.parentElement) {
+      if (p.hidden) return false;
+      var cs = getComputedStyle(p);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    }
+    return true;
+  }
+
+  /* ---------- 키 입력 합성 (게임의 기존 keydown/keyup 핸들러가 그대로 처리) ---------- */
+  function keyOf(code) {
+    if (code.indexOf('Key') === 0) return code.slice(3).toLowerCase();
+    if (code.indexOf('Digit') === 0) return code.slice(5);
+    if (code === 'Space') return ' ';
+    if (code === 'ShiftLeft') return 'Shift';
+    return code;
+  }
+  var held = {};
+  function fire(type, code) {
+    var ev = null;
+    try { ev = new KeyboardEvent(type, { code: code, key: keyOf(code), bubbles: true, cancelable: true, repeat: false, view: window }); }
+    catch (e) {
+      try { ev = doc.createEvent('KeyboardEvent'); ev.initKeyboardEvent(type, true, true, window, keyOf(code), 0, '', false, ''); } catch (x) { ev = null; }
+    }
+    if (!ev) return;
+    try { if (ev.code !== code) Object.defineProperty(ev, 'code', { get: function () { return code; } }); } catch (x) {}
+    try { window.dispatchEvent(ev); } catch (x) {}
+  }
+  function holdKey(code) { if (held[code]) return; held[code] = 1; fire('keydown', code); }
+  function unholdKey(code) { if (!held[code]) return; delete held[code]; fire('keyup', code); }
+  function releaseAll() { var ks = Object.keys(held); for (var i = 0; i < ks.length; i++) unholdKey(ks[i]); }
+
+  /* ---------- 메뉴 선택(오버레이·타이틀·패널) ---------- */
+  var selEl = null;
+  function setSel(el) {
+    if (selEl === el) return;
+    if (selEl) { try { selEl.classList.remove('gp-sel'); } catch (e) {} }
+    selEl = el;
+    if (selEl) { try { selEl.classList.add('gp-sel'); } catch (e) {} }
+  }
+  function listButtons(container) {
+    if (!container) return [];
+    var all = container.querySelectorAll('button,[role="button"]'), out = [];
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i];
+      if (b.disabled || b.hidden) continue;
+      var hid = false;
+      for (var p = b; p && p !== container; p = p.parentElement) { if (p.hidden) { hid = true; break; } }
+      if (hid) continue;
+      var cs = getComputedStyle(b);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      var r = b.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      out.push(b);
+    }
+    return out;
+  }
+  function spatialMove(btns, cur, dir) {
+    if (!btns.length) return 0;
+    if (cur < 0 || cur >= btns.length) cur = 0;
+    var c = btns[cur].getBoundingClientRect();
+    var cx = (c.left + c.right) / 2, cy = (c.top + c.bottom) / 2;
+    var best = -1, bs = 1e9;
+    for (var i = 0; i < btns.length; i++) {
+      if (i === cur) continue;
+      var r = btns[i].getBoundingClientRect();
+      var x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+      var dx = x - cx, dy = y - cy, pri, sec;
+      if (dir === 'left' || dir === 'right') {
+        if (dir === 'left' ? dx > -6 : dx < 6) continue;
+        if (r.bottom <= c.top + 4 || r.top >= c.bottom - 4) continue;   /* 같은 줄 우선 */
+        pri = Math.abs(dx); sec = Math.abs(dy);
+      } else {
+        if (dir === 'up' ? dy > -6 : dy < 6) continue;
+        if (r.right <= c.left + 4 || r.left >= c.right - 4) continue;   /* 가로로 겹치는 아래/위 줄 */
+        pri = Math.abs(dy); sec = Math.abs(dx);
+      }
+      var score = pri + sec * 2.2;
+      if (score < bs) { bs = score; best = i; }
+    }
+    return best >= 0 ? best : cur;
+  }
+  var groups = {}, dirtyKeys = {};
+  function group(key, container, def) {
+    var g = groups[key];
+    if (!g) g = groups[key] = { idx: 0, fresh: true };
+    var bs = listButtons(container);
+    if (g.fresh || dirtyKeys[key]) {
+      delete dirtyKeys[key]; g.fresh = false;
+      var d = (typeof def === 'function') ? def(bs) : (def || 0);
+      g.idx = (d >= 0 && d < bs.length) ? d : 0;
+    }
+    if (g.idx >= bs.length) g.idx = Math.max(0, bs.length - 1);
+    g.bs = bs; g.el = bs.length ? bs[g.idx] : null;
+    setSel(g.el);
+    return g;
+  }
+  function watch(id, key) {
+    var el = $(id);
+    if (!el) return;
+    try { new MutationObserver(function () { dirtyKeys[key] = 1; }).observe(el, { childList: true, subtree: true }); } catch (e) {}
+  }
+  watch('ovb', 'ov'); watch('pick', 'pick'); watch('hub', 'hub'); watch('lpbox', 'lp'); watch('cavpanel', 'cavp');
+
+  /* ---------- 버튼 배지 배치 (연결 중일 때만 CSS 로 표시) ---------- */
+  function applyBadges() {
+    var sks = $('sks');
+    if (sks) {
+      var bs = sks.children, map = { Q: 'X', W: 'Y', E: 'LB', R: 'RB', V: 'RT', Sp: 'B' };
+      for (var i = 0; i < bs.length; i++) {
+        var kb = bs[i].children[2] ? bs[i].children[2].textContent : '';
+        if (map[kb]) badge(bs[i], map[kb]);
+      }
+    }
+    var bbs = $('bellBtns');
+    if (bbs) {
+      var bb = bbs.querySelectorAll('button[data-i]'), bl = ['X', 'Y', 'LB', 'RB'];
+      for (var j = 0; j < bb.length; j++) badge(bb[j], bl[+bb[j].dataset.i]);
+    }
+    var rp = $('bellReplay'); if (rp) badge(rp, 'LT');
+    var cf = $('cfkeys');
+    if (cf) {
+      var ck = cf.querySelectorAll('.cfkey'), cl = ['X', 'A', 'Y'];
+      for (var m = 0; m < ck.length; m++) badge(ck[m], cl[+ck[m].dataset.c]);
+    }
+    var ex = $('btnExitLoot'); if (ex) badge(ex, 'A', 'out');
+    var vt = $('vt'); if (vt) badge(vt, 'A', 'out');
+    var ca = $('cavact'); if (ca) badge(ca, 'A', 'out');
+    var ovb = $('ovb');
+    if (ovb) {
+      var gb = ovb.querySelectorAll('button.go');
+      for (var q = 0; q < gb.length; q++) badge(gb[q], 'A', 'out');
+    }
+  }
+  ['sks', 'ovb', 'bellBtns', 'cfkeys', 'vt', 'btnExitLoot', 'cavact'].forEach(function (id) {
+    try { new MutationObserver(function () { applyBadges(); }).observe($(id) || doc.body, { childList: true, subtree: true }); } catch (e) {}
+  });
+
+  /* ---------- 화면 상태 ---------- */
+  function uiState() {
+    if (isShown($('lpanel'))) return 'lp';
+    if (isShown($('ov'))) return 'ov';
+    if (isShown($('menu'))) return 'title';
+    if (isShown($('hub'))) return 'hub';
+    if (isShown($('cavpanel'))) return 'cavp';
+    if (isShown($('dlg'))) return 'dlg';
+    if (isShown($('cavfishui'))) return 'fish';
+    if (isShown($('bellBar'))) return 'bells';
+    if (isShown($('cav'))) return 'cav';
+    if (isShown($('hud'))) return 'play';
+    if (isShown($('vil'))) return 'town';
+    return 'other';
+  }
+  function defGo(bs) { for (var i = 0; i < bs.length; i++) if (bs[i].classList.contains('go')) return i; return 0; }
+  function defPick(bs) { var g = groups['pick']; return (g && g.idx < bs.length) ? g.idx : 0; }
+  function defPressed(bs) { for (var i = 0; i < bs.length; i++) if (bs[i].getAttribute('aria-pressed') === 'true') return i; return 0; }
+  function defHub(bs) {
+    var b = $('body');
+    if (b) { for (var i = 0; i < bs.length; i++) if (b.contains(bs[i])) return i; }
+    return 0;
+  }
+  function activeMenu() {
+    var ui = uiState();
+    if (ui === 'lp') return { k: 'lp', c: $('lpbox'), d: defPressed };
+    if (ui === 'ov') return { k: 'ov', c: $('ovb'), d: defGo };
+    if (ui === 'title') return { k: 'pick', c: $('pick'), d: defPick };
+    if (ui === 'hub') return { k: 'hub', c: $('hub'), d: defHub };
+    if (ui === 'cavp') return { k: 'cavp', c: $('cavpanel'), d: defGo };
+    return null;
+  }
+  function onDir(dir) {
+    var m = activeMenu();
+    if (!m) return;
+    var g = group(m.k, m.c, m.d);
+    if (!g.bs.length) return;
+    var ni = spatialMove(g.bs, g.idx, dir);
+    if (ni === g.idx && (dir === 'left' || dir === 'right')) ni = spatialMove(g.bs, g.idx, dir === 'left' ? 'up' : 'down');
+    if (ni !== g.idx) {
+      g.idx = ni; g.el = g.bs[ni]; setSel(g.el);
+      try { g.el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    }
+  }
+  function clickIn(m) {
+    if (!m) return;
+    var g = group(m.k, m.c, m.d);
+    if (g.el) { try { g.el.click(); } catch (e) {} }
+  }
+
+  /* ---------- 버튼 → 키/동작 ---------- */
+  var DIRKEY = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' };
+  var pressedCode = {};
+  function press(name) {
+    var ui = uiState();
+    var m = activeMenu();
+    if (name === 'A') {
+      if (ui === 'lp' || ui === 'ov' || ui === 'title' || ui === 'hub' || ui === 'cavp') { clickIn(m); return null; }
+      if (ui === 'fish') return 'Digit2';            /* 종유동 리듬낚시 · 가운데 라인 */
+      if (ui === 'play') {
+        var ex = $('btnExitLoot');
+        if (isShown(ex)) { try { ex.click(); } catch (e) {} return null; }  /* 승리 후 나가기 버튼 */
+      }
+      return 'KeyF';                                  /* 대화 넘기기 · 상호작용 · 확인 */
+    }
+    if (name === 'B') {
+      if (ui === 'lp' || ui === 'ov' || ui === 'hub' || ui === 'cavp' || ui === 'dlg' || ui === 'fish' || ui === 'cav') return 'Escape';
+      if (ui === 'play' || ui === 'bells' || ui === 'town') return 'Space';  /* 회피 */
+      return null;
+    }
+    if (name === 'START') return 'Escape';            /* 일시정지/메뉴 토글 · 모달 닫기 */
+    if (name === 'SELECT') {
+      if (ui === 'hub') { var hx = $('hx'); if (hx) hx.click(); return null; }
+      if (ui === 'town') { var eb = doc.querySelector('#vm button[data-o="1"]'); if (eb) eb.click(); return null; }
+      return null;
+    }
+    if (m) return null;                               /* 메뉴 열림 중에는 스킬 키 무시 */
+    if (name === 'X') { if (ui === 'fish' || ui === 'bells') return 'Digit1'; return 'KeyQ'; }
+    if (name === 'Y') { if (ui === 'bells') return 'Digit2'; if (ui === 'fish') return 'Digit3'; return 'KeyW'; }
+    if (name === 'LB') { if (ui === 'bells') return 'Digit3'; return 'KeyE'; }
+    if (name === 'RB') { if (ui === 'bells') return 'Digit4'; return 'KeyR'; }
+    if (name === 'LT') { if (ui === 'bells') return 'Digit0'; return 'Space'; }
+    if (name === 'RT') { if (ui === 'bells') return 'Digit0'; return 'KeyV'; }
+    return null;
+  }
+  function release(name) {
+    var c = pressedCode[name];
+    if (c) { delete pressedCode[name]; unholdKey(c); }
+  }
+
+  /* ---------- 매 프레임 폴링 ---------- */
+  var NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'SELECT', 'START'];
+  var IDX = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, SELECT: 8, START: 9 };
+  var prevBtn = {}, prevDir = { left: false, right: false, up: false, down: false };
+  var connected = false, lastHi = 0;
+
+  function tick() {
+    var pads = null;
+    try { pads = navigator.getGamepads ? navigator.getGamepads() : null; } catch (e) {}
+    var p = null;
+    if (pads) for (var i = 0; i < pads.length; i++) { var q = pads[i]; if (q && q.connected !== false && q.buttons && q.axes) { p = q; break; } }
+    if (!p) {
+      if (connected) { connected = false; releaseAll(); prevBtn = {}; doc.body.classList.remove('gp-on'); toast(TXT[1]); }
+      return;
+    }
+    if (!connected) { connected = true; doc.body.classList.add('gp-on'); applyBadges(); toast(TXT[0]); }
+
+    var ax = p.axes || [];
+    var lx = ax[0] || 0, ly = ax[1] || 0, DZ = 0.18;
+    function btn(i) { var x = p.buttons[i]; if (!x) return false; if (typeof x === 'object') return !!x.pressed || (x.value || 0) > 0.5; return !!x; }
+
+    var up = ly < -DZ || btn(12), dn = ly > DZ || btn(13), lf = lx < -DZ || btn(14), rt = lx > DZ || btn(15);
+    if (ax.length > 6 && Math.abs(ax[6] || 0) > 0.5) { if (ax[6] < 0) lf = true; else rt = true; }
+    if (ax.length > 7 && Math.abs(ax[7] || 0) > 0.5) { if (ax[7] < 0) up = true; else dn = true; }
+
+    var dirNow = { left: lf, right: rt, up: up, down: dn };
+    for (var d in dirNow) {
+      if (dirNow[d] !== prevDir[d]) {
+        prevDir[d] = dirNow[d];
+        if (dirNow[d]) { onDir(d); holdKey(DIRKEY[d]); } else unholdKey(DIRKEY[d]);
+      }
+    }
+    for (var n = 0; n < NAMES.length; n++) {
+      var nm = NAMES[n], on = btn(IDX[nm]);
+      if (on && !prevBtn[nm]) {
+        var code = press(nm);
+        if (code) { pressedCode[nm] = code; holdKey(code); }
+      } else if (!on && prevBtn[nm]) release(nm);
+      prevBtn[nm] = on;
+    }
+    var now = performance.now();
+    if (now - lastHi > 150) { lastHi = now; var m = activeMenu(); if (m) group(m.k, m.c, m.d); applyBadges(); }
+  }
+
+  var __gplast = 0, __gpgap = 0;
+  function loop() { var t = performance.now(); if (__gplast) { var g = t - __gplast; if (g > __gpgap) __gpgap = g; } __gplast = t; window.__gpGapMax = __gpgap; try { tick(); } catch (e) { window.__gpErr = String((e && e.stack) || e); } requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+  window.addEventListener('blur', function () { releaseAll(); });
+})();
+</script>
 </body></html>
