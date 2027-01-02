@@ -1,9 +1,9 @@
 // 심연의 종 (통합 다국어판) — 오프라인 캐싱 서비스워커.
-// 앱 셸(한국어·영어·일본어 HTML, 매니페스트, 아이콘)은 설치 시 캐시하고,
+// 앱 셸(다섯 언어 HTML, 매니페스트, 아이콘)은 설치 시 캐시하고,
 // BGM·더빙 오디오는 처음 요청될 때 캐시한다. 화면별로 캐시해 오프라인에서도 언어판을 그대로 연다.
-const CACHE = 'bell-of-abyss-multi-v10';
+const CACHE = 'bell-of-abyss-multi-v11';
 const SHELL = [
-  './', './index.html', './en.html', './ja.html',
+  './', './index.html', './en.html', './ja.html', './zh.html', './zht.html',
   './manifest.json',
   './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'
 ];

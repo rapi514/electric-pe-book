@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>심연의 종</title>
-<meta name="claude:search" content="쿼터뷰(아이소메트릭) 픽셀아트 핵앤슬래시 액션 RPG. 직업 4종 중 하나를 골라 기억 속 가족을 찾아 소문을 골라 따라가고, 길에서 동료를 하나씩 만나며 던전과 보스 레이드에 도전하고, 5명까지 함께 싸우며 인연을 쌓아 SR, SSR로 승급시킨다. 장판 회피·카운터·무력화·문양 기믹을 풀어 장비를 얻고 강화한다. 로스트아크, 디아블로 같은 게임. Isometric pixel art action RPG with boss raids.">
+<meta name="claude:search" content="쿼터뷰(아이소메트릭) 픽셀아트 핵앤슬래시 액션 RPG. 직업 4종 중 하나를 골라 기억 속 가족을 찾아 소문을 골라 따라가고, 길에서 동료를 하나씩 만나며 던전과 보스 레이드에 도전하고, 5명까지 함께 싸우며 인연을 쌓아 SR, SSR로 승급시킨다. 장판 회피·카운터·무력화·문양 기믹을 풀어 장비를 얻고 강화한다. Isometric pixel art action RPG with boss raids.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1c1020">
 <link rel="manifest" href="manifest.json">
@@ -109,12 +109,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <script>
 (function(){try{
-var files={ko:'index.html',en:'en.html',ja:'ja.html'},page='ko';
+var files={ko:'index.html',en:'en.html',ja:'ja.html',zh:'zh.html',zht:'zht.html'},page='ko';
 var q=new URLSearchParams(location.search),qt=q.get('text');
 var prefs=null;try{prefs=JSON.parse(localStorage.getItem('abyss-bell-prefs')||'null')}catch(e){}
 var target='';
 if(qt&&files[qt]&&qt!==page)target=files[qt];
 else if(page==='ko'&&!location.search&&prefs&&files[prefs.text]&&prefs.text!=='ko')target=files[prefs.text];
+else if(page==='ko'&&!location.search&&!prefs){var nl=navigator.languages||[navigator.language||'ko'];for(var ni=0;ni<nl.length;ni++){var n=nl[ni].toLowerCase(),g=n.slice(0,2);if(g==='ko')break;if(g==='ja'||g==='en'){target=files[g];break}if(g==='zh'){target=files[/tw|hk|mo|hant/.test(n)?'zht':'zh'];break}if(ni===nl.length-1)target=files.en}}
 if(target){var v=q.get('voice'),sv=q.get('stove'),ex=[];if(v)ex.push('voice='+encodeURIComponent(v));if(sv)ex.push('stove='+encodeURIComponent(sv));location.replace(target+(ex.length?'?'+ex.join('&'):''));}
 }catch(e){}})();
 </script>
@@ -344,7 +345,7 @@ function audioResume(){bgm.paused=false;if(ac&&ac.state==='suspended'&&!document
 function duckBgm(on,r=.25){if(!bgmG||!ac)return;try{const n=ac.currentTime;bgmG.gain.cancelScheduledValues(n);bgmG.gain.setValueAtTime(bgmG.gain.value,n);bgmG.gain.linearRampToValueAtTime(on?.3:1,n+r)}catch(e){bgmG.gain.value=on?.3:1}}
 let voiceA=null,voiceKey=null,lastVKey='',lastVT=0;
 function voiceEl(){if(!ac||!voiceG)return null;if(!voiceA){try{voiceA=new Audio();voiceA.preload='auto';const node=ac.createMediaElementSource(voiceA);node.connect(voiceG);voiceA.addEventListener('ended',()=>{voiceKey=null;duckBgm(false)})}catch(e){return null}}return voiceA}
-function playVoice(key){if(voiceLang!=='ko'&&voiceLang!=='en'&&voiceLang!=='ja')return false;if(!key||!VCLIP[key])return false;const a=voiceEl();if(!a)return false;const now=performance.now();if(key===lastVKey&&now-lastVT<800)return false;lastVKey=key;lastVT=now;try{a.pause();a.src='audio/voice/'+voiceLang+'/'+key+'.mp3';a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){return false}voiceKey=key;return true}
+function playVoice(key){if(voiceLang!=='ko'&&voiceLang!=='en'&&voiceLang!=='ja'&&voiceLang!=='zh')return false;if(!key||!VCLIP[key])return false;const a=voiceEl();if(!a)return false;const now=performance.now();if(key===lastVKey&&now-lastVT<800)return false;lastVKey=key;lastVT=now;try{a.pause();a.src='audio/voice/'+voiceLang+'/'+key+'.mp3';a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){return false}voiceKey=key;return true}
 function stopVoice(){if(voiceA)try{voiceA.pause()}catch(e){}voiceKey=null}
 const voiceBusy=()=>!!(voiceA&&!voiceA.paused&&!voiceA.ended);
 function voiceKeyFor(t,line){if(t.id){if(t.id==='road_w1'||t.id==='road_w2')return VCLIP[t.id]?t.id:null;const k=t.id+'_'+t.i;return VCLIP[k]?k:null}return VTEXT[line[1]]||null}
@@ -668,7 +669,7 @@ function paintMap(){if(bgT!==(SKY[W.th]?W.th:'x')&&VW)makeBg();mapC=mapC||mk(N*3
     for(let j=0;j<16;j++){const w=j<8?(j+1)*2:(16-j)*2;R(sx-w,sy+j,w*2,1,b)}
     for(let i=0;i<16;i++){R(sx-1-i,sy+(i>>1),1,1,'#ffffff20');R(sx+i,sy+(i>>1),1,1,'#ffffff14');R(sx-16+i,sy+8+(i>>1),1,1,'#1c102066');R(sx+15-i,sy+8+(i>>1),1,1,'#1c102066')}
     if(h>.7)for(let i=0;i<8;i++)R(sx-6+i+(h*4|0),sy+5+((i*h*3)|0)%5,1,1,'#1c102077');
-    if(h<.16){const m=W.kind==='bell'?'#8c3a44':W.th==='well'?'#7fd0c8':W.th==='jail'?'#a05a3c':(THP[W.th]&&THP[W.th].moss||'#6f9458');for(let i=0;i<14;i++)R(sx-8+hash(i,x)*16,sy+4+hash(y,i)*8,2,1,m)}
+    if(h<.16){const m=W.kind==='bell'?'#8c3a44':W.th==='well'?'#7fd0c8':W.th==='jail'?'#a05a3c':THP[W.th]&&THP[W.th].moss||'#6f9458';for(let i=0;i<14;i++)R(sx-8+hash(i,x)*16,sy+4+hash(y,i)*8,2,1,m)}
     if(W.kind==='bell'){const d=Math.hypot(x+.5-32,y+.5-32);if((d>4.4&&d<5.4)||(d>8.4&&d<9.3)){R(sx-5,sy+7,10,2,'#5cc4a2');R(sx-1,sy+4,2,8,'#5cc4a2')}}
     if(W.th==='well'&&h>.38&&h<.56){for(let j=2;j<14;j++){const w=(j<8?j:15-j)*2-1;R(sx-w,sy+j,w*2,1,j<5?'#3f9a98':'#2f8088')}R(sx-6,sy+6,8,1,'#a8efe4');R(sx+1,sy+9,6,1,'#a8efe4')}
     if(W.th==='mirror'&&h>.3&&h<.52){for(let j=2;j<14;j++){const w=(j<8?j:15-j)*2-1;R(sx-w,sy+j,w*2,1,j<7?'#b4c0e4':'#94a2cc')}for(let i=0;i<7;i++)R(sx-7+i,sy+10-(i>>1),2,1,'#f4f6ff')}
@@ -1333,16 +1334,16 @@ addEventListener('resize',()=>{resize();snapCam()});
 resize();camp(0);applyMute();if(document.fonts){document.fonts.load('bold 12px Galmuri11','가1');document.fonts.load('10px Galmuri9','가1')}
 /* ---------- 다국어 자막·더빙 ---------- */
 var ABYSS_PAGE='ko';
-var LANG_FILES={ko:'index.html',en:'en.html',ja:'ja.html'};
-var L10N={"code": "KO", "voiceSuffix": "음성", "badgeAria": "자막·더빙 언어 선택", "panelTitle": "🌐 자막 · 더빙 언어", "subLabel": "자막 / Subtitles / 字幕", "voiceLabel": "더빙 / Voice / 音声", "names": {"ko": "한국어", "en": "English", "ja": "日本語"}, "off": "OFF", "close": "닫기", "pauseBtn": "🌐 자막·더빙", "menuBtn": "🌐 언어", "dialogAria": "언어·더빙 선택", "offText": "OFF (더빙 없음)", "rowSub": "자막 언어", "rowVoice": "더빙 언어"};
+var LANG_FILES={ko:'index.html',en:'en.html',ja:'ja.html',zh:'zh.html',zht:'zht.html'};
+var L10N={"code": "KO", "voiceSuffix": "음성", "badgeAria": "자막·더빙 언어 선택", "panelTitle": "🌐 자막 · 더빙 언어", "subLabel": "자막 / Subtitles / 字幕", "voiceLabel": "더빙 / Voice / 音声", "names": {"ko":"한국어","en":"English","ja":"日本語","zh":"简体中文","zht":"繁體中文"}, "off": "OFF", "close": "닫기", "pauseBtn": "🌐 자막·더빙", "menuBtn": "🌐 언어", "dialogAria": "언어·더빙 선택", "offText": "OFF (더빙 없음)", "rowSub": "자막 언어", "rowVoice": "더빙 언어"};
 var voiceLang=(function(){
   try{
     var qv=new URLSearchParams(location.search).get('voice');
-    if(qv==='ko'||qv==='en'||qv==='ja'||qv==='off')return qv;
+    if(qv==='ko'||qv==='en'||qv==='ja'||qv==='zh'||qv==='off')return qv;
     var p=JSON.parse(localStorage.getItem('abyss-bell-prefs')||'null');
-    if(p&&(p.voice==='ko'||p.voice==='en'||p.voice==='ja'||p.voice==='off'))return p.voice;
+    if(p&&(p.voice==='ko'||p.voice==='en'||p.voice==='ja'||p.voice==='zh'||p.voice==='off'))return p.voice;
   }catch(e){}
-  return ABYSS_PAGE;
+  return ABYSS_PAGE==='zht'?'zh':ABYSS_PAGE;
 })();
 function saveLangPrefs(textLang){
   try{localStorage.setItem('abyss-bell-prefs',JSON.stringify({text:textLang||ABYSS_PAGE,voice:voiceLang}))}catch(e){}
@@ -1361,7 +1362,7 @@ function refreshLangUI(){
 function selectTextLang(lang){
   if(lang===ABYSS_PAGE||!LANG_FILES[lang])return;
   saveLangPrefs(lang);
-  location.href=LANG_FILES[lang]+'?voice='+encodeURIComponent(voiceLang);
+  var ex=['voice='+encodeURIComponent(voiceLang)];try{var sv=new URLSearchParams(location.search).get('stove');if(sv)ex.push('stove='+encodeURIComponent(sv))}catch(e){}location.href=LANG_FILES[lang]+'?'+ex.join('&');
 }
 function selectVoiceLang(lang){
   if(lang===voiceLang)return;
@@ -1382,13 +1383,13 @@ function buildLangPanel(){
   var h=document.createElement('h2');h.textContent=L10N.panelTitle;box.appendChild(h);
   var sl=document.createElement('p');sl.className='lpl';sl.textContent=L10N.subLabel;box.appendChild(sl);
   langRowText=document.createElement('div');langRowText.className='lrow';langRowText.id='lptext';box.appendChild(langRowText);
-  ['ko','en','ja'].forEach(function(l){
+  ['ko','en','ja','zh','zht'].forEach(function(l){
     langRowText.appendChild(langMakeBtn(L10N.names[l],l,function(){selectTextLang(l)},L10N.rowSub+': '+L10N.names[l]));
   });
   var vl=document.createElement('p');vl.className='lpl';vl.textContent=L10N.voiceLabel;box.appendChild(vl);
   langRowVoice=document.createElement('div');langRowVoice.className='lrow';langRowVoice.id='lpvoice';box.appendChild(langRowVoice);
-  ['ko','en','ja','off'].forEach(function(l){
-    langRowVoice.appendChild(langMakeBtn(l==='off'?L10N.off:L10N.names[l],l,function(){selectVoiceLang(l)},L10N.rowVoice+': '+(l==='off'?L10N.offText:L10N.names[l])));
+  ['ko','en','ja','zh','off'].forEach(function(l){
+    langRowVoice.appendChild(langMakeBtn(l==='off'?L10N.off:l==='zh'?'中文':L10N.names[l],l,function(){selectVoiceLang(l)},L10N.rowVoice+': '+(l==='off'?L10N.offText:L10N.names[l])));
   });
   var act=document.createElement('div');act.className='lrow lpact';
   var cl=document.createElement('button');cl.type='button';cl.className='go';cl.id='lpclose';cl.textContent=L10N.close;cl.onclick=closeLangPanel;
@@ -5916,6 +5917,7 @@ function v30EpiDraw(t,dt){
   ctx.fillStyle='#000';ctx.fillRect(0,0,cw,bar);ctx.fillRect(0,chh-bar,cw,bar);
 }
 
+
 /* ============================================================
    v3.3 — 종막: 마왕마다 바뀌는 전장 · 막간 연출 · 음악 · 목소리 · 탄막
    ============================================================ */
@@ -6039,6 +6041,7 @@ var _v33Vict=v30Victory;v30Victory=function(){if(V33.on&&V30R.on&&!V33.seen){V33
 var _v33FinG=v30FinishGate;v30FinishGate=function(ok){var r=_v33FinG(ok);if(r&&!ok){var k=V33.cp3;v33Reset();V33.cp3=k;var b=$('v30cp');if(k&&b)b.textContent=V33T.retry}return r};
 var _v33Camp=camp;camp=function(h){var z=V33.on;V33.on=0;V33.cp3=0;v33Reset();if(z)resize();return _v33Camp(h)};
 var _v33Pick=bgmPick;bgmPick=function(){if(V33.on&&cur===9&&mode==='play')return V33.bg;return _v33Pick()};
+
 requestAnimationFrame(frame);
 }
 </script>
@@ -6407,6 +6410,7 @@ requestAnimationFrame(frame);
 }
 
 </style>
+
 <style id="stovecss">
 /* STOVE 웹플레이어(상단 64px 컨트롤러) 안에서만 적용. 일반 브라우저·PLAYINIT·itch.io에서는 html.stove-player 클래스가 없어 기존 레이아웃 그대로. */
 html.stove-player #title{padding-top:calc(5vh + 64px)}

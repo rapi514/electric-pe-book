@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>深淵の鐘</title>
-<meta name="claude:search" content="クォータービュー（アイソメトリック）ピクセルアートのハック＆スラッシュ・アクションRPG。4職から一つを選び、記憶の中の家族を探して噂を追い、道で仲間と一人ずつ出会い、ダンジョンとボスのレイドに挑む。5人まで一緒に戦って絆を深め、SR、SSRへ昇格。床ギミック回避・カウンター・無力化・紋様ギミックを解いて装備を得て強化する。ロストアーク、ディアブロのようなゲーム。Isometric pixel art action RPG with boss raids.">
+<meta name="claude:search" content="クォータービュー（アイソメトリック）ピクセルアートのハック＆スラッシュ・アクションRPG。4職から一つを選び、記憶の中の家族を探して噂を追い、道で仲間と一人ずつ出会い、ダンジョンとボスのレイドに挑む。5人まで一緒に戦って絆を深め、SR、SSRへ昇格。床ギミック回避・カウンター・無力化・紋様ギミックを解いて装備を得て強化する。Isometric pixel art action RPG with boss raids.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1c1020">
 <link rel="manifest" href="manifest.json">
@@ -109,7 +109,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <script>
 (function(){try{
-var files={ko:'index.html',en:'en.html',ja:'ja.html'},page='ja';
+var files={ko:'index.html',en:'en.html',ja:'ja.html',zh:'zh.html',zht:'zht.html'},page='ja';
 var q=new URLSearchParams(location.search),qt=q.get('text');
 var prefs=null;try{prefs=JSON.parse(localStorage.getItem('abyss-bell-prefs')||'null')}catch(e){}
 var target='';
@@ -436,7 +436,7 @@ function audioResume(){bgm.paused=false;if(ac&&ac.state==='suspended'&&!document
 function duckBgm(on,r=.25){if(!bgmG||!ac)return;try{const n=ac.currentTime;bgmG.gain.cancelScheduledValues(n);bgmG.gain.setValueAtTime(bgmG.gain.value,n);bgmG.gain.linearRampToValueAtTime(on?.3:1,n+r)}catch(e){bgmG.gain.value=on?.3:1}}
 let voiceA=null,voiceKey=null,lastVKey='',lastVT=0;
 function voiceEl(){if(!ac||!voiceG)return null;if(!voiceA){try{voiceA=new Audio();voiceA.preload='auto';const node=ac.createMediaElementSource(voiceA);node.connect(voiceG);voiceA.addEventListener('ended',()=>{voiceKey=null;duckBgm(false)})}catch(e){return null}}return voiceA}
-function playVoice(key){if(voiceLang!=='ko'&&voiceLang!=='en'&&voiceLang!=='ja')return false;if(!key||!VCLIP[key])return false;const a=voiceEl();if(!a)return false;const now=performance.now();if(key===lastVKey&&now-lastVT<800)return false;lastVKey=key;lastVT=now;try{a.pause();a.src='audio/voice/'+voiceLang+'/'+key+'.mp3';a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){return false}voiceKey=key;return true}
+function playVoice(key){if(voiceLang!=='ko'&&voiceLang!=='en'&&voiceLang!=='ja'&&voiceLang!=='zh')return false;if(!key||!VCLIP[key])return false;const a=voiceEl();if(!a)return false;const now=performance.now();if(key===lastVKey&&now-lastVT<800)return false;lastVKey=key;lastVT=now;try{a.pause();a.src='audio/voice/'+voiceLang+'/'+key+'.mp3';a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){return false}voiceKey=key;return true}
 function stopVoice(){if(voiceA)try{voiceA.pause()}catch(e){}voiceKey=null}
 const voiceBusy=()=>!!(voiceA&&!voiceA.paused&&!voiceA.ended);
 function voiceKeyFor(t,line){if(t.id){if(t.id==='road_w1'||t.id==='road_w2')return VCLIP[t.id]?t.id:null;const k=t.id+'_'+t.i;return VCLIP[k]?k:null}return VTEXT[line[1]]||null}
@@ -760,7 +760,7 @@ function paintMap(){if(bgT!==(SKY[W.th]?W.th:'x')&&VW)makeBg();mapC=mapC||mk(N*3
     for(let j=0;j<16;j++){const w=j<8?(j+1)*2:(16-j)*2;R(sx-w,sy+j,w*2,1,b)}
     for(let i=0;i<16;i++){R(sx-1-i,sy+(i>>1),1,1,'#ffffff20');R(sx+i,sy+(i>>1),1,1,'#ffffff14');R(sx-16+i,sy+8+(i>>1),1,1,'#1c102066');R(sx+15-i,sy+8+(i>>1),1,1,'#1c102066')}
     if(h>.7)for(let i=0;i<8;i++)R(sx-6+i+(h*4|0),sy+5+((i*h*3)|0)%5,1,1,'#1c102077');
-    if(h<.16){const m=W.kind==='bell'?'#8c3a44':W.th==='well'?'#7fd0c8':W.th==='jail'?'#a05a3c':(THP[W.th]&&THP[W.th].moss||'#6f9458');for(let i=0;i<14;i++)R(sx-8+hash(i,x)*16,sy+4+hash(y,i)*8,2,1,m)}
+    if(h<.16){const m=W.kind==='bell'?'#8c3a44':W.th==='well'?'#7fd0c8':W.th==='jail'?'#a05a3c':THP[W.th]&&THP[W.th].moss||'#6f9458';for(let i=0;i<14;i++)R(sx-8+hash(i,x)*16,sy+4+hash(y,i)*8,2,1,m)}
     if(W.kind==='bell'){const d=Math.hypot(x+.5-32,y+.5-32);if((d>4.4&&d<5.4)||(d>8.4&&d<9.3)){R(sx-5,sy+7,10,2,'#5cc4a2');R(sx-1,sy+4,2,8,'#5cc4a2')}}
     if(W.th==='well'&&h>.38&&h<.56){for(let j=2;j<14;j++){const w=(j<8?j:15-j)*2-1;R(sx-w,sy+j,w*2,1,j<5?'#3f9a98':'#2f8088')}R(sx-6,sy+6,8,1,'#a8efe4');R(sx+1,sy+9,6,1,'#a8efe4')}
     if(W.th==='mirror'&&h>.3&&h<.52){for(let j=2;j<14;j++){const w=(j<8?j:15-j)*2-1;R(sx-w,sy+j,w*2,1,j<7?'#b4c0e4':'#94a2cc')}for(let i=0;i<7;i++)R(sx-7+i,sy+10-(i>>1),2,1,'#f4f6ff')}
@@ -1425,16 +1425,16 @@ addEventListener('resize',()=>{resize();snapCam()});
 resize();camp(0);applyMute();if(document.fonts){document.fonts.load('bold 12px "DotGothic16","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif','あ1');document.fonts.load('10px "DotGothic16","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif','あ1')}
 /* ---------- 다국어 자막·더빙 ---------- */
 var ABYSS_PAGE='ja';
-var LANG_FILES={ko:'index.html',en:'en.html',ja:'ja.html'};
-var L10N={"code": "JA", "voiceSuffix": "音声", "badgeAria": "字幕・音声の言語を選ぶ", "panelTitle": "🌐 字幕・音声", "subLabel": "字幕 / Subtitles", "voiceLabel": "音声 / Voice", "names": {"ko": "韓国語", "en": "English", "ja": "日本語"}, "off": "OFF", "close": "閉じる", "pauseBtn": "🌐 字幕・音声", "menuBtn": "🌐 言語", "dialogAria": "言語・音声の設定", "offText": "OFF（音声なし）", "rowSub": "字幕の言語", "rowVoice": "音声の言語"};
+var LANG_FILES={ko:'index.html',en:'en.html',ja:'ja.html',zh:'zh.html',zht:'zht.html'};
+var L10N={"code": "JA", "voiceSuffix": "音声", "badgeAria": "字幕・音声の言語を選ぶ", "panelTitle": "🌐 字幕・音声", "subLabel": "字幕 / Subtitles", "voiceLabel": "音声 / Voice", "names": {"ko":"한국어","en":"English","ja":"日本語","zh":"简体中文","zht":"繁體中文"}, "off": "OFF", "close": "閉じる", "pauseBtn": "🌐 字幕・音声", "menuBtn": "🌐 言語", "dialogAria": "言語・音声の設定", "offText": "OFF（音声なし）", "rowSub": "字幕の言語", "rowVoice": "音声の言語"};
 var voiceLang=(function(){
   try{
     var qv=new URLSearchParams(location.search).get('voice');
-    if(qv==='ko'||qv==='en'||qv==='ja'||qv==='off')return qv;
+    if(qv==='ko'||qv==='en'||qv==='ja'||qv==='zh'||qv==='off')return qv;
     var p=JSON.parse(localStorage.getItem('abyss-bell-prefs')||'null');
-    if(p&&(p.voice==='ko'||p.voice==='en'||p.voice==='ja'||p.voice==='off'))return p.voice;
+    if(p&&(p.voice==='ko'||p.voice==='en'||p.voice==='ja'||p.voice==='zh'||p.voice==='off'))return p.voice;
   }catch(e){}
-  return ABYSS_PAGE;
+  return ABYSS_PAGE==='zht'?'zh':ABYSS_PAGE;
 })();
 function saveLangPrefs(textLang){
   try{localStorage.setItem('abyss-bell-prefs',JSON.stringify({text:textLang||ABYSS_PAGE,voice:voiceLang}))}catch(e){}
@@ -1453,7 +1453,7 @@ function refreshLangUI(){
 function selectTextLang(lang){
   if(lang===ABYSS_PAGE||!LANG_FILES[lang])return;
   saveLangPrefs(lang);
-  location.href=LANG_FILES[lang]+'?voice='+encodeURIComponent(voiceLang);
+  var ex=['voice='+encodeURIComponent(voiceLang)];try{var sv=new URLSearchParams(location.search).get('stove');if(sv)ex.push('stove='+encodeURIComponent(sv))}catch(e){}location.href=LANG_FILES[lang]+'?'+ex.join('&');
 }
 function selectVoiceLang(lang){
   if(lang===voiceLang)return;
@@ -1474,13 +1474,13 @@ function buildLangPanel(){
   var h=document.createElement('h2');h.textContent=L10N.panelTitle;box.appendChild(h);
   var sl=document.createElement('p');sl.className='lpl';sl.textContent=L10N.subLabel;box.appendChild(sl);
   langRowText=document.createElement('div');langRowText.className='lrow';langRowText.id='lptext';box.appendChild(langRowText);
-  ['ko','en','ja'].forEach(function(l){
+  ['ko','en','ja','zh','zht'].forEach(function(l){
     langRowText.appendChild(langMakeBtn(L10N.names[l],l,function(){selectTextLang(l)},L10N.rowSub+': '+L10N.names[l]));
   });
   var vl=document.createElement('p');vl.className='lpl';vl.textContent=L10N.voiceLabel;box.appendChild(vl);
   langRowVoice=document.createElement('div');langRowVoice.className='lrow';langRowVoice.id='lpvoice';box.appendChild(langRowVoice);
-  ['ko','en','ja','off'].forEach(function(l){
-    langRowVoice.appendChild(langMakeBtn(l==='off'?L10N.off:L10N.names[l],l,function(){selectVoiceLang(l)},L10N.rowVoice+': '+(l==='off'?L10N.offText:L10N.names[l])));
+  ['ko','en','ja','zh','off'].forEach(function(l){
+    langRowVoice.appendChild(langMakeBtn(l==='off'?L10N.off:l==='zh'?'中文':L10N.names[l],l,function(){selectVoiceLang(l)},L10N.rowVoice+': '+(l==='off'?L10N.offText:L10N.names[l])));
   });
   var act=document.createElement('div');act.className='lrow lpact';
   var cl=document.createElement('button');cl.type='button';cl.className='go';cl.id='lpclose';cl.textContent=L10N.close;cl.onclick=closeLangPanel;
@@ -6008,10 +6008,11 @@ function v30EpiDraw(t,dt){
   ctx.fillStyle='#000';ctx.fillRect(0,0,cw,bar);ctx.fillRect(0,chh-bar,cw,bar);
 }
 
+
 /* ============================================================
    v3.3 — 종막: 마왕마다 바뀌는 전장 · 막간 연출 · 음악 · 목소리 · 탄막
    ============================================================ */
-var V33T={"act": ["第1幕", "第2幕", "第3幕", "第4幕", "第5幕", "終幕"], "who": {"master": "師匠", "mother": "母", "child": "ボミ"}, "place": ["燃える城門", "水に沈む鐘楼", "割れた鏡の間", "終わらない冬", "崩れゆく空", "深淵の玉座"], "skip": "タップで進む", "fin": "終幕", "finsub": "最後の鐘", "cards": ["灰になった家", "呑み込まれた名たち", "最後の鐘"], "card": "第{n}章", "last": "今だ！最後の一撃", "dm": ["火の粉の渦", "嘆きの波紋", "鏡の雨", "凍てつく花", "崩れゆく空", "呑み込んだ鐘"], "graze": "かすり", "names": ["母", "ボミ", "師匠", "私たちの家", "夕餉", "名"], "over": "耐え切った！", "hint": "光る点があなたの体。弾の間を抜けて", "retry": "終幕から"},V33L={"open": ["master", "五つの門がある。門ごとに、お前からすべてを奪ったあの夜が一片ずつ立っている。"], "g1_in": ["ash", "引き返せ。この門の向こうには、灰しか残っていない。"], "g1_hf": ["ash", "燃え尽きたものは、二度と灯らない！"], "g1_die": ["ash", "その火種は……まだ、消えていなかったか。"], "g2_in": ["wail", "聞こえるか。この鐘の音は、帰らぬ者たちの慟哭だ。"], "g2_hf": ["wail", "もっと大きく鳴らせ。誰一人、忘れぬように！"], "g2_die": ["wail", "ああ……ようやく、静かになった。"], "g3_in": ["mirror", "私はお前が置き去りにした顔だ。私を斬れば、お前も痛む。"], "g3_hf": ["mirror", "どちらが本物か、お前は分かっているのか？"], "g3_die": ["mirror", "そうか。お前が……本物だったのだな。"], "g4_in": ["frost", "止まれ。凍りついたものは、もう失わない。"], "g4_hf": ["frost", "この冬は、終わったことなどない！"], "g4_die": ["frost", "春が……来るのか。"], "g5_in": ["herald", "あのお方が目覚められた。お前の名も、まもなく鐘の中へ落ちる。"], "g5_hf": ["herald", "ひざまずけ！天が崩れる！"], "g5_die": ["herald", "遅かった。最後の鐘が、鳴る。"], "g6_in1": ["abyss", "私は鐘を呑み込んだ。お前の家族を呑み込んだ。お前の夜を呑み込んだ。"], "g6_in2": ["abyss", "今、残っているのは、お前一人だけだ。"], "g6_p2": ["abyss", "赤く鳴け、深淵よ！"], "end0": ["master", "世界の最後の鐘が鳴る。この鐘が止むまで、お前の火を守り抜け。"], "end1": ["abyss", "灰になった家を、覚えているか。"], "end2": ["abyss", "呑み込まれた名たちが、お前を呼んでいる。"], "end3": ["abyss", "最後の鐘の音だ。共に消えろ！"], "end_s": ["master", "教えた通りにしなさい。遅くはない。"], "end_m": ["mother", "大丈夫だよ。夕餉は、まだ冷めていないからね。"], "end_b": ["child", "そこからは一緒に歌うんだよ。いち、に、さん！"], "g6_die": ["abyss", "火とは……こんなに温かいものだったか。"]};
+var V33T={"act": ["第一幕", "第二幕", "第三幕", "第四幕", "第五幕", "終幕"], "who": {"master": "師匠", "mother": "母", "child": "ボミ"}, "place": ["燃える城門", "水に沈んだ鐘楼", "割れた鏡の間", "終わらない冬", "崩れる空", "深淵の玉座"], "skip": "押すと進みます", "fin": "終幕", "finsub": "最後の鐘", "cards": ["灰になった家", "呑まれた名前たち", "最後の鐘"], "card": "第{n}章", "last": "今だ！最後の一撃", "dm": ["火の粉の渦", "嘆きの波紋", "鏡の雨", "凍る花", "崩れる空", "呑まれた鐘"], "graze": "かすり", "names": ["母", "ボミ", "師匠", "我が家", "晩ごはん", "名前"], "over": "耐えきった！", "hint": "光る点が体です。弾の間を抜けてください", "retry": "終幕から"},V33L={"open": ["master", "五つの門がある。門ごとに、お前からすべてを奪ったあの夜が、ひとかけらずつ立っている。"], "g1_in": ["ash", "引き返せ。この門の先には、灰しか残っていない。"], "g1_hf": ["ash", "燃え尽きたものは、二度と灯らない！"], "g1_die": ["ash", "その火種は…まだ、消えていなかったのか。"], "g2_in": ["wail", "聞こえるか。この鐘の音は、帰れなかった者たちの泣き声だ。"], "g2_hf": ["wail", "もっと大きく鳴れ。誰も、忘れられぬように！"], "g2_die": ["wail", "ああ…やっと、静かになった。"], "g3_in": ["mirror", "私は、お前が置いてきた顔だ。私を斬れば、お前も痛むだろう。"], "g3_hf": ["mirror", "どちらが本物か、お前は知っているのか？"], "g3_die": ["mirror", "そうか。お前が…本物だったのだな。"], "g4_in": ["frost", "止まれ。凍りついたものは、もう何も失わない。"], "g4_hf": ["frost", "この冬は、一度も終わっていない！"], "g4_die": ["frost", "春が…来るのか。"], "g5_in": ["herald", "あの方が目覚められた。お前の名も、まもなく鐘の中へ落ちるだろう。"], "g5_hf": ["herald", "ひざまずけ！空が崩れ落ちる！"], "g5_die": ["herald", "遅かった。最後の鐘が、鳴る。"], "g6_in1": ["abyss", "我は鐘を呑んだ。お前の家族を呑んだ。お前の夜を呑んだ。"], "g6_in2": ["abyss", "もう残っているのは、お前ひとりだけだ。"], "g6_p2": ["abyss", "赤く泣け、深淵よ！"], "end0": ["master", "この世の最後の鐘が鳴る。鐘が止むまで、お前の火を守れ。"], "end1": ["abyss", "灰になった家を、覚えているか。"], "end2": ["abyss", "呑まれた名前たちが、お前を呼んでいる。"], "end3": ["abyss", "最後の鐘の音だ。共に、消え去れ！"], "end_s": ["master", "教えた通りにやれ。遅くはない。"], "end_m": ["mother", "大丈夫。晩ごはんは、まだ冷めていないわ。"], "end_b": ["child", "そこからは、一緒に歌うの。いち、に、さん！"], "g6_die": ["abyss", "火は…こんなに、あたたかかったのか。"]};
 for(var v33i=1;v33i<=7;v33i++)BGM_FILES['f'+v33i]='audio/bgm/bgm_f'+v33i+'.mp3';
 for(var v33k in V33L)VCLIP['v33_'+v33k]=1;
 var V33={on:0,bg:'f1',b:[],gate:1,next:0,hf:{},p3:0,fin:0,cp3:0,floor:0,card:null,gz:0,cine:0,toll:0,lit:0};
@@ -6131,6 +6132,7 @@ var _v33Vict=v30Victory;v30Victory=function(){if(V33.on&&V30R.on&&!V33.seen){V33
 var _v33FinG=v30FinishGate;v30FinishGate=function(ok){var r=_v33FinG(ok);if(r&&!ok){var k=V33.cp3;v33Reset();V33.cp3=k;var b=$('v30cp');if(k&&b)b.textContent=V33T.retry}return r};
 var _v33Camp=camp;camp=function(h){var z=V33.on;V33.on=0;V33.cp3=0;v33Reset();if(z)resize();return _v33Camp(h)};
 var _v33Pick=bgmPick;bgmPick=function(){if(V33.on&&cur===9&&mode==='play')return V33.bg;return _v33Pick()};
+
 requestAnimationFrame(frame);
 }
 </script>
@@ -6499,6 +6501,7 @@ requestAnimationFrame(frame);
 }
 
 </style>
+
 <style id="stovecss">
 /* STOVE 웹플레이어(상단 64px 컨트롤러) 안에서만 적용. 일반 브라우저·PLAYINIT·itch.io에서는 html.stove-player 클래스가 없어 기존 레이아웃 그대로. */
 html.stove-player #title{padding-top:calc(5vh + 64px)}

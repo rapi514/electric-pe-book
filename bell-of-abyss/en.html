@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bell of Abyss</title>
-<meta name="claude:search" content="Quarter-view (isometric) pixel art hack-and-slash action RPG. Pick one of four classes and follow rumors to find the family you remember, meeting companions one by one along the road, challenging dungeons and boss raids, and fighting with up to five allies while deepening bonds to promote them to SR and SSR. Dodge ground markers, land counters, stagger bosses, and solve sigil puzzles to win and upgrade gear. Like Lost Ark or Diablo. Isometric pixel art action RPG with boss raids.">
+<meta name="claude:search" content="Quarter-view (isometric) pixel art hack-and-slash action RPG. Pick one of four classes and follow rumors to find the family you remember, meeting companions one by one along the road, challenging dungeons and boss raids, and fighting with up to five allies while deepening bonds to promote them to SR and SSR. Dodge ground markers, land counters, stagger bosses, and solve sigil puzzles to win and upgrade gear. Isometric pixel art action RPG with boss raids.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1c1020">
 <link rel="manifest" href="manifest.json">
@@ -109,7 +109,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <script>
 (function(){try{
-var files={ko:'index.html',en:'en.html',ja:'ja.html'},page='en';
+var files={ko:'index.html',en:'en.html',ja:'ja.html',zh:'zh.html',zht:'zht.html'},page='en';
 var q=new URLSearchParams(location.search),qt=q.get('text');
 var prefs=null;try{prefs=JSON.parse(localStorage.getItem('abyss-bell-prefs')||'null')}catch(e){}
 var target='';
@@ -344,7 +344,7 @@ function audioResume(){bgm.paused=false;if(ac&&ac.state==='suspended'&&!document
 function duckBgm(on,r=.25){if(!bgmG||!ac)return;try{const n=ac.currentTime;bgmG.gain.cancelScheduledValues(n);bgmG.gain.setValueAtTime(bgmG.gain.value,n);bgmG.gain.linearRampToValueAtTime(on?.3:1,n+r)}catch(e){bgmG.gain.value=on?.3:1}}
 let voiceA=null,voiceKey=null,lastVKey='',lastVT=0;
 function voiceEl(){if(!ac||!voiceG)return null;if(!voiceA){try{voiceA=new Audio();voiceA.preload='auto';const node=ac.createMediaElementSource(voiceA);node.connect(voiceG);voiceA.addEventListener('ended',()=>{voiceKey=null;duckBgm(false)})}catch(e){return null}}return voiceA}
-function playVoice(key){if(voiceLang!=='ko'&&voiceLang!=='en'&&voiceLang!=='ja')return false;if(!key||!VCLIP[key])return false;const a=voiceEl();if(!a)return false;const now=performance.now();if(key===lastVKey&&now-lastVT<800)return false;lastVKey=key;lastVT=now;try{a.pause();a.src='audio/voice/'+voiceLang+'/'+key+'.mp3';a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){return false}voiceKey=key;return true}
+function playVoice(key){if(voiceLang!=='ko'&&voiceLang!=='en'&&voiceLang!=='ja'&&voiceLang!=='zh')return false;if(!key||!VCLIP[key])return false;const a=voiceEl();if(!a)return false;const now=performance.now();if(key===lastVKey&&now-lastVT<800)return false;lastVKey=key;lastVT=now;try{a.pause();a.src='audio/voice/'+voiceLang+'/'+key+'.mp3';a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){return false}voiceKey=key;return true}
 function stopVoice(){if(voiceA)try{voiceA.pause()}catch(e){}voiceKey=null}
 const voiceBusy=()=>!!(voiceA&&!voiceA.paused&&!voiceA.ended);
 function voiceKeyFor(t,line){if(t.id){if(t.id==='road_w1'||t.id==='road_w2')return VCLIP[t.id]?t.id:null;const k=t.id+'_'+t.i;return VCLIP[k]?k:null}return VTEXT[line[1]]||null}
@@ -668,7 +668,7 @@ function paintMap(){if(bgT!==(SKY[W.th]?W.th:'x')&&VW)makeBg();mapC=mapC||mk(N*3
     for(let j=0;j<16;j++){const w=j<8?(j+1)*2:(16-j)*2;R(sx-w,sy+j,w*2,1,b)}
     for(let i=0;i<16;i++){R(sx-1-i,sy+(i>>1),1,1,'#ffffff20');R(sx+i,sy+(i>>1),1,1,'#ffffff14');R(sx-16+i,sy+8+(i>>1),1,1,'#1c102066');R(sx+15-i,sy+8+(i>>1),1,1,'#1c102066')}
     if(h>.7)for(let i=0;i<8;i++)R(sx-6+i+(h*4|0),sy+5+((i*h*3)|0)%5,1,1,'#1c102077');
-    if(h<.16){const m=W.kind==='bell'?'#8c3a44':W.th==='well'?'#7fd0c8':W.th==='jail'?'#a05a3c':(THP[W.th]&&THP[W.th].moss||'#6f9458');for(let i=0;i<14;i++)R(sx-8+hash(i,x)*16,sy+4+hash(y,i)*8,2,1,m)}
+    if(h<.16){const m=W.kind==='bell'?'#8c3a44':W.th==='well'?'#7fd0c8':W.th==='jail'?'#a05a3c':THP[W.th]&&THP[W.th].moss||'#6f9458';for(let i=0;i<14;i++)R(sx-8+hash(i,x)*16,sy+4+hash(y,i)*8,2,1,m)}
     if(W.kind==='bell'){const d=Math.hypot(x+.5-32,y+.5-32);if((d>4.4&&d<5.4)||(d>8.4&&d<9.3)){R(sx-5,sy+7,10,2,'#5cc4a2');R(sx-1,sy+4,2,8,'#5cc4a2')}}
     if(W.th==='well'&&h>.38&&h<.56){for(let j=2;j<14;j++){const w=(j<8?j:15-j)*2-1;R(sx-w,sy+j,w*2,1,j<5?'#3f9a98':'#2f8088')}R(sx-6,sy+6,8,1,'#a8efe4');R(sx+1,sy+9,6,1,'#a8efe4')}
     if(W.th==='mirror'&&h>.3&&h<.52){for(let j=2;j<14;j++){const w=(j<8?j:15-j)*2-1;R(sx-w,sy+j,w*2,1,j<7?'#b4c0e4':'#94a2cc')}for(let i=0;i<7;i++)R(sx-7+i,sy+10-(i>>1),2,1,'#f4f6ff')}
@@ -1333,16 +1333,16 @@ addEventListener('resize',()=>{resize();snapCam()});
 resize();camp(0);applyMute();if(document.fonts){document.fonts.load('bold 12px Galmuri11',"A1");document.fonts.load('10px Galmuri9',"A1")}
 /* ---------- 다국어 자막·더빙 ---------- */
 var ABYSS_PAGE='en';
-var LANG_FILES={ko:'index.html',en:'en.html',ja:'ja.html'};
-var L10N={"code": "EN", "voiceSuffix": " voice", "badgeAria": "Choose subtitle and voice language", "panelTitle": "🌐 Subtitles & Voice", "subLabel": "자막 / Subtitles / 字幕", "voiceLabel": "더빙 / Voice / 音声", "names": {"ko": "한국어", "en": "English", "ja": "日本語"}, "off": "OFF", "close": "Close", "pauseBtn": "🌐 Subtitles · Voice", "menuBtn": "🌐 Language", "dialogAria": "Language and voice selection", "offText": "OFF (no voice)", "rowSub": "Subtitle language", "rowVoice": "Voice language"};
+var LANG_FILES={ko:'index.html',en:'en.html',ja:'ja.html',zh:'zh.html',zht:'zht.html'};
+var L10N={"code": "EN", "voiceSuffix": " voice", "badgeAria": "Choose subtitle and voice language", "panelTitle": "🌐 Subtitles & Voice", "subLabel": "자막 / Subtitles / 字幕", "voiceLabel": "더빙 / Voice / 音声", "names": {"ko":"한국어","en":"English","ja":"日本語","zh":"简体中文","zht":"繁體中文"}, "off": "OFF", "close": "Close", "pauseBtn": "🌐 Subtitles · Voice", "menuBtn": "🌐 Language", "dialogAria": "Language and voice selection", "offText": "OFF (no voice)", "rowSub": "Subtitle language", "rowVoice": "Voice language"};
 var voiceLang=(function(){
   try{
     var qv=new URLSearchParams(location.search).get('voice');
-    if(qv==='ko'||qv==='en'||qv==='ja'||qv==='off')return qv;
+    if(qv==='ko'||qv==='en'||qv==='ja'||qv==='zh'||qv==='off')return qv;
     var p=JSON.parse(localStorage.getItem('abyss-bell-prefs')||'null');
-    if(p&&(p.voice==='ko'||p.voice==='en'||p.voice==='ja'||p.voice==='off'))return p.voice;
+    if(p&&(p.voice==='ko'||p.voice==='en'||p.voice==='ja'||p.voice==='zh'||p.voice==='off'))return p.voice;
   }catch(e){}
-  return ABYSS_PAGE;
+  return ABYSS_PAGE==='zht'?'zh':ABYSS_PAGE;
 })();
 function saveLangPrefs(textLang){
   try{localStorage.setItem('abyss-bell-prefs',JSON.stringify({text:textLang||ABYSS_PAGE,voice:voiceLang}))}catch(e){}
@@ -1361,7 +1361,7 @@ function refreshLangUI(){
 function selectTextLang(lang){
   if(lang===ABYSS_PAGE||!LANG_FILES[lang])return;
   saveLangPrefs(lang);
-  location.href=LANG_FILES[lang]+'?voice='+encodeURIComponent(voiceLang);
+  var ex=['voice='+encodeURIComponent(voiceLang)];try{var sv=new URLSearchParams(location.search).get('stove');if(sv)ex.push('stove='+encodeURIComponent(sv))}catch(e){}location.href=LANG_FILES[lang]+'?'+ex.join('&');
 }
 function selectVoiceLang(lang){
   if(lang===voiceLang)return;
@@ -1382,13 +1382,13 @@ function buildLangPanel(){
   var h=document.createElement('h2');h.textContent=L10N.panelTitle;box.appendChild(h);
   var sl=document.createElement('p');sl.className='lpl';sl.textContent=L10N.subLabel;box.appendChild(sl);
   langRowText=document.createElement('div');langRowText.className='lrow';langRowText.id='lptext';box.appendChild(langRowText);
-  ['ko','en','ja'].forEach(function(l){
+  ['ko','en','ja','zh','zht'].forEach(function(l){
     langRowText.appendChild(langMakeBtn(L10N.names[l],l,function(){selectTextLang(l)},L10N.rowSub+': '+L10N.names[l]));
   });
   var vl=document.createElement('p');vl.className='lpl';vl.textContent=L10N.voiceLabel;box.appendChild(vl);
   langRowVoice=document.createElement('div');langRowVoice.className='lrow';langRowVoice.id='lpvoice';box.appendChild(langRowVoice);
-  ['ko','en','ja','off'].forEach(function(l){
-    langRowVoice.appendChild(langMakeBtn(l==='off'?L10N.off:L10N.names[l],l,function(){selectVoiceLang(l)},L10N.rowVoice+': '+(l==='off'?L10N.offText:L10N.names[l])));
+  ['ko','en','ja','zh','off'].forEach(function(l){
+    langRowVoice.appendChild(langMakeBtn(l==='off'?L10N.off:l==='zh'?'中文':L10N.names[l],l,function(){selectVoiceLang(l)},L10N.rowVoice+': '+(l==='off'?L10N.offText:L10N.names[l])));
   });
   var act=document.createElement('div');act.className='lrow lpact';
   var cl=document.createElement('button');cl.type='button';cl.className='go';cl.id='lpclose';cl.textContent=L10N.close;cl.onclick=closeLangPanel;
@@ -5916,10 +5916,11 @@ function v30EpiDraw(t,dt){
   ctx.fillStyle='#000';ctx.fillRect(0,0,cw,bar);ctx.fillRect(0,chh-bar,cw,bar);
 }
 
+
 /* ============================================================
    v3.3 — 종막: 마왕마다 바뀌는 전장 · 막간 연출 · 음악 · 목소리 · 탄막
    ============================================================ */
-var V33T={"act": ["Act I", "Act II", "Act III", "Act IV", "Act V", "Finale"], "who": {"master": "Master", "mother": "Mother", "child": "Bomi"}, "place": ["The Burning Gate", "The Flooded Belfry", "Room of Shattered Mirrors", "The Endless Winter", "The Falling Sky", "Throne of the Abyss"], "skip": "Tap to continue", "fin": "Finale", "finsub": "The Last Bell", "cards": ["The House Turned to Ash", "The Swallowed Names", "The Last Bell"], "card": "Chapter {n}", "last": "Now! The final blow", "dm": ["Ember Vortex", "Ripples of Wailing", "Mirror Rain", "Freezing Blossom", "Falling Sky", "The Swallowed Bell"], "graze": "Graze", "names": ["Mother", "Bomi", "Master", "Our House", "Dinner", "Name"], "over": "Endured!", "hint": "The shining dot is you. Slip between the bullets.", "retry": "From the Finale"},V33L={"open": ["master", "There are five doors. Behind each one stands a piece of the night that took everything from you."], "g1_in": ["ash", "Turn back. Beyond this door, nothing remains but ash."], "g1_hf": ["ash", "What has burned will never be lit again!"], "g1_die": ["ash", "That ember... it has not gone out yet."], "g2_in": ["wail", "Do you hear it? This bell tolls the weeping of those who never came home."], "g2_hf": ["wail", "Ring louder! So that no one may ever forget!"], "g2_die": ["wail", "Ah... at last, it is quiet."], "g3_in": ["mirror", "I am the face you left behind. Cut me, and you will bleed too."], "g3_hf": ["mirror", "Do you even know which of us is real?"], "g3_die": ["mirror", "Yes. So you... were the real one."], "g4_in": ["frost", "Stop. What is frozen can be lost no more."], "g4_hf": ["frost", "This winter has never ended!"], "g4_die": ["frost", "Is spring... coming?"], "g5_in": ["herald", "He has awakened. Your name, too, will soon fall into the bell."], "g5_hf": ["herald", "Kneel! The sky is collapsing!"], "g5_die": ["herald", "Too late. The last bell is ringing."], "g6_in1": ["abyss", "I swallowed the bell. I swallowed your family. I swallowed your night."], "g6_in2": ["abyss", "Now all that remains is you, and you alone."], "g6_p2": ["abyss", "Ring crimson, O abyss!"], "end0": ["master", "The last bell of the world is tolling. Until it falls silent, keep your flame alive."], "end1": ["abyss", "Do you remember the house that became ash?"], "end2": ["abyss", "The swallowed names are calling you."], "end3": ["abyss", "This is the last toll. Vanish with me!"], "end_s": ["master", "Do as you were taught. It is not too late."], "end_m": ["mother", "It is all right. Dinner has not gone cold yet."], "end_b": ["child", "From there, we sing it together. One, two, three!"], "g6_die": ["abyss", "Was... the flame this warm?"]};
+var V33T={"act": ["Act I", "Act II", "Act III", "Act IV", "Act V", "Final Act"], "who": {"master": "Master", "mother": "Mother", "child": "Bomi"}, "place": ["The Burning Gate", "The Drowned Belfry", "Hall of Broken Mirrors", "The Winter Without End", "The Falling Sky", "Throne of the Abyss"], "skip": "Tap to continue", "fin": "FINAL ACT", "finsub": "The Last Toll", "cards": ["The House of Ash", "The Swallowed Names", "The Last Toll"], "card": "Verse {n}", "last": "Now! The final blow", "dm": ["Ember Spiral", "Ripples of Weeping", "Mirror Rain", "Freezing Bloom", "The Falling Sky", "The Swallowed Bell"], "graze": "Graze", "names": ["Mother", "Bomi", "Master", "Home", "Dinner", "Name"], "over": "You endured!", "hint": "The bright dot is your body. Slip between the bullets", "retry": "From the Final Act"},V33L={"open": ["master", "There are five gates. At each one stands a piece of the night that took everything from you."], "g1_in": ["ash", "Turn back. Beyond this gate, only ash remains."], "g1_hf": ["ash", "What has burned will never be lit again!"], "g1_die": ["ash", "That ember…  it has not gone out yet."], "g2_in": ["wail", "Can you hear it? This bell is the weeping of those who never came home."], "g2_hf": ["wail", "Ring louder. So that no one may ever forget!"], "g2_die": ["wail", "Ah…  at last, it is quiet."], "g3_in": ["mirror", "I am the face you left behind. Cut me, and you will bleed as well."], "g3_hf": ["mirror", "Do you even know which of us is real?"], "g3_die": ["mirror", "Yes. You were…  the real one."], "g4_in": ["frost", "Be still. What is frozen can lose nothing more."], "g4_hf": ["frost", "This winter has never ended!"], "g4_die": ["frost", "Is spring…  coming?"], "g5_in": ["herald", "He has awakened. Soon your name, too, will fall into the bell."], "g5_hf": ["herald", "Kneel! The sky is falling!"], "g5_die": ["herald", "Too late. The last bell is ringing."], "g6_in1": ["abyss", "I swallowed the bell. I swallowed your family. I swallowed your night."], "g6_in2": ["abyss", "Now, only you are left."], "g6_p2": ["abyss", "Weep red, O Abyss!"], "end0": ["master", "The last bell in the world is ringing. Until it falls silent, guard your flame."], "end1": ["abyss", "Do you remember the house that turned to ash?"], "end2": ["abyss", "The names I swallowed are calling you."], "end3": ["abyss", "This is the final toll. Vanish with me!"], "end_s": ["master", "Do as I taught you. It is not too late."], "end_m": ["mother", "It is all right. Dinner has not gone cold yet."], "end_b": ["child", "This is the part we sing together. One, two, three!"], "g6_die": ["abyss", "Was fire…  always this warm?"]};
 for(var v33i=1;v33i<=7;v33i++)BGM_FILES['f'+v33i]='audio/bgm/bgm_f'+v33i+'.mp3';
 for(var v33k in V33L)VCLIP['v33_'+v33k]=1;
 var V33={on:0,bg:'f1',b:[],gate:1,next:0,hf:{},p3:0,fin:0,cp3:0,floor:0,card:null,gz:0,cine:0,toll:0,lit:0};
@@ -6039,6 +6040,7 @@ var _v33Vict=v30Victory;v30Victory=function(){if(V33.on&&V30R.on&&!V33.seen){V33
 var _v33FinG=v30FinishGate;v30FinishGate=function(ok){var r=_v33FinG(ok);if(r&&!ok){var k=V33.cp3;v33Reset();V33.cp3=k;var b=$('v30cp');if(k&&b)b.textContent=V33T.retry}return r};
 var _v33Camp=camp;camp=function(h){var z=V33.on;V33.on=0;V33.cp3=0;v33Reset();if(z)resize();return _v33Camp(h)};
 var _v33Pick=bgmPick;bgmPick=function(){if(V33.on&&cur===9&&mode==='play')return V33.bg;return _v33Pick()};
+
 requestAnimationFrame(frame);
 }
 </script>
@@ -6407,6 +6409,7 @@ requestAnimationFrame(frame);
 }
 
 </style>
+
 <style id="stovecss">
 /* STOVE 웹플레이어(상단 64px 컨트롤러) 안에서만 적용. 일반 브라우저·PLAYINIT·itch.io에서는 html.stove-player 클래스가 없어 기존 레이아웃 그대로. */
 html.stove-player #title{padding-top:calc(5vh + 64px)}
